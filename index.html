@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Group check-in</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --ink: #1b2a36; --muted: #5b6770; --line: #d6dde3; --blue: #1f4e78; --blue-wash: #e8f0f8; --green: #2f7a4f; --red: #a1272b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); background: #f4f7fa; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font-size: 24px; margin: 6px 0 4px; } h2 { font-size: 19px; margin: 18px 0 8px; }
+  .muted { color: var(--muted); } .small { font-size: 14px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 14px 0; }
+  input[type=text], textarea, select { width: 100%; font: inherit; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  textarea { min-height: 96px; }
+  .code { font-size: 26px; letter-spacing: .2em; text-transform: uppercase; text-align: center; }
+  .btn { display: block; width: 100%; font: inherit; font-weight: 600; padding: 14px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; margin: 8px 0; }
+  .btn.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.done { background: #eef6f0; border-color: #b9dcc4; color: var(--green); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1px solid var(--line); border-radius: 20px; padding: 9px 14px; background: #fff; font: inherit; font-size: 16px; cursor: pointer; }
+  .chip.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .chip .n { font-size: 12px; font-weight: 700; margin-right: 4px; }
+  .opt { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; margin: 6px 0; background: #fff; cursor: pointer; }
+  .opt input { width: 20px; height: 20px; }
+  .q { margin: 16px 0; } .q .t { font-weight: 600; } .q .h { font-size: 14px; color: var(--muted); margin: 2px 0 6px; white-space: pre-wrap; }
+  .req { color: var(--red); }
+  .scale { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .scale button { min-width: 44px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: inherit; cursor: pointer; }
+  .scale button.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .err { background: #fbecec; border: 1px solid #e6b8b8; color: var(--red); padding: 10px 12px; border-radius: 8px; margin: 10px 0; }
+  .ok { background: #eef6f0; border: 1px solid #b9dcc4; color: var(--green); padding: 14px; border-radius: 10px; margin: 10px 0; font-weight: 600; text-align: center; }
+  .btn.big { padding: 18px 14px; font-size: 18px; text-align: left; }
+  .btn.big .sub { display: block; font-size: 13px; font-weight: 500; opacity: .85; margin-top: 2px; }
+  .closed { background: #fff6e0; border: 1px solid #e8cf8a; border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+  .grow { margin: 8px 0 12px; }
+  select { appearance: auto; }
+  a { color: var(--blue); word-break: break-word; }
+  @media (max-width: 380px) { body { font-size: 16px; } .wrap { padding: 14px 12px 50px; } .chip { padding: 8px 11px; font-size: 15px; } }
+  .wheel-wrap { margin: 6px 0 4px; }
+  .wheel { width: 100%; max-width: 360px; display: block; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .wslice path { stroke: #fff; stroke-width: 1.5; cursor: pointer; }
+  .wword { font-size: 11px; font-weight: 600; fill: #1b2a36; pointer-events: none; }
+  .wword.on { fill: #fff; }
+  .wbadge { fill: #fff; stroke: #1f4e78; stroke-width: 2; pointer-events: none; }
+  .wbadge-n { font-size: 11px; font-weight: 800; fill: #1f4e78; pointer-events: none; }
+  .wcenter { fill: #fff; stroke: var(--line); }
+  .wcenter-t { font: 600 12px/1.25 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); text-align: center; display: flex; align-items: center; justify-content: center; height: 60px; }
+  .wheel-row { display: flex; justify-content: space-between; align-items: center; max-width: 360px; margin: 4px auto 0; }
+  .turnbtn { border: 1px solid var(--line); background: #fff; border-radius: 50%; width: 40px; height: 40px; font-size: 20px; line-height: 1; cursor: pointer; color: var(--blue); flex: none; }
+  .wheel-row { gap: 6px; }
+  .linkbtn { background: none; border: 0; color: var(--blue); font: inherit; font-weight: 600; cursor: pointer; padding: 6px; }
+  .crisis { font-size: 13px; color: var(--muted); margin-top: 24px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+var API_URL = "https://script.google.com/macros/s/AKfycbx_hitvypp3K2KZV5y4Ftl6WACxdpOV0inRdboJd1L3obinLciN0wUEVMpfjPQGGLO3/exec";
+var SITE_NAMES = {"dallas":"Dallas","austin":"Austin","sanantonio":"San Antonio"};
+var SITE = (function () { var m = /[?&]s=([a-z]+)/i.exec(location.search); var k = m ? m[1].toLowerCase() : ""; return SITE_NAMES[k] ? k : ""; })();
+var SITE_NAME = SITE ? SITE_NAMES[SITE] : "";
+var SITES = Object.keys(SITE_NAMES).map(function (k) { return { key: k, name: SITE_NAMES[k], url: "?s=" + k }; });
+// step: home → (code → menu → form) for check-in/out, or (branch) for any other option on the form; done.
+var St = fresh();
+function fresh(msg) { return { step: 'home', home: St0(), code: '', info: null, half: '', kind: '', branch: null, ids: {}, answers: {}, feelings: [], answer: '', err: '', busy: false, msg: msg || '' }; }
+function St0() { return (window.St && St.home) || null; }
+function $(s) { return document.querySelector(s); }
+function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+/** Text with web links made clickable (the form's resource sections). */
+function linky(v) { return esc(v).replace(/(https?:\/\/[^\s<]+[^\s<.,;:)])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
+   // set only in the copy hosted outside Google
+function call(fn, a, b) {
+  if (API_URL) {
+    return fetch(API_URL, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: [a, b] }) })
+      .then(function (r) { if (!r.ok) throw new Error('Could not reach the check-in service. Check your connection and try again.'); return r.json(); })
+      .then(function (r) { if (!r.ok) throw new Error(r.error || 'Something went wrong.'); return r.result; },
+        function (e) { throw new Error(e && /reach the check-in/.test(e.message) ? e.message : 'Could not reach the check-in service. Check your connection and try again.'); });
+  }
+  return new Promise(function (ok, bad) { google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { bad(e && e.message ? e : new Error(String(e))); })[fn](a, b); });
+}
+function go(step) { St.step = step; St.err = ''; draw(); window.scrollTo(0, 0); }
+var idle = null;
+function poke() { clearTimeout(idle); if (St.step !== 'home') idle = setTimeout(function () { St = fresh(); draw(); }, 5 * 60 * 1000); }   // a shared tablet: back to the start
+document.addEventListener('click', poke); document.addEventListener('input', poke);
+
+function draw() {
+  var H = St.home, h = '<h1>' + esc(SITE_NAME ? SITE_NAME + ' Client Hub' : 'Client Hub') + '</h1>';
+  if (!SITE) h += '<div class="card"><div class="muted small">Which location are you at?</div>' + SITES.map(function (s) {
+    return '<a class="btn primary big" style="text-decoration:none" target="_top" href="' + esc(s.url) + '">📍 ' + esc(s.name) + '</a>';
+  }).join('') + '<div class="small muted">Tip: bookmark the next page, or add it to your home screen.</div></div>';
+  else if (!H) h += St.err ? '<div class="err">' + esc(St.err) + '</div><button class="btn" id="retry">Try again</button>' : '<div class="muted">Loading…</div>';
+  else {
+    if (!H.accepting) h += '<div class="closed"><b>Closed right now.</b><div style="white-space:pre-wrap">' + linky(H.closedMsg) + '</div></div>';
+    h += St.step === 'home' ? homeStep() : St.step === 'code' ? codeStep() : St.step === 'menu' ? menuStep() : St.step === 'form' ? formStep() : St.step === 'branch' ? branchStep() :
+      '<div class="ok">' + esc(St.msg) + '</div><button class="btn" id="again">Done</button>';
+  }
+  h += '<div class="crisis">If you are in crisis or thinking about harming yourself, tell staff now, call or text <b>988</b>, or call <b>911</b>.</div>';
+  $('#app').innerHTML = h;
+  wire();
+}
+/** Afternoon from 12 PM (this phone's clock; the clinic's time decides once the code is entered). */
+function pmNow() { return new Date().getHours() >= 12; }
+function errBox() { return St.err ? '<div class="err">' + esc(St.err) + '</div>' : ''; }
+
+function homeStep() {
+  var H = St.home;
+  return (St.msg ? '<div class="ok">' + esc(St.msg) + '</div>' : '') + '<div class="card"><div class="muted small">What do you need?</div>' +
+    '<button class="btn primary big" data-want="in"' + (H.accepting ? '' : ' disabled') + '>✅ Check in<span class="sub">Use your code · ' + (pmNow() ? 'afternoon (PM)' : 'morning (AM)') + ' group</span></button>' +
+    '<button class="btn primary big" data-want="out"' + (H.accepting ? '' : ' disabled') + '>👋 Check out<span class="sub">Use your code · ' + (pmNow() ? 'afternoon (PM)' : 'morning (AM)') + ' group</span></button>' +
+    H.branches.map(function (b, i) { return b.checkin ? '' : '<button class="btn big" data-branch="' + i + '"' + (H.accepting ? '' : ' disabled') + '>' + esc(b.value) + '</button>'; }).join('') + '</div>';
+}
+function codeStep() {
+  return '<div class="card"><label for="code"><b>Your code</b></label><div class="small muted">The code staff gave you. It starts with the first letter of your name and stays the same every day. Before 12 PM: your morning (AM) group. From 12 PM: your afternoon (PM) group.</div>' +
+    '<input type="text" id="code" class="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" value="' + esc(St.code) + '">' + errBox() +
+    '<button class="btn primary" id="go"' + (St.busy ? ' disabled' : '') + '>' + (St.busy ? 'Checking…' : 'Continue') + '</button><button class="btn" id="home">Back</button></div>';
+}
+function menuStep() {
+  var I = St.info, d = I.done || {};
+  function b(half, kind, label) {
+    var k = half + '|' + kind, isDone = d[k];
+    return '<button class="btn' + (isDone ? ' done' : '') + '" data-pick="' + k + '">' + (isDone ? '✓ ' : '') + label + (isDone ? ' — done (tap to redo)' : '') + '</button>';
+  }
+  return '<div class="card"><h2 style="margin-top:0">Hi ' + esc(I.first) + '!</h2>' +
+    '<div class="small muted">Morning group (AM)</div>' + b('AM', 'in', 'AM check-in') + b('AM', 'out', 'AM check-out') +
+    '<div class="small muted" style="margin-top:12px">Afternoon group (PM)</div>' + b('PM', 'in', 'PM check-in') + b('PM', 'out', 'PM check-out') +
+    errBox() + '<button class="btn" id="home">Not you? Start over</button></div>';
+}
+function checkinBranch() { return St.home.branches.filter(function (b) { return b.checkin; })[0] || { items: [], pages: {} }; }
+function formStep() {
+  var I = St.info, H = St.half, q = St.kind === 'in' ? '' : I[H].qOut, body = '';
+  var title = H + ' ' + (St.kind === 'in' ? 'check-in' : 'check-out');
+  if (H === 'AM' && St.kind === 'in') {
+    var B = checkinBranch();
+    body += B.items.map(item).join('') + extraPages(B);
+  } else if (St.kind === 'in') {
+    body += feelingsBox();
+  } else {
+    body += q ? questionBox(q) : '<div class="q muted">No check-out question was set for your group. You can still check out.</div>';
+  }
+  var other = H === 'AM' ? 'PM' : 'AM', otherDone = (I.done || {})[other + '|' + St.kind];
+  var redo = (I.done || {})[H + '|' + St.kind] ? '<div class="closed small" style="margin-top:0">You already did your ' + esc(title) + ' today. Sending this one replaces it.</div>' : '';
+  return '<div class="card"><h2 style="margin-top:0">' + esc(title) + '</h2>' + redo + body + errBox() +
+    '<button class="btn primary" id="send"' + (St.busy ? ' disabled' : '') + '>' + (St.busy ? 'Sending…' : 'Submit') + '</button>' +
+    '<button class="btn" id="switchHalf">Not right? Switch to ' + other + ' ' + (St.kind === 'in' ? 'check-in' : 'check-out') + (otherDone ? ' (redo)' : '') + '</button>' +
+    '<button class="btn" id="home">Cancel</button></div>';
+}
+function branchStep() {
+  var B = St.branch, H = St.home;
+  return '<div class="card"><h2 style="margin-top:0">' + esc(B.value) + '</h2>' +
+    H.identity.map(function (m) { return item(m, true); }).join('') + B.items.map(function (m) { return item(m); }).join('') + extraPages(B) + errBox() +
+    (B.items.some(function (m) { return !m.note; }) || H.identity.length ? '<button class="btn primary" id="sendForm"' + (St.busy ? ' disabled' : '') + '>' + (St.busy ? 'Sending…' : 'Submit') + '</button>' : '') +
+    '<button class="btn" id="home">Back</button></div>';
+}
+function questionBox(q) { return '<div class="q"><div class="t">' + esc(q) + '</div><textarea id="answer" placeholder="Your answer (needed)">' + esc(St.answer) + '</textarea></div>'; }
+function feelingsBox() {
+  return '<div class="q"><div class="t">Pick two feeling words <span class="req">*</span></div><div class="h">Turn the wheel, then tap two words. The first one you tap is first.</div>' + wheelHtml(St.home.feelings, St.feelings) + '</div>';
+}
+/** One of the form's questions, drawn the way the form asks it. id = true: a name/group/therapist question. */
+function item(m, id) {
+  var bag = id ? St.ids : St.answers, v = bag[m.id], k = (id ? 'i' : 'a') + m.id;
+  if (!id && m.key === 'feeling2') return '';   // shown on the wheel with the first one
+  if (!id && m.key === 'feeling1') {
+    var f2 = (St.home.branches.filter(function (b) { return b.checkin; })[0].items.filter(function (x) { return x.key === 'feeling2'; })[0]) || {};
+    var picked = [St.answers[m.id], St.answers[f2.id]].filter(Boolean);
+    return '<div class="q"><div class="t">Pick two feeling words <span class="req">*</span></div><div class="h">Turn the wheel, then tap two words. The first one you tap is first.</div>' +
+      wheelHtml(m.choices.map(function (c) { return c.v; }), picked) + '</div>';
+  }
+  if (m.note) return '<div class="q"><div class="t">' + esc(m.title) + '</div>' + (m.help ? '<div class="h">' + linky(m.help) + '</div>' : '') + '</div>';
+  var head = '<div class="t">' + esc(m.title) + (m.required ? ' <span class="req">*</span>' : '') + '</div>' + (m.help ? '<div class="h">' + linky(m.help) + '</div>' : '');
+  var t = m.type, inner = '';
+  var taken = m.key === 'feeling1' ? feelingAnswer('feeling2') : m.key === 'feeling2' ? feelingAnswer('feeling1') : '';
+  if (t === 'LIST') inner = '<select data-k="' + k + '"><option value="">Choose…</option>' + m.choices.filter(function (c) { return !taken || c.v !== taken; }).map(function (c) { return '<option' + (v === c.v ? ' selected' : '') + '>' + esc(c.v) + '</option>'; }).join('') + '</select>';
+  else if (t === 'MULTIPLE_CHOICE') inner = m.choices.map(function (c) { return '<label class="opt"><input type="radio" name="' + k + '" data-k="' + k + '" value="' + esc(c.v) + '"' + (v === c.v ? ' checked' : '') + '> ' + esc(c.v) + '</label>'; }).join('');
+  else if (t === 'CHECKBOX') inner = m.choices.map(function (c) { return '<label class="opt"><input type="checkbox" data-k="' + k + '" data-multi value="' + esc(c.v) + '"' + ((v || []).indexOf(c.v) !== -1 ? ' checked' : '') + '> ' + esc(c.v) + '</label>'; }).join('');
+  else if (t === 'SCALE') { var s = ''; for (var n = m.low; n <= m.high; n++) s += '<button type="button" data-k="' + k + '" data-scale="' + n + '" class="' + (String(v) === String(n) ? 'on' : '') + '">' + n + '</button>'; inner = '<div class="scale">' + (m.lowLabel ? '<span class="small muted">' + esc(m.lowLabel) + '</span>' : '') + s + (m.highLabel ? '<span class="small muted">' + esc(m.highLabel) + '</span>' : '') + '</div>'; }
+  else if (t === 'GRID') inner = m.rows.map(function (r, ri) {
+    return '<div class="grow"><div class="small"><b>' + esc(r) + '</b></div>' + m.cols.map(function (c) { return '<label class="opt"><input type="radio" name="' + k + '_' + ri + '" data-k="' + k + '" data-row="' + ri + '" value="' + esc(c) + '"' + (v && v[ri] === c ? ' checked' : '') + '> ' + esc(c) + '</label>'; }).join('') + '</div>';
+  }).join('');
+  else if (t === 'PARAGRAPH_TEXT') inner = '<textarea data-k="' + k + '">' + esc(v || '') + '</textarea>';
+  else inner = '<input type="text" data-k="' + k + '" value="' + esc(v || '') + '">';
+  return '<div class="q">' + head + inner + '</div>';
+}
+/** Questions a picked answer brings in (the form's "go to section" choices). */
+function extraPages(B) {
+  var out = '';
+  (B.items || []).forEach(function (m) {
+    (m.choices || []).forEach(function (c) {
+      var picked = m.type === 'CHECKBOX' ? (St.answers[m.id] || []).indexOf(c.v) !== -1 : St.answers[m.id] === c.v;
+      if (c.go && picked && B.pages[c.go]) out += B.pages[c.go].map(function (x) { return item(x); }).join('');
+    });
+  });
+  return out;
+}
+/** The other feeling word already picked (AM check-in), so the same word can't be picked twice. */
+function feelingAnswer(key) {
+  var B = St.home && St.home.branches.filter(function (b) { return b.checkin; })[0], m = B && B.items.filter(function (x) { return x.key === key; })[0];
+  return m ? (St.answers[m.id] || '') : '';
+}
+
+/* ── Feelings wheel: drag to turn it, tap two words (1st, 2nd). Words run along their slice, turned to read the
+   right way up, so they fit. Colors follow the feeling families (angry, sad, scared, happy, powerful, peaceful). ── */
+var WHEEL_COLORS = ['#e07a6f', '#6f9be0', '#a487d6', '#f0c64e', '#f09a4e', '#6cc08b'];
+/** Each word along its slice, and flipped when it would be upside down (as the wheel turns), so it always reads. */
+function wordTurn(mid, rot) {
+  var a = ((mid + rot) % 360 + 360) % 360, flip = a > 90 && a < 270;
+  return 'rotate(' + mid.toFixed(1) + ') translate(110 0)' + (flip ? ' rotate(180)' : '');
+}
+function wheelColor(i, n) { return WHEEL_COLORS[Math.min(5, Math.floor(i / Math.max(1, Math.round(n / 6))))]; }
+function wheelHtml(words, picked) {
+  var n = words.length, step = 360 / n, R = 168, r0 = 52, rot = St.wheelRot || 0, out = '';
+  words.forEach(function (w, i) {
+    var a0 = (i * step - 90) * Math.PI / 180, a1 = ((i + 1) * step - 90) * Math.PI / 180;
+    var p = function (rad, a) { return (rad * Math.cos(a)).toFixed(1) + ' ' + (rad * Math.sin(a)).toFixed(1); };
+    var on = picked.indexOf(w), mid = i * step + step / 2 - 90;
+    out += '<g data-w="' + esc(w) + '" class="wslice' + (on !== -1 ? ' on' : '') + '">' +
+      '<path d="M ' + p(r0, a0) + ' L ' + p(R, a0) + ' A ' + R + ' ' + R + ' 0 0 1 ' + p(R, a1) + ' L ' + p(r0, a1) + ' A ' + r0 + ' ' + r0 + ' 0 0 0 ' + p(r0, a0) + ' Z" fill="' + (on !== -1 ? '#1f4e78' : wheelColor(i, n)) + '"/>' +
+      '<text data-mid="' + mid.toFixed(1) + '" transform="' + wordTurn(mid, rot) + '" text-anchor="middle" dominant-baseline="central" class="wword' + (on !== -1 ? ' on' : '') + '">' + esc(w) + '</text>' +
+      (on !== -1 ? '<circle cx="' + ((R - 12) * Math.cos(mid * Math.PI / 180)).toFixed(1) + '" cy="' + ((R - 12) * Math.sin(mid * Math.PI / 180)).toFixed(1) + '" r="9" class="wbadge"/><text x="' + ((R - 12) * Math.cos(mid * Math.PI / 180)).toFixed(1) + '" y="' + ((R - 12) * Math.sin(mid * Math.PI / 180)).toFixed(1) + '" text-anchor="middle" dominant-baseline="central" class="wbadge-n">' + (on + 1) + '</text>' : '') + '</g>';
+  });
+  var center = picked.length ? picked.map(function (w, i) { return (i + 1) + '. ' + esc(w); }).join('<br>') : 'Turn &amp;<br>tap two';
+  return '<div class="wheel-wrap"><svg class="wheel" id="wheel" viewBox="-172 -172 344 344" role="group" aria-label="Feelings wheel: tap two feeling words">' +
+    '<g id="wheelRot" transform="rotate(' + rot.toFixed(1) + ')">' + out + '</g>' +
+    '<circle r="50" class="wcenter"/><foreignObject x="-48" y="-30" width="96" height="60"><div xmlns="http://www.w3.org/1999/xhtml" class="wcenter-t">' + center + '</div></foreignObject></svg>' +
+    '<div class="wheel-row"><button type="button" class="turnbtn" id="wheelL" aria-label="Turn left">⟲</button><span class="small muted">' + (picked.length < 2 ? 'Spin or drag the wheel · pick ' + (2 - picked.length) + ' more' : 'Tap a word again to change it') + '</span>' +
+    (picked.length ? '<button type="button" class="linkbtn" id="wheelClear">Clear</button>' : '') + '<button type="button" class="turnbtn" id="wheelR" aria-label="Turn right">⟳</button></div></div>';
+}
+/** Drag (finger or mouse) turns the wheel; a tap without turning picks or unpicks a word. onPick(word). */
+function wheelWire(onPick) {
+  var svg = $('#wheel'); if (!svg) return;
+  var g = $('#wheelRot'), start = null, spin = null;
+  function setRot(r) {
+    St.wheelRot = r;
+    g.setAttribute('transform', 'rotate(' + r.toFixed(1) + ')');
+    Array.prototype.forEach.call(g.querySelectorAll('text[data-mid]'), function (t) { t.setAttribute('transform', wordTurn(Number(t.getAttribute('data-mid')), r)); });
+  }
+  function stopSpin() { if (spin) { cancelAnimationFrame(spin); spin = null; } }
+  function coast(v) {   // v: degrees per millisecond; friction brings it to rest
+    stopSpin();
+    var last = performance.now();
+    var step = function (now) {
+      var dt = Math.min(50, now - last); last = now;
+      v *= Math.pow(0.996, dt);
+      if (Math.abs(v) < 0.01) { spin = null; return; }
+      setRot((St.wheelRot || 0) + v * dt);
+      spin = requestAnimationFrame(step);
+    };
+    spin = requestAnimationFrame(step);
+  }
+  function nudge(deg) {   // the turn buttons: a smooth step
+    stopSpin();
+    var from = St.wheelRot || 0, t0 = performance.now(), dur = 280;
+    var step = function (now) { var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); setRot(from + deg * e); if (k < 1) spin = requestAnimationFrame(step); else spin = null; };
+    spin = requestAnimationFrame(step);
+  }
+  var ang = function (e) { var b = svg.getBoundingClientRect(); return Math.atan2(e.clientY - (b.top + b.height / 2), e.clientX - (b.left + b.width / 2)) * 180 / Math.PI; };
+  svg.addEventListener('pointerdown', function (e) { stopSpin(); start = { a: ang(e), rot: St.wheelRot || 0, x: e.clientX, y: e.clientY, moved: false, t: e.target, la: ang(e), lt: performance.now(), v: 0 }; try { svg.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } });
+  svg.addEventListener('pointermove', function (e) {
+    if (!start) return;
+    if (Math.abs(e.clientX - start.x) + Math.abs(e.clientY - start.y) > 8) start.moved = true;
+    if (!start.moved) return;
+    e.preventDefault();
+    var a = ang(e), now = performance.now(), da = a - start.la;
+    if (da > 180) da -= 360; if (da < -180) da += 360;   // across the ±180° line
+    if (now > start.lt) start.v = 0.6 * start.v + 0.4 * (da / (now - start.lt));
+    start.la = a; start.lt = now;
+    var total = a - start.a; while (total - (St.wheelRot - start.rot) > 180) total -= 360; while (total - (St.wheelRot - start.rot) < -180) total += 360;
+    setRot(start.rot + total);
+  });
+  var end = function () {
+    if (!start) return;
+    var s0 = start; start = null;
+    if (s0.moved) { if (Math.abs(s0.v) > 0.05 && performance.now() - s0.lt < 80) coast(Math.max(-2, Math.min(2, s0.v))); return; }
+    var hit = s0.t && s0.t.closest ? s0.t.closest('[data-w]') : null;
+    if (hit) onPick(hit.getAttribute('data-w'));
+  };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', function () { start = null; });
+  if ($('#wheelClear')) $('#wheelClear').onclick = function () { onPick(null); };
+  if ($('#wheelL')) $('#wheelL').onclick = function () { nudge(-36); };
+  if ($('#wheelR')) $('#wheelR').onclick = function () { nudge(36); };
+}
+/** Picking: the first tap is 1, the second is 2; the same word twice isn't possible (a tap on a picked word unpicks it). */
+function wheelToggle(list, w) {
+  if (w === null) return [];
+  var i = list.indexOf(w);
+  if (i !== -1) { list.splice(i, 1); return list; }
+  if (list.length >= 2) list.shift();
+  list.push(w); return list;
+}
+
+function bagOf(k) { return k.charAt(0) === 'i' ? St.ids : St.answers; }
+
+function wire() {
+  if ($('#retry')) $('#retry').onclick = load;
+  $$('[data-want]').forEach(function (b) { b.onclick = function () { St.msg = ''; St.want = b.dataset.want; go('code'); }; });
+  $$('[data-branch]').forEach(function (b) { b.onclick = function () { St.msg = ''; St.branch = St.home.branches[+b.dataset.branch]; St.ids = {}; St.answers = {}; go('branch'); }; });
+  if ($('#home')) $('#home').onclick = function () { St = fresh(); draw(); };
+  if ($('#again')) $('#again').onclick = function () { St = fresh(); draw(); };
+  var gob = $('#go');
+  if (gob) {
+    var code = $('#code'); code.focus();
+    // capital letters as they type (the code is checked the same either way)
+    code.oninput = function () { var p = code.selectionStart, v = code.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v !== code.value) { code.value = v; try { code.setSelectionRange(p, p); } catch (e) { /* fine */ } } };
+    code.onkeydown = function (e) { if (e.key === 'Enter') gob.click(); };
+    gob.onclick = function () {
+      St.code = code.value.trim(); St.err = ''; St.busy = true; draw();
+      call('ciStart', SITE, St.code).then(function (info) {
+        St.busy = false; St.info = info; poke();
+        var half = info.nowHalf || (pmNow() ? 'PM' : 'AM'), kind = St.want || 'in';
+        St.half = half; St.kind = kind; St.answers = {}; St.feelings = []; St.answer = ''; go('form');
+      })
+        .catch(function (e) { St.busy = false; St.err = e.message; draw(); });
+    };
+  }
+  $$('[data-pick]').forEach(function (b) {
+    b.onclick = function () { var p = b.dataset.pick.split('|'); St.half = p[0]; St.kind = p[1]; St.answers = {}; St.feelings = []; St.answer = ''; go('form'); };
+  });
+  if ($('#back')) $('#back').onclick = function () { go('menu'); };
+  if ($('#switchHalf')) $('#switchHalf').onclick = function () { keep(); St.half = St.half === 'AM' ? 'PM' : 'AM'; St.answers = {}; St.feelings = []; go('form'); };
+  $$('[data-feel]').forEach(function (b) {
+    b.onclick = function () {
+      keep(); var f = b.dataset.feel, i = St.feelings.indexOf(f);
+      if (i !== -1) St.feelings.splice(i, 1); else if (St.feelings.length < 2) St.feelings.push(f); else { St.feelings.shift(); St.feelings.push(f); }
+      draw();
+    };
+  });
+  $$('[data-k]').forEach(function (el) {
+    var k = el.dataset.k, bag = bagOf(k), id = k.slice(1);
+    if (el.dataset.scale !== undefined) el.onclick = function () { keep(); bag[id] = Number(el.dataset.scale); draw(); };
+    else if (el.dataset.row !== undefined) el.onchange = function () { keep(); var o = bag[id] || {}; o[el.dataset.row] = el.value; bag[id] = o; };
+    else if (el.type === 'radio') el.onchange = function () { keep(); bag[id] = el.value; draw(); };
+    else if (el.dataset.multi !== undefined) el.onchange = function () { keep(); var l = bag[id] || []; if (el.checked) l.push(el.value); else l = l.filter(function (x) { return x !== el.value; }); bag[id] = l; draw(); };
+    else if (el.tagName === 'SELECT') el.onchange = function () { keep(); bag[id] = el.value; draw(); };
+  });
+  if ($('#send')) $('#send').onclick = send;
+  if ($('#wheel')) wheelWire(function (w) {
+    keep();
+    if (St.half === 'AM' && St.kind === 'in') {
+      var its = checkinBranch().items, a = its.filter(function (x) { return x.key === 'feeling1'; })[0], b = its.filter(function (x) { return x.key === 'feeling2'; })[0];
+      var l = wheelToggle([St.answers[a.id], b ? St.answers[b.id] : ''].filter(Boolean), w);
+      St.answers[a.id] = l[0] || ''; if (b) St.answers[b.id] = l[1] || '';
+    } else St.feelings = wheelToggle(St.feelings, w);
+    draw();
+  });
+  if ($('#sendForm')) $('#sendForm').onclick = sendForm;
+}
+/** Typed answers kept across redraws. */
+function keep() {
+  $$('input[type=text][data-k], textarea[data-k]').forEach(function (el) { bagOf(el.dataset.k)[el.dataset.k.slice(1)] = el.value; });
+  if ($('#answer')) St.answer = $('#answer').value;
+}
+function missing(items, bag) {
+  return (items || []).filter(function (m) { var v = bag[m.id]; return m.required && !m.note && (v === undefined || v === '' || (Array.isArray(v) && !v.length) || (m.rows && Object.keys(v || {}).length < m.rows.length)); })[0];
+}
+function send() {
+  keep();
+  var I = St.info, q = St.kind === 'in' ? '' : I[St.half].qOut;
+  if (St.half === 'AM' && St.kind === 'in') {
+    var miss = missing(checkinBranch().items, St.answers); if (miss) { St.err = 'Please answer: ' + miss.title; return draw(); }
+    var f1 = feelingAnswer('feeling1'), f2 = feelingAnswer('feeling2');
+    if (f1 && f1 === f2) { St.err = 'Pick two different feeling words.'; return draw(); }
+  }
+  if (St.kind === 'in' && St.half === 'PM' && St.feelings.length !== 2) { St.err = 'Pick two feeling words.'; return draw(); }
+  if (q && !St.answer.trim()) { St.err = 'Please answer the question: ' + q; return draw(); }
+  St.err = ''; St.busy = true; draw();
+  call('ciSubmit', { site: SITE, code: St.code, half: St.half, kind: St.kind, answers: St.answers, feelings: St.feelings, answer: St.answer })
+    .then(function (r) { St.busy = false; finish(r.message); }).catch(function (e) { St.busy = false; St.err = e.message; draw(); });
+}
+function sendForm() {
+  keep();
+  var miss = missing(St.home.identity, St.ids) || missing(St.branch.items, St.answers);
+  if (miss) { St.err = 'Please answer: ' + miss.title; return draw(); }
+  St.err = ''; St.busy = true; draw();
+  call('ciSubmitForm', { site: SITE, branch: St.branch.value, identity: St.ids, answers: St.answers })
+    .then(function (r) { St.busy = false; finish(r.message); }).catch(function (e) { St.busy = false; St.err = e.message; draw(); });
+}
+function finish(msg) { St.msg = msg; go('done'); setTimeout(function () { if (St.step === 'done') { St = fresh(); draw(); } }, 8000); }
+function load() {
+  St.err = ''; draw();
+  call('ciHome', SITE).then(function (h) { St.home = h; draw(); }).catch(function (e) { St.err = e.message; draw(); });
+}
+draw();
+if (SITE) load();
+</script>
+</body>
+</html>
