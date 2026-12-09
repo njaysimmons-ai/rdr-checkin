@@ -138,7 +138,7 @@ function formStep() {
   var title = H + ' ' + (St.kind === 'in' ? 'check-in' : 'check-out');
   if (H === 'AM' && St.kind === 'in') {
     var B = checkinBranch();
-    body += B.items.map(function (m) { return item(m); }).join('') + extraPages(B);   // not .map(item): the index would be taken as "a name question"
+    body += B.items.map(function (m) { return item(m); }).join('') + extraPages(B);   // pass m alone: map also passes the index, which item() would read as "a name question"
   } else if (St.kind === 'in') {
     body += feelingsBox();
   } else {
