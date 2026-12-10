@@ -43,15 +43,15 @@
   a { color: var(--blue); word-break: break-word; }
   @media (max-width: 380px) { body { font-size: 16px; } .wrap { padding: 14px 12px 50px; } .chip { padding: 8px 11px; font-size: 15px; } }
   .wheel-wrap { margin: 6px 0 4px; }
-  .wheel { width: 100%; max-width: 360px; display: block; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .wheel { width: 100%; max-width: 420px; display: block; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
   .wslice path { stroke: #fff; stroke-width: 1.5; cursor: pointer; }
-  .wword { font-size: 11px; font-weight: 600; fill: #1b2a36; pointer-events: none; }
+  .wword { font-size: 14px; letter-spacing: -.01em; font-weight: 600; fill: #1b2a36; pointer-events: none; }
   .wword.on { fill: #fff; }
   .wbadge { fill: #fff; stroke: #1f4e78; stroke-width: 2; pointer-events: none; }
   .wbadge-n { font-size: 11px; font-weight: 800; fill: #1f4e78; pointer-events: none; }
   .wcenter { fill: #fff; stroke: var(--line); }
   .wcenter-t { font: 600 12px/1.25 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); text-align: center; display: flex; align-items: center; justify-content: center; height: 60px; }
-  .wheel-row { display: flex; justify-content: space-between; align-items: center; max-width: 360px; margin: 4px auto 0; }
+  .wheel-row { display: flex; justify-content: space-between; align-items: center; max-width: 420px; margin: 4px auto 0; }
   .turnbtn { border: 1px solid var(--line); background: #fff; border-radius: 50%; width: 40px; height: 40px; font-size: 20px; line-height: 1; cursor: pointer; color: var(--blue); flex: none; }
   .wheel-row { gap: 6px; }
   .linkbtn { background: none; border: 0; color: var(--blue); font: inherit; font-weight: 600; cursor: pointer; padding: 6px; }
@@ -228,7 +228,7 @@ var WHEEL_COLORS = ['#e07a6f', '#6f9be0', '#a487d6', '#f0c64e', '#f09a4e', '#6cc
 /** Each word along its slice, and flipped when it would be upside down (as the wheel turns), so it always reads. */
 function wordTurn(mid, rot) {
   var a = ((mid + rot) % 360 + 360) % 360, flip = a > 90 && a < 270;
-  return 'rotate(' + mid.toFixed(1) + ') translate(110 0)' + (flip ? ' rotate(180)' : '');
+  return 'rotate(' + mid.toFixed(1) + ') translate(104 0)' + (flip ? ' rotate(180)' : '');
 }
 function wheelColor(i, n) { return WHEEL_COLORS[Math.min(5, Math.floor(i / Math.max(1, Math.round(n / 6))))]; }
 function wheelHtml(words, picked) {
