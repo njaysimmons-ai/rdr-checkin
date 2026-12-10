@@ -160,6 +160,7 @@ function formStep() {
   } else if (St.kind === 'in') {
     body += feelingsBox();
   } else {
+    if (!(I.done || {})[H + '|in']) body += '<div class="small muted" style="margin-bottom:4px">You didn\'t check in for this group today, so pick your feeling words here.</div>' + feelingsBox();
     body += q ? questionBox(q) : '<div class="q muted">No check-out question was set for your group. You can still check out.</div>';
   }
   var other = H === 'AM' ? 'PM' : 'AM', otherDone = (I.done || {})[other + '|' + St.kind];
@@ -395,7 +396,7 @@ function send() {
     var f1 = feelingAnswer('feeling1'), f2 = feelingAnswer('feeling2');
     if (f1 && f1 === f2) { St.err = 'Pick two different feeling words.'; return draw(); }
   }
-  if (St.kind === 'in' && St.half === 'PM' && St.feelings.length !== 2) { St.err = 'Pick two feeling words.'; return draw(); }
+  if (((St.kind === 'in' && St.half === 'PM') || (St.kind === 'out' && !(I.done || {})[St.half + '|in'])) && St.feelings.length !== 2) { St.err = 'Pick two feeling words.'; return draw(); }
   if (q && !St.answer.trim()) { St.err = 'Please answer the question: ' + q; return draw(); }
   St.err = ''; St.busy = true; draw();
   call('ciSubmit', { site: SITE, code: St.code, half: St.half, kind: St.kind, answers: St.answers, feelings: St.feelings, answer: St.answer })
