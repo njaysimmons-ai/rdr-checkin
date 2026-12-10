@@ -109,16 +109,34 @@ function draw() {
 function pmNow() { return new Date().getHours() >= 12; }
 function errBox() { return St.err ? '<div class="err">' + esc(St.err) + '</div>' : ''; }
 
+// Remembering the client on this phone (ticked by default) and the personal QR on their code slip (#c=CODE): either
+// fills the code in, so a tap on Check in / Check out is enough. The code is still checked by the server every time.
+var MEM_KEY = 'ci-me|' + SITE, REMEMBER = true;
+function memGet() { try { var v = JSON.parse(localStorage.getItem(MEM_KEY) || 'null'); return v && v.code ? v : null; } catch (e) { return null; } }
+function memSet(v) { try { if (v) localStorage.setItem(MEM_KEY, JSON.stringify(v)); else localStorage.removeItem(MEM_KEY); } catch (e) { /* private mode: not remembered */ } }
+var LINK_CODE = (function () {
+  var m = /[#&]c=([A-Za-z0-9]{4,10})/.exec(location.hash || '');
+  if (!m) return '';
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* fine */ }   // off the address bar
+  return m[1].toUpperCase();
+})();
+function knownCode() { var m = memGet(); return LINK_CODE || (m ? m.code : ''); }
+
 function homeStep() {
-  var H = St.home;
-  return (St.msg ? '<div class="ok">' + esc(St.msg) + '</div>' : '') + '<div class="card"><div class="muted small">What do you need?</div>' +
+  var H = St.home, me = memGet();
+  return (St.msg ? '<div class="ok">' + esc(St.msg) + '</div>' : '') +
+    (me && !LINK_CODE ? '<div class="card small" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Hi ' + esc(me.first || '') + ' 👋 Your code is remembered on this phone.</span><button class="btn" id="forget" style="width:auto;margin:0">Not you?</button></div>' : '') +
+    (LINK_CODE ? '<div class="card small">Your code is filled in from your slip. Tap Check in or Check out.</div>' : '') +
+    '<div class="card"><div class="muted small">What do you need?</div>' +
     '<button class="btn primary big" data-want="in"' + (H.accepting ? '' : ' disabled') + '>✅ Check in<span class="sub">Use your code · ' + (pmNow() ? 'afternoon (PM)' : 'morning (AM)') + ' group</span></button>' +
     '<button class="btn primary big" data-want="out"' + (H.accepting ? '' : ' disabled') + '>👋 Check out<span class="sub">Use your code · ' + (pmNow() ? 'afternoon (PM)' : 'morning (AM)') + ' group</span></button>' +
     H.branches.map(function (b, i) { return b.checkin ? '' : '<button class="btn big" data-branch="' + i + '"' + (H.accepting ? '' : ' disabled') + '>' + esc(b.value) + '</button>'; }).join('') + '</div>';
 }
 function codeStep() {
   return '<div class="card"><label for="code"><b>Your code</b></label><div class="small muted">The code staff gave you. It starts with the first letter of your name and stays the same every day. Before 12 PM: your morning (AM) group. From 12 PM: your afternoon (PM) group.</div>' +
-    '<input type="text" id="code" class="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" value="' + esc(St.code) + '">' + errBox() +
+    '<input type="text" id="code" class="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" value="' + esc(St.code) + '">' +
+    '<label class="opt" style="margin-top:10px"><input type="checkbox" id="remember"' + (REMEMBER ? ' checked' : '') + '> Remember me on this phone</label>' +
+    '<div class="small muted">Don\'t tick this on a shared phone or tablet.</div>' + errBox() +
     '<button class="btn primary" id="go"' + (St.busy ? ' disabled' : '') + '>' + (St.busy ? 'Checking…' : 'Continue') + '</button><button class="btn" id="home">Back</button></div>';
 }
 function menuStep() {
@@ -298,7 +316,10 @@ function bagOf(k) { return k.charAt(0) === 'i' ? St.ids : St.answers; }
 
 function wire() {
   if ($('#retry')) $('#retry').onclick = load;
-  $$('[data-want]').forEach(function (b) { b.onclick = function () { St.msg = ''; St.want = b.dataset.want; go('code'); }; });
+  $$('[data-want]').forEach(function (b) {
+    b.onclick = function () { St.msg = ''; St.want = b.dataset.want; var k = knownCode(); St.code = k; St.auto = !!k; go('code'); };
+  });
+  if ($('#forget')) $('#forget').onclick = function () { memSet(null); draw(); };
   $$('[data-branch]').forEach(function (b) { b.onclick = function () { St.msg = ''; St.branch = St.home.branches[+b.dataset.branch]; St.ids = {}; St.answers = {}; go('branch'); }; });
   if ($('#home')) $('#home').onclick = function () { St = fresh(); draw(); };
   if ($('#again')) $('#again').onclick = function () { St = fresh(); draw(); };
@@ -309,14 +330,22 @@ function wire() {
     code.oninput = function () { var p = code.selectionStart, v = code.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v !== code.value) { code.value = v; try { code.setSelectionRange(p, p); } catch (e) { /* fine */ } } };
     code.onkeydown = function (e) { if (e.key === 'Enter') gob.click(); };
     gob.onclick = function () {
-      St.code = code.value.trim(); St.err = ''; St.busy = true; draw();
+      var rem = $('#remember') ? $('#remember').checked : REMEMBER, fromMem = St.auto && !LINK_CODE;
+      REMEMBER = rem;
+      St.code = code.value.trim(); St.err = ''; St.busy = true; St.auto = false; draw();
       call('ciStart', SITE, St.code).then(function (info) {
         St.busy = false; St.info = info; poke();
+        memSet(rem ? { code: St.code.toUpperCase(), first: info.first } : null);
         var half = info.nowHalf || (pmNow() ? 'PM' : 'AM'), kind = St.want || 'in';
         St.half = half; St.kind = kind; St.answers = {}; St.feelings = []; St.answer = ''; go('form');
       })
-        .catch(function (e) { St.busy = false; St.err = e.message; draw(); });
+        .catch(function (e) {
+          St.busy = false; St.err = e.message;
+          if (/didn't work/.test(e.message)) { if (fromMem) memSet(null); if (St.code.toUpperCase() === LINK_CODE) LINK_CODE = ''; }   // a code turned off or replaced
+          draw();
+        });
     };
+    if (St.auto && !St.busy) gob.click();   // code known (remembered or from the slip): straight on
   }
   $$('[data-pick]').forEach(function (b) {
     b.onclick = function () { var p = b.dataset.pick.split('|'); St.half = p[0]; St.kind = p[1]; St.answers = {}; St.feelings = []; St.answer = ''; go('form'); };
