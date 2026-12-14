@@ -402,7 +402,7 @@ function send() {
   call('ciSubmit', { site: SITE, code: St.code, half: St.half, kind: St.kind, answers: St.answers, feelings: St.feelings, answer: St.answer })
     .then(function (r) {
       St.busy = false; finish(r.message);
-      if (r.flush) call('ciFlush', null, null, true).catch(function () { /* left for the next check-in to send */ });   // the form part, in the background
+      call('ciFlush', null, null, true).catch(function () { /* left for the next check-in to send */ });   // the form part, in the background
     }).catch(function (e) { St.busy = false; St.err = e.message; draw(); });
 }
 function sendForm() {
