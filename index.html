@@ -56,10 +56,19 @@
   .wheel-row { gap: 6px; }
   .linkbtn { background: none; border: 0; color: var(--blue); font: inherit; font-weight: 600; cursor: pointer; padding: 6px; }
   .crisis { font-size: 13px; color: var(--muted); margin-top: 24px; text-align: center; }
+  .btn.game { background: #2f7a4f; color: #fff; border-color: #2f7a4f; }
+  .remind { background: #fff6e0; border: 1px solid #e8cf8a; border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+  #toasts { position: fixed; left: 0; right: 0; bottom: 14px; z-index: 100; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; padding: 0 12px; }
+  .toast { background: #1b2a36; color: #fff; border-radius: 12px; padding: 12px 16px; max-width: 520px; box-shadow: 0 6px 24px rgba(0,0,0,.25); font-weight: 600; pointer-events: none;
+    animation: tin .25s ease-out; transition: opacity .4s, transform .4s; }
+  .toast.gold { background: #ffd54a; color: #4a3500; } .toast.out { opacity: 0; transform: translateY(10px); }
+  @keyframes tin { from { opacity: 0; transform: translateY(10px); } }
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="game"></div>
 <script>
 var API_URL = "https://script.google.com/macros/s/AKfycbx_hitvypp3K2KZV5y4Ftl6WACxdpOV0inRdboJd1L3obinLciN0wUEVMpfjPQGGLO3/exec";
 var SITE_NAMES = {"dallas":"Dallas","austin":"Austin","sanantonio":"San Antonio"};
@@ -89,7 +98,7 @@ function call(fn, a, b, bg) {
 }
 function go(step) { St.step = step; St.err = ''; draw(); window.scrollTo(0, 0); }
 var idle = null;
-function poke() { clearTimeout(idle); if (St.step !== 'code') idle = setTimeout(function () { St = fresh('', true); draw(); }, 5 * 60 * 1000); }   // a shared tablet: back to the start
+function poke() { clearTimeout(idle); if (St.step !== 'code') idle = setTimeout(function () { closeGame(); St = fresh('', true); draw(); }, 5 * 60 * 1000); }   // a shared tablet: back to the start
 document.addEventListener('click', poke); document.addEventListener('input', poke);
 
 function draw() {
@@ -126,9 +135,10 @@ function knownCode() { var m = memGet(); return LINK_CODE || (m ? m.code : ''); 
 
 function homeStep() {
   var H = St.home, I = St.info, half = I.nowHalf === 'PM' ? 'afternoon (PM)' : 'morning (AM)';
-  return (St.msg ? '<div class="ok">' + esc(St.msg) + '</div>' : '') +
+  return (St.msg ? '<div class="ok">' + esc(St.msg) + '</div>' : '') + (I.bw ? '<div class="remind">📋 <b>' + esc(bwText(I.bw)) + '</b><div class="small">Tap “' + esc(screenName()) + '” below when staff say it\'s time.</div></div>' : '') +
     '<div class="card small" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Hi ' + esc(I.first) + ' 👋' + (memGet() ? ' Your code is remembered on this phone.' : '') + '</span><button class="btn" id="forget" style="width:auto;margin:0">Not you?</button></div>' +
     '<div class="card"><div class="muted small">What do you need?</div>' +
+    '<button class="btn game big" id="playGame">🎮 Play<span class="sub">Your character, house and yard' + (typeof I.gold === 'number' ? ' · 🪙 ' + I.gold + ' gold' : '') + '</span></button>' +
     '<button class="btn primary big" data-want="in"' + (H.accepting ? '' : ' disabled') + '>✅ Check in<span class="sub">' + half + ' group</span></button>' +
     '<button class="btn primary big" data-want="out"' + (H.accepting ? '' : ' disabled') + '>👋 Check out<span class="sub">' + half + ' group</span></button>' +
     H.branches.map(function (b, i) { return b.checkin ? '' : '<button class="btn big" data-branch="' + i + '"' + (H.accepting ? '' : ' disabled') + '>' + esc(b.value) + '</button>'; }).join('') + '</div>';
@@ -326,6 +336,7 @@ function wire() {
   if ($('#forget')) $('#forget').onclick = function () { memSet(null); if (St.code.toUpperCase() === LINK_CODE) LINK_CODE = ''; St = fresh('', true); St.code = ''; draw(); };
   $$('[data-branch]').forEach(function (b) { b.onclick = function () { St.msg = ''; St.branch = St.home.branches[+b.dataset.branch]; St.ids = {}; St.answers = {}; go('branch'); }; });
   if ($('#home')) $('#home').onclick = function () { hub(true); };
+  if ($('#playGame')) $('#playGame').onclick = openGame;
   if ($('#again')) $('#again').onclick = function () { hub(!!memGet()); };
   var gob = $('#go');
   if (gob) {
@@ -341,6 +352,7 @@ function wire() {
         St.busy = false; St.info = info;
         memSet(rem ? { code: St.code.toUpperCase(), first: info.first } : null);
         go('home'); poke();
+        if (info.bw) toast('📋 ' + bwText(info.bw));
       })
         .catch(function (e) {
           St.busy = false; St.err = e.message;
@@ -403,7 +415,7 @@ function send() {
   St.err = ''; St.busy = true; draw();
   call('ciSubmit', { site: SITE, code: St.code, half: St.half, kind: St.kind, answers: St.answers, feelings: St.feelings, answer: St.answer })
     .then(function (r) {
-      St.busy = false; finish(r.message);
+      St.busy = false; finish(r.message); goldToast(r);
       call('ciFlush', null, null, true).catch(function () { /* left for the next check-in to send */ });   // the form part, in the background
     }).catch(function (e) { St.busy = false; St.err = e.message; draw(); });
 }
@@ -414,7 +426,7 @@ function sendForm() {
   St.err = ''; St.busy = true; draw();
   call('ciSubmitOther', { site: SITE, code: St.code, branch: St.branch.value, answers: St.answers })
     .then(function (r) {
-      St.busy = false; finish(r.message);
+      St.busy = false; if (r.screen && St.info) St.info.bw = null; finish(r.message); goldToast(r);
       call('ciFlush', null, null, true).catch(function () { /* sent by the next one, or the timer */ });   // to the form, in the background
     }).catch(function (e) { St.busy = false; St.err = e.message; draw(); });
 }
@@ -427,6 +439,73 @@ function hub(keepIn) {
 function finish(msg) {
   if (St.info && St.kind && St.step === 'form') { St.info.done = St.info.done || {}; St.info.done[St.half + '|' + St.kind] = true; }
   St.msg = msg; go('done'); setTimeout(function () { if (St.step === 'done') hub(!!memGet()); }, 8000);
+}
+// ── Pop-ups, the bi-weekly reminder, and the game ──────────────────────
+function toast(msg, cls) {
+  var box = $('#toasts'), t = document.createElement('div');
+  t.className = 'toast' + (cls ? ' ' + cls : ''); t.textContent = msg; box.appendChild(t);
+  t.onclick = function () { t.remove(); };
+  setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 450); }, 6000);
+}
+/** After a submit: the gold it earned. */
+function goldToast(r) {
+  if (!r || !r.gold) return;
+  if (St.info && typeof r.goldTotal === 'number') St.info.gold = r.goldTotal;
+  toast('🪙 +' + r.gold + ' gold for ' + r.goldFor + '!' + (typeof r.goldTotal === 'number' ? ' You have ' + r.goldTotal + '.' : '') + ' Spend it in 🎮 Play.', 'gold');
+}
+function screenName() { var b = St.home && St.home.branches.filter(function (x) { return /screen/i.test(x.value); })[0]; return b ? b.value : 'Complete Screenings'; }
+function bwText(bw) {
+  var d = new Date(bw.due + 'T12:00:00'), day = d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+  return bw.late ? 'Your bi-weekly screenings are overdue (they were due ' + day + ').' : 'Your bi-weekly screenings are due this week (' + day + ').';
+}
+var GAME = { open: false, loaded: null };
+/** The game's files, fetched only now (the button was pressed), with a loading screen. */
+function gameBase() { return typeof API_URL !== 'undefined' && API_URL ? 'game/' : 'https://njaysimmons-ai.github.io/rdr-checkin/game/'; }
+function loadGame(onPct) {
+  if (window.RDGame) return Promise.resolve();
+  if (GAME.loaded) return GAME.loaded;
+  var base = gameBase(), sizes = { 'art.js': 370000, 'game.js': 40000 }, got = { 'art.js': 0, 'game.js': 0 };
+  function pct() { onPct(Math.round((got['art.js'] + got['game.js']) / (sizes['art.js'] + sizes['game.js']) * 100)); }
+  function get(name) {
+    return fetch(base + name + '?v=1').then(function (r) {
+      if (!r.ok) throw new Error('The game could not load. Check your connection and try again.');
+      if (!r.body || !r.body.getReader) return r.text();
+      var rd = r.body.getReader(), parts = [], dec = new TextDecoder();
+      function more() { return rd.read().then(function (x) { if (x.done) { parts.push(dec.decode()); return parts.join(''); } parts.push(dec.decode(x.value, { stream: true })); got[name] += x.value.length; pct(); return more(); }); }
+      return more();
+    });
+  }
+  function run(code) { var sc = document.createElement('script'); sc.textContent = code; document.body.appendChild(sc); }
+  GAME.loaded = Promise.all([get('art.js'), get('game.js')]).then(function (c) { run(c[0]); run(c[1]); if (!window.RDGame) throw new Error('The game could not start.'); })
+    .catch(function (e) { GAME.loaded = null; throw e; });
+  return GAME.loaded;
+}
+function openGame() {
+  var root = $('#game');
+  GAME.open = true; document.body.style.overflow = 'hidden';
+  root.className = 'gload';
+  root.innerHTML = '<div style="position:fixed;inset:0;z-index:50;background:#1d2a33;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center">' +
+    '<div style="font-size:48px">🎮</div><div style="font-size:20px;font-weight:700">Loading your game…</div>' +
+    '<div style="width:260px;height:12px;background:#2f4757;border-radius:6px;overflow:hidden"><div id="gPct" style="height:100%;width:0;background:#ffd54a;transition:width .2s"></div></div>' +
+    '<div class="small" id="gPctT" style="color:#b9c7d1">Getting everything ready</div><button class="btn" id="gStop" style="width:auto;margin-top:10px">Cancel</button></div>';
+  $('#gStop').onclick = closeGame;
+  loadGame(function (p) { var b = $('#gPct'), t = $('#gPctT'); if (b) b.style.width = Math.min(100, p) + '%'; if (t) t.textContent = Math.min(100, p) + '%'; }).then(function () {
+    if (!GAME.open) return;
+    window.RDGame.start({ root: root, site: SITE, code: St.code, base: gameBase(), call: function (fn, a, b) { return call(fn, a, b); }, toast: function (m) { toast(m); },
+      onGold: function (n) { if (St.info) St.info.gold = n; }, onClose: closeGame });
+  }).catch(function (e) {
+    if (!GAME.open) return;
+    root.innerHTML = '<div style="position:fixed;inset:0;z-index:50;background:#1d2a33;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center">' +
+      '<div>' + esc(e.message) + '</div><button class="btn" id="gStop" style="width:auto">Back</button></div>';
+    $('#gStop').onclick = closeGame;
+  });
+}
+function closeGame() {
+  if (!GAME.open) return;
+  GAME.open = false; document.body.style.overflow = '';
+  if (window.RDGame) window.RDGame.stop();
+  var root = $('#game'); root.innerHTML = ''; root.className = '';
+  if (St.step === 'home') draw();
 }
 function load() {
   St.err = ''; draw();
