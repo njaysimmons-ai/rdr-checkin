@@ -68,7 +68,9 @@ var SITE_NAME = SITE ? SITE_NAMES[SITE] : "";
 var SITES = Object.keys(SITE_NAMES).map(function (k) { return { key: k, name: SITE_NAMES[k], url: "?s=" + k }; });
 // step: home → (code → menu → form) for check-in/out, or (branch) for any other option on the form; done.
 var St = fresh();
-function fresh(msg) { return { step: 'home', home: St0(), code: '', info: null, half: '', kind: '', branch: null, ids: {}, answers: {}, feelings: [], answer: '', err: '', busy: false, msg: msg || '' }; }
+// The code comes first (remembered on the phone, or from the slip's QR); then check-in, check-out and every other
+// option, with the client's name, group and therapist taken from the code. noAuto: show the code box without going on.
+function fresh(msg, noAuto) { var k = knownCode(); return { step: 'code', auto: !!k && !noAuto, home: St0(), code: k, info: null, half: '', kind: '', branch: null, ids: {}, answers: {}, feelings: [], answer: '', err: '', busy: false, msg: msg || '' }; }
 function St0() { return (window.St && St.home) || null; }
 function $(s) { return document.querySelector(s); }
 function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
@@ -87,7 +89,7 @@ function call(fn, a, b, bg) {
 }
 function go(step) { St.step = step; St.err = ''; draw(); window.scrollTo(0, 0); }
 var idle = null;
-function poke() { clearTimeout(idle); if (St.step !== 'home') idle = setTimeout(function () { St = fresh(); draw(); }, 5 * 60 * 1000); }   // a shared tablet: back to the start
+function poke() { clearTimeout(idle); if (St.step !== 'code') idle = setTimeout(function () { St = fresh('', true); draw(); }, 5 * 60 * 1000); }   // a shared tablet: back to the start
 document.addEventListener('click', poke); document.addEventListener('input', poke);
 
 function draw() {
@@ -123,21 +125,22 @@ var LINK_CODE = (function () {
 function knownCode() { var m = memGet(); return LINK_CODE || (m ? m.code : ''); }
 
 function homeStep() {
-  var H = St.home, me = memGet();
+  var H = St.home, I = St.info, half = I.nowHalf === 'PM' ? 'afternoon (PM)' : 'morning (AM)';
   return (St.msg ? '<div class="ok">' + esc(St.msg) + '</div>' : '') +
-    (me && !LINK_CODE ? '<div class="card small" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Hi ' + esc(me.first || '') + ' 👋 Your code is remembered on this phone.</span><button class="btn" id="forget" style="width:auto;margin:0">Not you?</button></div>' : '') +
-    (LINK_CODE ? '<div class="card small">Your code is filled in from your slip. Tap Check in or Check out.</div>' : '') +
+    '<div class="card small" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Hi ' + esc(I.first) + ' 👋' + (memGet() ? ' Your code is remembered on this phone.' : '') + '</span><button class="btn" id="forget" style="width:auto;margin:0">Not you?</button></div>' +
     '<div class="card"><div class="muted small">What do you need?</div>' +
-    '<button class="btn primary big" data-want="in"' + (H.accepting ? '' : ' disabled') + '>✅ Check in<span class="sub">Use your code · ' + (pmNow() ? 'afternoon (PM)' : 'morning (AM)') + ' group</span></button>' +
-    '<button class="btn primary big" data-want="out"' + (H.accepting ? '' : ' disabled') + '>👋 Check out<span class="sub">Use your code · ' + (pmNow() ? 'afternoon (PM)' : 'morning (AM)') + ' group</span></button>' +
+    '<button class="btn primary big" data-want="in"' + (H.accepting ? '' : ' disabled') + '>✅ Check in<span class="sub">' + half + ' group</span></button>' +
+    '<button class="btn primary big" data-want="out"' + (H.accepting ? '' : ' disabled') + '>👋 Check out<span class="sub">' + half + ' group</span></button>' +
     H.branches.map(function (b, i) { return b.checkin ? '' : '<button class="btn big" data-branch="' + i + '"' + (H.accepting ? '' : ' disabled') + '>' + esc(b.value) + '</button>'; }).join('') + '</div>';
 }
 function codeStep() {
-  return '<div class="card"><label for="code"><b>Your code</b></label><div class="small muted">The code staff gave you. It starts with the first letter of your name and stays the same every day. Before 12 PM: your morning (AM) group. From 12 PM: your afternoon (PM) group.</div>' +
+  return (St.msg ? '<div class="ok">' + esc(St.msg) + '</div>' : '') +
+    (LINK_CODE ? '<div class="card small">Your code is filled in from your slip. Tap Continue.</div>' : '') +
+    '<div class="card"><label for="code"><b>Your code</b></label><div class="small muted">Enter the code staff gave you to check in, check out, or use anything else here. It starts with the first letter of your name and stays the same every day.</div>' +
     '<input type="text" id="code" class="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" value="' + esc(St.code) + '">' +
     '<label class="opt" style="margin-top:10px"><input type="checkbox" id="remember"' + (REMEMBER ? ' checked' : '') + '> Remember me on this phone</label>' +
     '<div class="small muted">Don\'t tick this on a shared phone or tablet.</div>' + errBox() +
-    '<button class="btn primary" id="go"' + (St.busy ? ' disabled' : '') + '>' + (St.busy ? 'Checking…' : 'Continue') + '</button><button class="btn" id="home">Back</button></div>';
+    '<button class="btn primary" id="go"' + (St.busy ? ' disabled' : '') + '>' + (St.busy ? 'Checking…' : 'Continue') + '</button></div>';
 }
 function menuStep() {
   var I = St.info, d = I.done || {};
@@ -148,7 +151,7 @@ function menuStep() {
   return '<div class="card"><h2 style="margin-top:0">Hi ' + esc(I.first) + '!</h2>' +
     '<div class="small muted">Morning group (AM)</div>' + b('AM', 'in', 'AM check-in') + b('AM', 'out', 'AM check-out') +
     '<div class="small muted" style="margin-top:12px">Afternoon group (PM)</div>' + b('PM', 'in', 'PM check-in') + b('PM', 'out', 'PM check-out') +
-    errBox() + '<button class="btn" id="home">Not you? Start over</button></div>';
+    errBox() + '<button class="btn" id="home">Back</button></div>';
 }
 function checkinBranch() { return St.home.branches.filter(function (b) { return b.checkin; })[0] || { items: [], pages: {} }; }
 function formStep() {
@@ -173,8 +176,8 @@ function formStep() {
 function branchStep() {
   var B = St.branch, H = St.home;
   return '<div class="card"><h2 style="margin-top:0">' + esc(B.value) + '</h2>' +
-    H.identity.map(function (m) { return item(m, true); }).join('') + B.items.map(function (m) { return item(m); }).join('') + extraPages(B) + errBox() +
-    (B.items.some(function (m) { return !m.note; }) || H.identity.length ? '<button class="btn primary" id="sendForm"' + (St.busy ? ' disabled' : '') + '>' + (St.busy ? 'Sending…' : 'Submit') + '</button>' : '') +
+    B.items.map(function (m) { return item(m); }).join('') + extraPages(B) + errBox() +
+    (B.items.some(function (m) { return !m.note; }) ? '<button class="btn primary" id="sendForm"' + (St.busy ? ' disabled' : '') + '>' + (St.busy ? 'Sending…' : 'Submit') + '</button>' : '') +
     '<button class="btn" id="home">Back</button></div>';
 }
 function questionBox(q) { return '<div class="q"><div class="t">' + esc(q) + '</div><textarea id="answer" placeholder="Your answer (needed)">' + esc(St.answer) + '</textarea></div>'; }
@@ -318,12 +321,12 @@ function bagOf(k) { return k.charAt(0) === 'i' ? St.ids : St.answers; }
 function wire() {
   if ($('#retry')) $('#retry').onclick = load;
   $$('[data-want]').forEach(function (b) {
-    b.onclick = function () { St.msg = ''; St.want = b.dataset.want; var k = knownCode(); St.code = k; St.auto = !!k; go('code'); };
+    b.onclick = function () { St.msg = ''; St.kind = b.dataset.want; St.half = St.info.nowHalf || (pmNow() ? 'PM' : 'AM'); St.answers = {}; St.feelings = []; St.answer = ''; go('form'); };
   });
-  if ($('#forget')) $('#forget').onclick = function () { memSet(null); draw(); };
+  if ($('#forget')) $('#forget').onclick = function () { memSet(null); if (St.code.toUpperCase() === LINK_CODE) LINK_CODE = ''; St = fresh('', true); St.code = ''; draw(); };
   $$('[data-branch]').forEach(function (b) { b.onclick = function () { St.msg = ''; St.branch = St.home.branches[+b.dataset.branch]; St.ids = {}; St.answers = {}; go('branch'); }; });
-  if ($('#home')) $('#home').onclick = function () { St = fresh(); draw(); };
-  if ($('#again')) $('#again').onclick = function () { St = fresh(); draw(); };
+  if ($('#home')) $('#home').onclick = function () { hub(true); };
+  if ($('#again')) $('#again').onclick = function () { hub(!!memGet()); };
   var gob = $('#go');
   if (gob) {
     var code = $('#code'); code.focus();
@@ -335,10 +338,9 @@ function wire() {
       REMEMBER = rem;
       St.code = code.value.trim(); St.err = ''; St.busy = true; St.auto = false; draw();
       call('ciStart', SITE, St.code).then(function (info) {
-        St.busy = false; St.info = info; poke();
+        St.busy = false; St.info = info;
         memSet(rem ? { code: St.code.toUpperCase(), first: info.first } : null);
-        var half = info.nowHalf || (pmNow() ? 'PM' : 'AM'), kind = St.want || 'in';
-        St.half = half; St.kind = kind; St.answers = {}; St.feelings = []; St.answer = ''; go('form');
+        go('home'); poke();
       })
         .catch(function (e) {
           St.busy = false; St.err = e.message;
@@ -407,13 +409,25 @@ function send() {
 }
 function sendForm() {
   keep();
-  var miss = missing(St.home.identity, St.ids) || missing(St.branch.items, St.answers);
+  var miss = missing(St.branch.items, St.answers);
   if (miss) { St.err = 'Please answer: ' + miss.title; return draw(); }
   St.err = ''; St.busy = true; draw();
-  call('ciSubmitForm', { site: SITE, branch: St.branch.value, identity: St.ids, answers: St.answers })
-    .then(function (r) { St.busy = false; finish(r.message); }).catch(function (e) { St.busy = false; St.err = e.message; draw(); });
+  call('ciSubmitOther', { site: SITE, code: St.code, branch: St.branch.value, answers: St.answers })
+    .then(function (r) {
+      St.busy = false; finish(r.message);
+      call('ciFlush', null, null, true).catch(function () { /* sent by the next one, or the timer */ });   // to the form, in the background
+    }).catch(function (e) { St.busy = false; St.err = e.message; draw(); });
 }
-function finish(msg) { St.msg = msg; go('done'); setTimeout(function () { if (St.step === 'done') { St = fresh(); draw(); } }, 8000); }
+/** Back to the options (keepIn), or signed out to the code box. After sending something, a phone that doesn't
+ *  remember the code goes back to the code box, so the next person on a shared tablet starts fresh. */
+function hub(keepIn) {
+  if (St.info && keepIn) { var I = St.info, c = St.code; St = fresh('', true); St.info = I; St.code = c; St.step = 'home'; draw(); poke(); }
+  else { St = fresh('', true); St.code = LINK_CODE; draw(); }
+}
+function finish(msg) {
+  if (St.info && St.kind && St.step === 'form') { St.info.done = St.info.done || {}; St.info.done[St.half + '|' + St.kind] = true; }
+  St.msg = msg; go('done'); setTimeout(function () { if (St.step === 'done') hub(!!memGet()); }, 8000);
+}
 function load() {
   St.err = ''; draw();
   call('ciHome', SITE).then(function (h) { St.home = h; draw(); }).catch(function (e) { St.err = e.message; draw(); });
