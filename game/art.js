@@ -2203,7 +2203,7 @@ locs:{
 window.RDApp = window.RDApp || {
     esc: function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
     $: function (s, r) { return (r || document).querySelector(s); }, $$: function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); },
-    api: function () { return Promise.resolve({}); }, asClinician: function () { return false; }
+    api: function (fn, p) { return window.RDApp.route ? window.RDApp.route(fn, p) : Promise.resolve({}); }, asClinician: function () { return false; }
   };
 (function () {
   'use strict';
@@ -3166,6 +3166,22 @@ window.RDApp = window.RDApp || {
     if (opts.head || size === 'head') return dollCrop(src, DOLL_HEAD, 4);
     return dollCrop(src, DOLL_BOX, size === 'big' ? 4 : size === 'small' ? 3 : 2);
   }
+  function dollPoses(a, size) {
+    var st = dollState(a), out = {}, k = Math.max(1, Math.round(size / DOLL_POSE.w));
+    function seq(view, anim) {
+      var A = DOLL.getAnim(view, anim, st);
+      return A.frames.map(function (p, i) {
+        var c = dollCrop(dollFrame(a, view, anim, i, st, 'dusk'), DOLL_POSE, k), s2 = canvas(size, size), g = s2.getContext('2d');
+        g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, size, size); return s2;
+      });
+    }
+    var atk = seq('side', 'attack');                  // a punch, or the weapon's own swing (slash, thrust, spell, arrow)
+    out.punch = atk; out.kick = atk.slice().reverse(); out.upper = atk.slice(Math.floor(atk.length / 2));
+    out.spin = seq('side', 'roll'); out.hurt = seq('side', 'hurt'); out.down = seq('side', 'death').slice(-2);
+    out.jump = seq('side', 'jump').concat(seq('side', 'fall')); out.guard = seq('side', 'crouch'); out.dash = seq('side', 'run');
+    out.cheer = seq('front', 'cast'); out.sulk = seq('front', 'hurt');
+    return out;
+  }
   var DOLL_NPC = { 'coco-f': ['Coco', 'front'], 'coco-s': ['Coco', 'side'], 'danny-f': ['Danny', 'front'], 'danny-s': ['Danny', 'side'],
     'elena-f': ['Elena', 'front'], 'elena-s': ['Elena', 'side'], 'marcus-f': ['Marcus', 'front'], 'marcus-s': ['Marcus', 'side'],
     'mack-f1': ['Mack', 'front'], 'mackrod-f': ['Mack', 'front'], 'mackrod-s': ['Mack', 'side'] };
@@ -3352,6 +3368,54 @@ window.RDApp = window.RDApp || {
     for (var k = 0; k < 12; k++) { var t = k / 12 * 6.283; og.drawImage(sil, Math.cos(t) * r, Math.sin(t) * r); }
     og.drawImage(cv, 0, 0);
     return out;
+  }
+  var POSE_N = { punch: 3, kick: 3, hurt: 2, down: 2, guard: 2, dash: 2, upper: 2, spin: 2, cheer: 3, sulk: 3, jump: 6 };
+  var POSE_FRONT = { cheer: 1, sulk: 1, guard: 1 };
+  function posesFor(a, size) {
+    return dollReady().then(function () { return dollable(a) ? dollPoses(a, size) : posesForPainted(a, size); });
+  }
+  function posesForPainted(a, size) {
+    if (!painted(a)) return Promise.resolve(null);
+    var names = peopleParts(a);
+    Object.keys(POSE_N).forEach(function (k) { for (var i = 0; i < POSE_N[k]; i++) ['head', 'top', 'legs', 'feet'].forEach(function (r) { names.push('pose-' + k + '-' + i + '-' + r); }); });
+    return peopleLoad(names).then(function (ok) {
+      if (!ok || !peoV3() || !PEO.p['pose-punch-0-head']) return null;
+      var heads = {}, out = {};
+      ['front', 'side'].forEach(function (v) {          // their own head (hair, face, hat), cut from them standing
+        var cv = paintPerson(a, v, 0, { noPet: true }), L = PEO.p['body' + (v === 'side' ? 9 : 8)].m;
+        var hw = L.hw, x0 = Math.max(0, Math.round(L.hcx - hw * 0.95)), w = Math.round(hw * 1.9), h = Math.round(L.neck + 3);
+        var c = canvas(w, h); c.getContext('2d').drawImage(cv, x0, 0, w, h, 0, 0, w, h);
+        heads[v] = { c: c, ax: L.hcx - x0, top: L.top, hw: hw };
+      });
+      var col = { head: hex(a.skin, '#e8ab7e'), top: hex(a.topColor, '#4a7fc1'), legs: hex(a.bottomColor, '#3a4a6b'), feet: hex(a.shoeColor, '#3a3a3a') };
+      if (a.bottom === 'skirt' || a.bottom === 'shorts') col.legs = col.head;
+      Object.keys(POSE_N).forEach(function (k) {
+        out[k] = [];
+        for (var i = 0; i < POSE_N[k]; i++) {
+          var hp = PEO.p['pose-' + k + '-' + i + '-head'];
+          if (!hp) continue;
+          var c = canvas(360, 360), g = c.getContext('2d'); g.imageSmoothingEnabled = true;
+          ['top', 'legs', 'feet', 'head'].forEach(function (r) {
+            var P = PEO.p['pose-' + k + '-' + i + '-' + r]; if (!P) return;
+            var im = tinted('pose-' + k + '-' + i + '-' + r, col[r]); if (im) g.drawImage(im, P.m.x, P.m.y);
+          });
+          var m = hp.m, H = heads[POSE_FRONT[k] ? 'front' : 'side'], kk = (m.hx1 - m.hx0) / H.hw;
+          g.save();
+          if (m.lying) {      // lying with the head to the right: the head turned on its side
+            var cx = (m.hx0 + m.hx1) / 2, cy = (m.top + m.neck) / 2;
+            g.translate(cx, cy); g.rotate(Math.PI / 2); g.scale(kk, kk);
+            g.drawImage(H.c, -H.ax, -(H.c.height + H.top) / 2);
+          } else {
+            g.translate((m.hx0 + m.hx1) / 2, m.top); g.scale(kk, kk);
+            g.drawImage(H.c, -H.ax, -H.top);
+          }
+          g.restore();
+          var fin = inkOutline(c, 2.2), s2 = canvas(size, size); s2.getContext('2d').drawImage(fin, 0, 0, size, size);
+          out[k].push(s2);
+        }
+      });
+      return out;
+    });
   }
   function paintedCanvas(a, w, h, opts) {
     opts = opts || {};
@@ -4114,6 +4178,133 @@ window.RDApp = window.RDApp || {
   function ready() { return !!(C.st && C.st.setUp); }
   function pendingGold() { return ready() ? C.st.rewards.reduce(function (n, r) { return n + r.amount; }, 0) : 0; }
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('rdCm.' + k)); localStorage.setItem('rdCm.' + k, JSON.stringify(v)); } catch (e) { return null; } }
+  var Snd = (function () {
+    var ctx = null, musicBus = null, fxBus = null, chordTimer = null, nextChordAt = 0, chordIdx = 0, armed = false;
+    var inGame = null;   // while a game is open: true = its sound on, false = muted (the game's own 🔊 button); null = not in a game
+    var DEFAULTS = { sndMusic: false, sndFx: true };
+    function on(k) { var v = store(k); return v === undefined || v === null ? DEFAULTS[k] : !!v; }
+    function ensure() {
+      if (ctx) return true;
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        ctx = new AC();
+        var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; lp.Q.value = 0.4;
+        lp.connect(ctx.destination);
+        musicBus = ctx.createGain(); musicBus.gain.value = on('sndMusic') ? 0.9 : 0;
+        musicBus.connect(lp);
+        fxBus = ctx.createGain(); fxBus.gain.value = on('sndFx') ? 0.9 : 0; fxBus.connect(ctx.destination);
+        return true;
+      } catch (e) { return false; }
+    }
+    function mf(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+    // A slow, warm loop: Cmaj7, Am7, Fmaj7, G6 (MIDI notes), sparse pentatonic plucks.
+    var CHORDS = [[48, 52, 55, 59], [45, 48, 52, 55], [41, 45, 48, 52], [43, 47, 50, 55]];
+    var PENTA = [72, 74, 76, 79, 81, 79, 76, 74];
+    function padNote(midi, t, dur) {
+      [0, 5].forEach(function (det) {
+        var o = ctx.createOscillator(); o.type = det ? 'sine' : 'triangle'; o.frequency.value = mf(midi); o.detune.value = det;
+        var g = ctx.createGain(); g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.045, t + 2.2);
+        g.gain.setValueAtTime(0.045, Math.max(t + 2.2, t + dur - 2.4));
+        g.gain.linearRampToValueAtTime(0, t + dur);
+        o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + dur + 0.1);
+      });
+    }
+    function pluck(midi, t) {
+      var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = mf(midi);
+      var g = ctx.createGain(); g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.055, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 1.4);
+      o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + 1.5);
+    }
+    function schedule() {
+      if (!ctx) return;
+      var now = ctx.currentTime;
+      while (nextChordAt < now + 8) {
+        var ch = CHORDS[chordIdx % CHORDS.length]; chordIdx++;
+        var t = Math.max(nextChordAt, now + 0.05), dur = 7.5;
+        ch.forEach(function (n) { padNote(n, t, dur + 1.5); });
+        var n = Math.floor(Math.random() * 3);
+        for (var i = 0; i < n; i++) pluck(PENTA[Math.floor(Math.random() * PENTA.length)], t + 1 + Math.random() * 5.5);
+        nextChordAt = t + dur;
+      }
+    }
+    function startMusic() {
+      if (!ensure() || chordTimer) return;
+      if (ctx.state === 'suspended') ctx.resume();
+      nextChordAt = ctx.currentTime + 0.1; chordIdx = 0;
+      schedule();
+      chordTimer = setInterval(function () { if (!document.hidden) schedule(); }, 2000);
+    }
+    function tone(midi, t, dur, vol, type) {
+      var o = ctx.createOscillator(); o.type = type || 'sine'; o.frequency.value = mf(midi);
+      var g = ctx.createGain(); g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      o.connect(g); g.connect(fxBus); o.start(t); o.stop(t + dur + 0.05);
+    }
+    function noiseBurst(dur, fFrom, fTo, vol) {
+      var len = Math.floor(ctx.sampleRate * dur), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      var src = ctx.createBufferSource(); src.buffer = buf;
+      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
+      bp.frequency.setValueAtTime(fFrom, ctx.currentTime);
+      bp.frequency.exponentialRampToValueAtTime(fTo, ctx.currentTime + dur);
+      var g = ctx.createGain(); g.gain.value = vol;
+      src.connect(bp); bp.connect(g); g.connect(fxBus); src.start();
+    }
+    function fxReady() { return ensure() && (inGame === null ? on('sndFx') : inGame); }
+    return {
+      arm: function () {
+        if (armed) return; armed = true;
+        var go = function () { if (on('sndMusic')) startMusic(); document.removeEventListener('pointerdown', go); document.removeEventListener('keydown', go); };
+        document.addEventListener('pointerdown', go); document.addEventListener('keydown', go);
+      },
+      music: function () { return on('sndMusic'); },
+      fx: function () { return on('sndFx'); },
+      setMusic: function (v) { store('sndMusic', v ? 1 : 0); if (v) startMusic(); if (musicBus && ctx) musicBus.gain.linearRampToValueAtTime(v ? 0.9 : 0, ctx.currentTime + 0.4); },
+      setFx: function (v) { store('sndFx', v ? 1 : 0); if (fxBus) fxBus.gain.value = v ? 0.9 : 0; },
+      // Games (the Arcade, Mack's story): their sound starts on, whatever the lobby's settings, and the lobby's music
+      // rests while they play. v = true (sound on), false (muted), null (the game closed: back to the lobby's settings).
+      game: function (v) {
+        inGame = v === null || v === undefined ? null : !!v;
+        if (!ensure()) return;
+        if (ctx.state === 'suspended') ctx.resume();
+        fxBus.gain.value = inGame === null ? (on('sndFx') ? 0.9 : 0) : (inGame ? 0.9 : 0);
+        musicBus.gain.setTargetAtTime(inGame === null && on('sndMusic') ? 0.9 : 0, ctx.currentTime, 0.2);
+      },
+      coin: function () { if (!fxReady()) return; var t = ctx.currentTime; tone(88, t, 0.18, 0.12); tone(93, t + 0.07, 0.32, 0.12); },
+      chime: function () { if (!fxReady()) return; var t = ctx.currentTime; tone(81, t, 0.5, 0.07); tone(86, t + 0.09, 0.65, 0.06); },
+      splash: function () { if (!fxReady()) return; noiseBurst(0.35, 1400, 320, 0.16); },
+      bell: function () { if (!fxReady()) return; var t = ctx.currentTime; [95, 102, 107].forEach(function (n, i) { tone(n, t, 1.1 - i * 0.25, 0.055, 'triangle'); }); },
+      fanfare: function () { if (!fxReady()) return; var t = ctx.currentTime; [72, 76, 79, 84].forEach(function (n, i) { tone(n, t + i * 0.09, 0.5, 0.09, 'triangle'); }); },
+      // Stress Street
+      swing: function () { if (!fxReady()) return; noiseBurst(0.07, 2400, 900, 0.05); },
+      hit: function () { if (!fxReady()) return; noiseBurst(0.09, 700, 160, 0.3); tone(38, ctx.currentTime, 0.12, 0.12, 'square'); },
+      ko: function () { if (!fxReady()) return; var t = ctx.currentTime; tone(64, t, 0.12, 0.06, 'square'); tone(57, t + 0.08, 0.2, 0.06, 'square'); },
+      /** a falling missile: a whistle sliding down, a wobble in it, and a roar under it */
+      missile: function (dur) {
+        if (!fxReady()) return;
+        var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(2100, t); o.frequency.exponentialRampToValueAtTime(420, t + dur);
+        lfo.frequency.value = 6.5; lg.gain.value = 22; lfo.connect(lg); lg.connect(o.frequency);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.075, t + 0.5); g.gain.setValueAtTime(0.075, t + dur - 0.15); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(fxBus); o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+        noiseBurst(dur, 180, 1100, 0.16);
+      },
+      rumble: function (dur) { if (!fxReady()) return; noiseBurst(dur, 110, 35, 0.55); tone(23, ctx.currentTime, dur, 0.16, 'sine'); },
+      slash: function () { if (!fxReady()) return; noiseBurst(0.13, 5200, 1400, 0.12); },
+      crackle: function () { if (!fxReady()) return; noiseBurst(0.04 + Math.random() * 0.05, 2600 + Math.random() * 1500, 900, 0.05 + Math.random() * 0.05); },
+      whoosh: function () { if (!fxReady()) return; noiseBurst(1.7, 300, 2600, 0.14); },
+      boom: function () { if (!fxReady()) return; noiseBurst(1.6, 500, 35, 0.6); tone(26, ctx.currentTime, 1.4, 0.22, 'sine'); },
+      koSting: function () { if (!fxReady()) return; var t = ctx.currentTime; [79, 74, 70, 63].forEach(function (n, i) { tone(n, t + i * 0.09, 0.18, 0.08, 'square'); }); noiseBurst(0.3, 500, 70, 0.3); },
+      zap: function () { if (!fxReady()) return; noiseBurst(0.25, 3200, 600, 0.12); tone(84, ctx.currentTime, 0.18, 0.04, 'sawtooth'); },
+      thud: function () { if (!fxReady()) return; noiseBurst(0.3, 300, 60, 0.4); tone(28, ctx.currentTime, 0.3, 0.16, 'sine'); },
+      calm: function () { if (!fxReady()) return; var t = ctx.currentTime; [60, 64, 67, 72].forEach(function (n, i) { tone(n, t + i * 0.12, 1.2, 0.05, 'sine'); }); },
+      alarm: function () { if (!fxReady()) return; var t = ctx.currentTime; [76, 72, 76, 72].forEach(function (n, i) { tone(n, t + i * 0.16, 0.14, 0.05, 'square'); }); }
+    };
+  })();
   var P = { open: !!store('open'), tab: store('tab') || 'office', wide: !!store('wide'), full: false, map: 'plaza', thread: null, officeMode: 'home', visit: null };
   function todayCardHtml(inOffice) {
     if (!C.st || !C.st.today || !me().created) return '';
@@ -4253,7 +4444,9 @@ window.RDApp = window.RDApp || {
     officeUrl: officeUrl, roomCanvas: roomCanvas, roomPositions: roomPositions, ROOM_SLOTS: ROOM_SLOTS, ROOM_DEFAULTS: ROOM_DEFAULTS,
     houseCanvas: houseCanvas, yardCanvas: yardCanvas, decorCanvas: decorCanvas, yardSize: yardSize, decorSize: decorSize, officeZone: officeZone, clampOfficePos: clampOfficePos,
     avatarCanvas: avatarCanvas, dollReady: dollReady, ppName: ppName, PP_PARTS: PP_PARTS, petCanvas: petCanvas, fronts: function (k) { return FRONTS[k] || []; },
-    inSeason: inSeason, doll: function () { return window.RDPaperdoll; }, TILE: TILE, HI: HI, AV: AV
+    inSeason: inSeason, doll: function () { return window.RDPaperdoll; }, TILE: TILE, HI: HI, AV: AV,
+    // for Stress Street (AppArcade) and the town
+    avatarPix: avatarPix, posesFor: posesFor, drawn: drawn, shade: shade, Snd: Snd, store: store, canvas: canvas
   };
 
   window.RDGameArt.setCatalog({"base":{"body":["neutral","masc","fem","stocky","kid"],"skin":["#ffe2c6","#f7cfa8","#eeb98d","#e0a06b","#c98a52","#a96b3f","#8a5230","#6b3d24","#4a2a1a","#b9d6a8","#a8c4e6","#d8c4ea"],"eyes":["round","dots","wide","sharp","sleepy","lashes","happy","glow","closed","wink"],"eyeColor":["#3b2a1a","#6b4423","#a06a2c","#2f6fb5","#3fa9c9","#4a9e5c","#7a4fb5","#b53f5f","#c9a13f","#5a6070","#171320","#e3564f"],"brows":["natural","thin","thick","angry","worried","raised","none"],"mouth":["neutral","smile","grin","small","open","frown","smirk","fangs"],"cheeks":["none","blush","freckles","scar","paint"],"hair":["none","buzz","crop","sidepart","spiky","messy","bowl","bob","long","ponytail","pigtails","bun","braid","boxbraids","locs","mohawk","afro","curly"],"hairColor":["#171320","#2f2419","#4a3121","#6b4423","#8a5a2b","#b07a3c","#d9a441","#f0d275","#f2ede2","#b9b3c9","#8c2f2f","#e3564f","#e3849f","#7a4fb5","#3f5fbf","#3fa98f"],"facial":["none","stubble","moustache","handlebar","goatee","soul","short","full","long","chops","circle"],"facialColor":["","#171320","#2f2419","#4a3121","#6b4423","#8a5a2b","#b07a3c","#d9a441","#f0d275","#f2ede2","#b9b3c9","#8c2f2f","#e3564f","#e3849f","#7a4fb5","#3f5fbf","#3fa98f"],"glasses":["none","round","square","star","patch","monocle"],"top":["tee","long","tank","crop","stripes","collar"],"outer":["none"],"bottom":["pants","jeans","cargo","shorts","leggings","sweats","skirt","longskirt","pleated"],"shoes":["sneakers","boots","kneeboots","dress","sandals","slippers","none"],"color":["#f2ede2","#cfc9dd","#9d95bd","#5b5573","#3b3550","#1c1828","#8a2f2f","#e3564f","#e08b4a","#f2c14e","#f7e59a","#8fbf5a","#4a9e5c","#2f7a5a","#57c6c6","#4a90d9","#2f5aa8","#5b4b8a","#9b59b6","#e3849f","#f2c9d4","#8a5a2b","#c08a52","#5b4230","#aab4c4","#d9a441"]},"items":[{"id":"hoodie","name":"Cozy hoodie","slot":"top","price":40},{"id":"dress","name":"Sundress","slot":"top","price":70},{"id":"tunic","name":"Tunic","slot":"top","price":45},{"id":"gi","name":"Martial arts gi","slot":"top","price":60},{"id":"jacket","name":"Open jacket","slot":"outer","price":50},{"id":"vest","name":"Vest","slot":"outer","price":40},{"id":"overalls","name":"Overalls","slot":"outer","price":60},{"id":"scarf","name":"Scarf","slot":"outer","price":30},{"id":"leather","name":"Leather armour","slot":"outer","price":80},{"id":"cloak","name":"Long cloak","slot":"outer","price":100},{"id":"cape","name":"Hero cape","slot":"outer","price":150},{"id":"plate","name":"Chestplate","slot":"outer","price":200},{"id":"headband","name":"Headband","slot":"hat","price":20},{"id":"bandana","name":"Bandana","slot":"hat","price":25},{"id":"beanie","name":"Beanie","slot":"hat","price":30},{"id":"cap","name":"Ball cap","slot":"hat","price":30},{"id":"straw","name":"Straw hat","slot":"hat","price":40},{"id":"flowers","name":"Flower crown","slot":"hat","price":60},{"id":"cowboy","name":"Cowboy hat","slot":"hat","price":60},{"id":"catears","name":"Cat ears","slot":"hat","price":80},{"id":"tophat","name":"Top hat","slot":"hat","price":90},{"id":"pirate","name":"Pirate hat","slot":"hat","price":90},{"id":"wizard","name":"Wizard hat","slot":"hat","price":120},{"id":"viking","name":"Viking helm","slot":"hat","price":120},{"id":"helm","name":"Knight helm","slot":"hat","price":150},{"id":"crown","name":"Crown","slot":"hat","price":250},{"id":"sun","name":"Sunglasses","slot":"glasses","price":40},{"id":"greaves","name":"Greaves","slot":"bottom","price":120},{"id":"sabatons","name":"Armoured boots","slot":"shoes","price":120},{"id":"cat","name":"Cat","slot":"pet","price":100},{"id":"dog","name":"Dog","slot":"pet","price":100},{"id":"bunny","name":"Bunny","slot":"pet","price":120},{"id":"bird","name":"Bluebird","slot":"pet","price":90},{"id":"turtle","name":"Turtle","slot":"pet","price":110},{"id":"orangecat","name":"Orange cat","slot":"pet","price":100},{"id":"puppy","name":"Puppy","slot":"pet","price":100},{"id":"brownbunny","name":"Brown bunny","slot":"pet","price":120},{"id":"owl","name":"Owl","slot":"pet","price":130},{"id":"fox","name":"Fox","slot":"pet","price":140},{"id":"frog","name":"Frog","slot":"pet","price":120},{"id":"floor-wood","name":"Wood boards","slot":"floor","price":0},{"id":"floor-tile","name":"Tiles","slot":"floor","price":0},{"id":"floor-carpet","name":"Carpet","slot":"floor","price":0},{"id":"floor-planks","name":"Planks","slot":"floor","price":0},{"id":"floor-parquet","name":"Parquet","slot":"floor","price":0},{"id":"floor-stone","name":"Grey stone","slot":"floor","price":0},{"id":"floor-brick","name":"Brick","slot":"floor","price":0},{"id":"floor-farmwood","name":"Farmhouse wood","slot":"floor","price":0},{"id":"floor-farmtile","name":"Blue checker tile","slot":"floor","price":0},{"id":"floor-farmstone","name":"Flagstone","slot":"floor","price":0},{"id":"floor-farmcarpet","name":"Patterned carpet","slot":"floor","price":0},{"id":"wall-plaster","name":"Plaster","slot":"wall","price":0},{"id":"wall-wood","name":"Wood wall","slot":"wall","price":0},{"id":"wall-stonebrick","name":"Stone brick","slot":"wall","price":0},{"id":"wall-brick","name":"Brick","slot":"wall","price":0},{"id":"wall-barn","name":"Barn red","slot":"wall","price":0},{"id":"wall-log","name":"Log","slot":"wall","price":0},{"id":"window-basic","name":"Window","slot":"decor","place":["window"],"price":0},{"id":"window-garden","name":"Garden view","slot":"decor","place":["window"],"price":80},{"id":"window-night","name":"Starry night view","slot":"decor","place":["window"],"price":100},{"id":"diploma","name":"Diploma","slot":"decor","place":["wallLeft","wallRight"],"price":30},{"id":"quote","name":"\"You are enough\" print","slot":"decor","place":["wallLeft","wallRight"],"price":35},{"id":"frog-portrait","name":"Frog portrait","slot":"decor","place":["wallLeft","wallRight"],"price":5},{"id":"lamp","name":"Floor lamp","slot":"decor","place":["floorLeft","floorRight"],"price":40},{"id":"fishtank","name":"Fish tank","slot":"decor","place":["floorLeft","floorRight"],"price":150},{"id":"sandtray","name":"Sand tray","slot":"decor","place":["floorLeft","floorRight"],"price":60},{"id":"fidgets","name":"Fidget basket","slot":"decor","place":["floorLeft","floorRight"],"price":35},{"id":"tea","name":"Tea cart","slot":"decor","place":["floorLeft","floorRight"],"price":45},{"id":"couch-blue","name":"Blue couch","slot":"decor","place":["seat"],"price":120},{"id":"couch-pink","name":"Pink couch","slot":"decor","place":["seat"],"price":120},{"id":"armchair","name":"Comfy armchair","slot":"decor","place":["seat"],"price":70},{"id":"beanbag","name":"Bean bag","slot":"decor","place":["seat"],"price":50},{"id":"rug-round","name":"Round rug","slot":"decor","place":["rug"],"price":50},{"id":"rug-rainbow","name":"Rainbow rug","slot":"decor","place":["rug"],"price":70},{"id":"cz-painting","name":"Painting","slot":"decor","place":["wallLeft","wallRight"],"price":50},{"id":"cz-mirror","name":"Mirror","slot":"decor","place":["wallLeft","wallRight"],"price":40},{"id":"cz-wallclock","name":"Wall clock","slot":"decor","place":["wallLeft","wallRight"],"price":30},{"id":"cz-bookshelf","name":"Bookshelf","slot":"decor","place":["floorLeft","floorRight"],"price":90},{"id":"cz-wardrobe","name":"Wardrobe","slot":"decor","place":["floorLeft","floorRight"],"price":100},{"id":"cz-fridge","name":"Fridge","slot":"decor","place":["floorLeft","floorRight"],"price":90},{"id":"cz-fireplace","name":"Fireplace","slot":"decor","place":["floorLeft","floorRight"],"price":120},{"id":"cz-floorlamp","name":"Floor lamp","slot":"decor","place":["floorLeft","floorRight"],"price":35},{"id":"cz-houseplant","name":"House plant","slot":"decor","place":["floorLeft","floorRight"],"price":30},{"id":"cz-dresser","name":"Dresser","slot":"decor","place":["floorLeft","floorRight"],"price":80},{"id":"cz-counter","name":"Counter","slot":"decor","place":["floorLeft","floorRight"],"price":70},{"id":"cz-stove","name":"Stove","slot":"decor","place":["floorLeft","floorRight"],"price":80},{"id":"cz-sink","name":"Sink","slot":"decor","place":["floorLeft","floorRight"],"price":50},{"id":"cz-bathtub","name":"Bathtub","slot":"decor","place":["floorLeft","floorRight"],"price":80},{"id":"cz-nightstand","name":"Nightstand","slot":"decor","place":["floorLeft","floorRight"],"price":35},{"id":"cz-tablelamp","name":"Table lamp","slot":"decor","place":["floorLeft","floorRight"],"price":25},{"id":"cz-table","name":"Table","slot":"decor","place":["floorLeft","floorRight"],"price":45},{"id":"cz-bench","name":"Bench","slot":"decor","place":["floorLeft","floorRight"],"price":60},{"id":"cz-bed","name":"Bed","slot":"decor","place":["floorLeft","floorRight"],"price":120},{"id":"cz-armchair","name":"Armchair","slot":"decor","place":["seat"],"price":70},{"id":"cz-sofa","name":"Sofa","slot":"decor","place":["seat"],"price":110},{"id":"cz-chair","name":"Chair","slot":"decor","place":["seat"],"price":35},{"id":"cz-stool","name":"Stool","slot":"decor","place":["seat"],"price":25},{"id":"cz-rug","name":"Rug","slot":"decor","place":["rug"],"price":40},{"id":"y-tree","name":"Round tree","slot":"yard","price":0},{"id":"y-bush","name":"Bush","slot":"yard","price":0},{"id":"y-flowers","name":"Flower bed","slot":"yard","price":0},{"id":"y-pine","name":"Tall tree","slot":"yard","price":20},{"id":"y-autumn","name":"Autumn tree","slot":"yard","price":25},{"id":"y-potted","name":"Potted tree","slot":"yard","price":15},{"id":"y-gnome","name":"Garden gnome","slot":"yard","price":15},{"id":"y-flamingo","name":"Pink flamingo","slot":"yard","price":20},{"id":"y-birdbath","name":"Bird bath","slot":"yard","price":25},{"id":"y-lamp","name":"Lamp post","slot":"yard","price":25},{"id":"y-bench","name":"Garden bench","slot":"yard","price":30},{"id":"y-garden","name":"Vegetable patch","slot":"yard","price":35},{"id":"y-pond","name":"Little pond","slot":"yard","price":60},{"id":"y-swing","name":"Swing set","slot":"yard","price":80},{"id":"y-pumpkins","name":"Pumpkin patch 🎃","slot":"yard","price":12,"season":"halloween"},{"id":"fence-wood","name":"Wooden fence","slot":"fence","price":0},{"id":"fence-white","name":"White picket fence","slot":"fence","price":30},{"id":"fence-hedge","name":"Hedge","slot":"fence","price":25},{"id":"hw-cobweb","name":"Cobwebs 🎃","slot":"decor","place":["wallLeft","wallRight"],"price":8,"season":"halloween"},{"id":"hw-bats","name":"Bat garland 🎃","slot":"decor","place":["wallLeft","wallRight"],"price":12,"season":"halloween"},{"id":"hw-ghost","name":"Friendly ghost 🎃","slot":"decor","place":["wallLeft","wallRight"],"price":15,"season":"halloween"},{"id":"hw-pumpkin","name":"Jack-o'-lantern 🎃","slot":"decor","place":["floorLeft","floorRight"],"price":12,"season":"halloween"},{"id":"hw-pumpkins","name":"Pumpkin pile 🎃","slot":"decor","place":["floorLeft","floorRight"],"price":18,"season":"halloween"},{"id":"hw-cauldron","name":"Bubbling cauldron 🎃","slot":"decor","place":["floorLeft","floorRight"],"price":18,"season":"halloween"},{"id":"hw-skeleton","name":"Friendly skeleton 🎃","slot":"decor","place":["floorLeft","floorRight"],"price":25,"season":"halloween"},{"id":"hw-rug","name":"Spooky rug 🎃","slot":"decor","place":["rug"],"price":20,"season":"halloween"},{"id":"fall-wreath","name":"Autumn leaf wreath 🍂","slot":"decor","place":["wallLeft","wallRight"],"price":10,"season":"fall"},{"id":"fall-mums","name":"Potted mums 🍂","slot":"decor","place":["floorLeft","floorRight"],"price":8,"season":"fall"},{"id":"fall-hay","name":"Hay bale & gourds 🍂","slot":"decor","place":["floorLeft","floorRight"],"price":14,"season":"fall"},{"id":"fall-rug","name":"Falling leaves rug 🍂","slot":"decor","place":["rug"],"price":16,"season":"fall"},{"id":"y-hay","name":"Hay bale & gourds 🍂","slot":"yard","price":10,"season":"fall"},{"id":"y-scarecrow","name":"Friendly scarecrow 🍂","slot":"yard","price":18,"season":"fall"},{"id":"y-leaves","name":"Leaf pile 🍂","slot":"yard","price":4,"season":"fall"},{"id":"dm-ofrenda","name":"Ofrenda (remembrance altar) 🌼","slot":"decor","place":["floorLeft","floorRight"],"price":22,"season":"muertos"},{"id":"dm-papel","name":"Papel picado banner 🌼","slot":"decor","place":["wallLeft","wallRight"],"price":10,"season":"muertos"},{"id":"dm-calavera","name":"Sugar skull (calavera) 🌼","slot":"decor","place":["wallLeft","wallRight"],"price":8,"season":"muertos"},{"id":"dm-marigolds","name":"Cempasúchil (marigolds) 🌼","slot":"decor","place":["floorLeft","floorRight"],"price":8,"season":"muertos"},{"id":"y-marigolds","name":"Marigold bed 🌼","slot":"yard","price":8,"season":"muertos"},{"id":"dw-diyas","name":"Diyas (clay lamps) 🪔","slot":"decor","place":["floorLeft","floorRight"],"price":8,"season":"diwali"},{"id":"dw-lantern","name":"Star lantern (kandil) 🪔","slot":"decor","place":["wallLeft","wallRight"],"price":12,"season":"diwali"},{"id":"dw-rangoli","name":"Rangoli 🪔","slot":"decor","place":["rug"],"price":15,"season":"diwali"},{"id":"y-diyas","name":"Diyas along the path 🪔","slot":"yard","price":8,"season":"diwali"}],"officeSlots":["window","wallLeft","wallRight","floorLeft","floorRight","seat","rug","desk"]});

@@ -138,7 +138,7 @@ function homeStep() {
   return (St.msg ? '<div class="ok">' + esc(St.msg) + '</div>' : '') + (I.bw ? '<div class="remind">📋 <b>' + esc(bwText(I.bw)) + '</b><div class="small">Tap “' + esc(screenName()) + '” below when staff say it\'s time.</div></div>' : '') +
     '<div class="card small" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Hi ' + esc(I.first) + ' 👋' + (memGet() ? ' Your code is remembered on this phone.' : '') + '</span><button class="btn" id="forget" style="width:auto;margin:0">Not you?</button></div>' +
     '<div class="card"><div class="muted small">What do you need?</div>' +
-    '<button class="btn game big" id="playGame">🎮 Play<span class="sub">Your character, house and yard' + (typeof I.gold === 'number' ? ' · 🪙 ' + I.gold + ' gold' : '') + '</span></button>' +
+    '<button class="btn game big" id="playGame">🎮 Play<span class="sub">Your character, house, yard and town' + (typeof I.gold === 'number' ? ' · 🪙 ' + I.gold + ' gold' : '') + '</span></button>' +
     '<button class="btn primary big" data-want="in"' + (H.accepting ? '' : ' disabled') + '>✅ Check in<span class="sub">' + half + ' group</span></button>' +
     '<button class="btn primary big" data-want="out"' + (H.accepting ? '' : ' disabled') + '>👋 Check out<span class="sub">' + half + ' group</span></button>' +
     H.branches.map(function (b, i) { return b.checkin ? '' : '<button class="btn big" data-branch="' + i + '"' + (H.accepting ? '' : ' disabled') + '>' + esc(b.value) + '</button>'; }).join('') + '</div>';
@@ -450,8 +450,7 @@ function toast(msg, cls) {
 /** After a submit: the gold it earned. */
 function goldToast(r) {
   if (!r || !r.gold) return;
-  if (St.info && typeof r.goldTotal === 'number') St.info.gold = r.goldTotal;
-  toast('🪙 +' + r.gold + ' gold for ' + r.goldFor + '!' + (typeof r.goldTotal === 'number' ? ' You have ' + r.goldTotal + '.' : '') + ' Spend it in 🎮 Play.', 'gold');
+  toast('🪙 +' + r.gold + ' gold for ' + r.goldFor + '! Collect it from your mailbox in 🎮 Play.', 'gold');
 }
 function screenName() { var b = St.home && St.home.branches.filter(function (x) { return /screen/i.test(x.value); })[0]; return b ? b.value : 'Complete Screenings'; }
 function bwText(bw) {
