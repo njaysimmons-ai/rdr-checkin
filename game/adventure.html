@@ -35,6 +35,11 @@
   .b.small { width: 46px; height: 46px; font-size: 10px; }
   .b.small .ic { font-size: 16px; }
   .hide { display: none !important; }
+  .b.act { background: rgba(58,120,200,.95); grid-column: 3; grid-row: 1 / span 2; }
+  #say { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 6; background: rgba(12,18,24,.94); border: 2px solid #c9b27a; border-radius: 10px; padding: 10px 14px 12px; font-size: 15px; line-height: 1.4; cursor: pointer; }
+  #say b { display: block; color: #ffd54a; font-size: 13px; margin-bottom: 2px; }
+  #say i { position: absolute; right: 10px; bottom: 4px; font-style: normal; font-size: 11px; color: #c9b27a; animation: tbob 1s ease-in-out infinite; }
+  .ov.title .tnew { position: relative; margin-top: 14px !important; padding: 8px 14px; font-size: 14px; }
   #hint { position: absolute; left: 8px; right: 8px; bottom: 6px; text-align: center; font-size: 12px; color: #b8c6d2; pointer-events: none; }
   #toasts { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; z-index: 5; width: 92%; }
   .toast { background: rgba(12,18,24,.92); border: 1px solid #3a4b5a; padding: 6px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; text-align: center; animation: tin .2s ease; }
@@ -82,7 +87,7 @@
 <body>
 <div id="app">
   <div id="hud"></div>
-  <div id="stage"><canvas id="cv"></canvas><div id="toasts"></div><div id="ovl"></div></div>
+  <div id="stage"><canvas id="cv"></canvas><div id="toasts"></div><div id="say" class="hide"></div><div id="ovl"></div></div>
   <div id="ctl">
     <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
     <div class="btns" id="btns">
@@ -92,6 +97,7 @@
       <button class="b" data-a="dodge"><span class="cd"></span><span class="ic"></span><span class="t"></span></button>
       <button class="b" data-a="item"><span class="cd"></span><span class="ic">🍵</span><span class="t">Tea</span></button>
       <button class="b small" data-a="run"><span class="cd"></span><span class="ic">🏃</span><span class="t">Run</span></button>
+      <button class="b big act hide" id="actB"><span class="ic">💬</span><span class="t">Talk</span></button>
     </div>
     <div id="hint"></div>
   </div>
@@ -140,76 +146,206 @@
   var FOES = {
     wisp: { name: 'Worry Wisp', hp: 95, spd: 66, r: 6, dmg: 13, reach: 70, windup: 0.6, cd: 1.5, xp: 8, gold: 5 },
     slime: { name: 'Doubt Slime', hp: 200, spd: 30, r: 9, dmg: 22, reach: 26, windup: 0.9, cd: 2, xp: 14, gold: 9 },
+    shade: { name: 'Gloom Shade', hp: 120, spd: 40, r: 6, dmg: 14, reach: 95, windup: 0.85, cd: 2.2, xp: 12, gold: 8 },
+    grudge: { name: 'The Old Grudge', hp: 900, spd: 26, r: 15, dmg: 24, reach: 40, windup: 1.0, cd: 1.6, xp: 70, gold: 45 },
     knot: { name: 'The Knot', hp: 1500, spd: 24, r: 17, dmg: 30, reach: 52, windup: 1.05, cd: 1.4, xp: 80, gold: 60 }
   };
-  var GROUPS = { wisps: ['wisp', 'wisp', 'wisp'], slimes: ['slime', 'slime'], mixed: ['slime', 'wisp', 'wisp'], boss: ['knot', 'wisp', 'wisp'] };
+  var GROUPS = { wisps: ['wisp', 'wisp', 'wisp'], wisps2: ['wisp', 'wisp'], slimes: ['slime', 'slime'], mixed: ['slime', 'wisp', 'wisp'], shades: ['shade', 'shade', 'wisp'],
+    shadeslime: ['slime', 'shade', 'shade'], grudge: ['grudge', 'slime'], boss: ['knot', 'shade'] };
 
   // ── State ──
-  var S = { mode: 'select', party: [], lead: 0, gold: 0, tea: 2, lvl: 1, xp: 0, world: null, battle: null, shake: 0, wins: 0, opened: {}, bossDown: false };
+  var S = { mode: 'select', party: [], lead: 0, gold: 0, tea: 2, lvl: 1, xp: 0, map: '', p: null, trail: [], live: [], flags: {}, opened: {}, gear: {}, home: null,
+    shake: 0, wins: 0, talk: null, near: null, who: 'demo' };
   var IN = { x: 0, y: 0, keys: {}, atk: false, joy: null };
 
-  // ── The overworld: 32 × 20 tiles ──
-  var MW = 32, MH = 20, MAP = [];
-  function makeMap() {
-    var seed = 7; function r() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-    MAP = [];
-    for (var y = 0; y < MH; y++) { MAP.push([]); for (var x = 0; x < MW; x++) MAP[y].push(x === 0 || y === 0 || x === MW - 1 || y === MH - 1 ? 'T' : '.'); }
-    function path(x0, y0, x1, y1) { for (var x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (var y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) MAP[y][x] = ','; }
-    path(1, 10, 9, 10); path(9, 5, 9, 10); path(9, 5, 20, 5); path(20, 5, 20, 14); path(20, 14, 26, 14); path(26, 10, 26, 14); path(26, 10, 30, 10);
-    for (var yy = 10; yy <= 15; yy++) for (var xx = 10; xx <= 17; xx++) { var ex = (xx - 13.5) / 3.6, ey = (yy - 12.6) / 2.3; if (ex * ex + ey * ey < 1) MAP[yy][xx] = '~'; }
-    MAP[9][31] = 'G'; MAP[10][31] = 'G'; MAP[11][31] = 'G';
-    var keep = { '2,10': 1, '3,9': 1, '5,13': 1, '17,3': 1, '29,16': 1, '28,10': 1, '29,10': 1, '30,10': 1, '29,9': 1, '29,11': 1 };
-    for (y = 1; y < MH - 1; y++) for (x = 1; x < MW - 1; x++) {
-      if (MAP[y][x] !== '.' || keep[x + ',' + y]) continue;
-      var nearPath = false; for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) if (MAP[y + dy] && MAP[y + dy][x + dx] === ',') nearPath = true;
-      var v = r();
-      if (!nearPath && v < 0.11) MAP[y][x] = 'T'; else if (!nearPath && v < 0.135) MAP[y][x] = 'R'; else if (v < 0.2) MAP[y][x] = '*';
+  // ── Making maps: grids of tiles, drawn with lines and blobs ──
+  // World tiles (8 px): ~ sea, s sand, . grass, , road, f forest, h hills, ^ mountains, = river, b bridge.
+  // Town and dungeon tiles (16 px): . grass, , path, s sand, t tree, ~ water, * flowers, w town wall, G gate, o well,
+  // b planks, # rock, _ floor, p puddle, k crystal.
+  function grid(w, h, ch) { var a = []; for (var y = 0; y < h; y++) { var r = []; for (var x = 0; x < w; x++) r.push(ch); a.push(r); } return a; }
+  function fill(a, x0, y0, x1, y1, ch) { for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) if (a[y] && a[y][x] !== undefined) a[y][x] = ch; }
+  function segD(px, py, p, q) { var vx = q[0] - p[0], vy = q[1] - p[1], L = vx * vx + vy * vy || 1, u = clamp(((px - p[0]) * vx + (py - p[1]) * vy) / L, 0, 1); return Math.hypot(px - p[0] - vx * u, py - p[1] - vy * u); }
+  function line(a, pts, th, ch, on) {
+    for (var i = 0; i < pts.length - 1; i++) {
+      var p = pts[i], q = pts[i + 1];
+      for (var y = Math.floor(Math.min(p[1], q[1]) - th - 1); y <= Math.ceil(Math.max(p[1], q[1]) + th + 1); y++)
+        for (var x = Math.floor(Math.min(p[0], q[0]) - th - 1); x <= Math.ceil(Math.max(p[0], q[0]) + th + 1); x++)
+          if (a[y] && a[y][x] !== undefined && (!on || on.indexOf(a[y][x]) !== -1) && segD(x + 0.5, y + 0.5, p, q) < th) a[y][x] = ch;
     }
-    [[3, 2], [4, 2], [3, 3], [5, 16], [6, 17], [5, 17], [24, 2], [25, 2], [25, 3], [13, 17], [14, 17], [22, 17], [23, 17], [28, 3], [29, 4]].forEach(function (p) { if (MAP[p[1]][p[0]] === '.' || MAP[p[1]][p[0]] === '*') MAP[p[1]][p[0]] = 'T'; });
-    MAP[13][5] = 'S'; MAP[9][3] = 'N'; MAP[3][17] = 'C'; MAP[16][29] = 'C';
   }
-  function solidTile(c) { return c === 'T' || c === '~' || c === 'R' || c === 'N'; }
-  function tileAt(px, py) { var x = Math.floor(px / T), y = Math.floor(py / T); return MAP[y] ? MAP[y][x] || 'T' : 'T'; }
-  function canWalk(px, py, r) { return !solidTile(tileAt(px - r, py - r)) && !solidTile(tileAt(px + r, py - r)) && !solidTile(tileAt(px - r, py)) && !solidTile(tileAt(px + r, py)); }
+  function blob(a, cx, cy, rx, ry, ch, on) {
+    for (var y = Math.floor(cy - ry - 2); y <= cy + ry + 2; y++) for (var x = Math.floor(cx - rx - 2); x <= cx + rx + 2; x++) {
+      if (!a[y] || a[y][x] === undefined || (on && on.indexOf(a[y][x]) === -1)) continue;
+      var dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry;
+      if (dx * dx + dy * dy < 1 + 0.18 * Math.sin(x * 1.3 + y * 0.7)) a[y][x] = ch;
+    }
+  }
+  function seeded(n) { var s = n; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
 
-  var WORLD_CV = null;
-  function drawWorld() {
-    var c = document.createElement('canvas'); c.width = MW * T; c.height = MH * T; var w = c.getContext('2d');
-    var seed = 3; function r() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-    for (var y = 0; y < MH; y++) for (var x = 0; x < MW; x++) {
-      var t = MAP[y][x], X = x * T, Y = y * T;
-      w.fillStyle = (x + y) % 2 ? '#5f9e45' : '#63a449'; w.fillRect(X, Y, T, T);
-      for (var i = 0; i < 4; i++) { w.fillStyle = r() < 0.5 ? '#4f8a3a' : '#79b85a'; w.fillRect(X + Math.floor(r() * 15), Y + Math.floor(r() * 15), 1, 2); }
-      if (t === ',' || t === 'G') {
-        w.fillStyle = '#c9a66b'; w.fillRect(X, Y, T, T);
-        for (i = 0; i < 5; i++) { w.fillStyle = r() < 0.5 ? '#b38f56' : '#d9b97f'; w.fillRect(X + Math.floor(r() * 15), Y + Math.floor(r() * 15), 2, 1); }
-        if (t === 'G') { w.fillStyle = '#6b4a2c'; w.fillRect(X + 12, Y, 4, T); }
-      }
-      if (t === '~') {
-        w.fillStyle = '#3f7fc0'; w.fillRect(X, Y, T, T); w.fillStyle = '#5a9be0'; w.fillRect(X + 2 + Math.floor(r() * 8), Y + 4 + Math.floor(r() * 8), 5, 1);
-        ['#4d8a3a'].forEach(function (col) { w.fillStyle = col; if (MAP[y - 1] && MAP[y - 1][x] !== '~') w.fillRect(X, Y, T, 2); if (MAP[y + 1] && MAP[y + 1][x] !== '~') w.fillRect(X, Y + T - 2, T, 2); if (MAP[y][x - 1] !== '~') w.fillRect(X, Y, 2, T); if (MAP[y][x + 1] !== '~') w.fillRect(X + T - 2, Y, 2, T); });
-      }
-      if (t === '*') { var fc = ['#f4e36b', '#f08fb0', '#ffffff', '#a6c8ff'][Math.floor(r() * 4)]; for (i = 0; i < 3; i++) { w.fillStyle = fc; w.fillRect(X + 2 + Math.floor(r() * 11), Y + 2 + Math.floor(r() * 11), 2, 2); } }
-      if (t === 'R') { w.fillStyle = '#8a8f97'; w.fillRect(X + 2, Y + 5, 12, 9); w.fillStyle = '#a9aeb6'; w.fillRect(X + 3, Y + 5, 8, 3); w.fillStyle = '#6a6f77'; w.fillRect(X + 2, Y + 12, 12, 2); }
-      if (t === 'S') { w.fillStyle = '#9aa0a8'; w.fillRect(X, Y + 2, T, 12); w.fillStyle = '#6fd2e6'; w.fillRect(X + 2, Y + 4, 12, 8); w.fillStyle = '#c9f4ff'; w.fillRect(X + 4, Y + 6, 3, 1); w.fillRect(X + 9, Y + 9, 3, 1); }
-      if (t === 'N') { w.fillStyle = '#7a5532'; w.fillRect(X + 7, Y + 8, 2, 8); w.fillStyle = '#a77a4a'; w.fillRect(X + 2, Y + 3, 12, 7); w.fillStyle = '#5c3f24'; w.fillRect(X + 4, Y + 5, 8, 1); w.fillRect(X + 4, Y + 7, 6, 1); }
+  function buildWorld() {
+    var w = 100, h = 70, a = grid(w, h, '~'), r = seeded(11), x, y;
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+      var dx = (x + 0.5 - 52) / 46, dy = (y + 0.5 - 36) / 31, n = 0.1 * Math.sin(x * 0.31 + y * 0.17) + 0.07 * Math.sin(x * 0.13 - y * 0.27 + 2) + 0.04 * Math.sin(x * 0.7 + y * 0.5);
+      if (dx * dx + dy * dy < 1 + n) a[y][x] = '.';
     }
-    for (y = 0; y < MH; y++) for (x = 0; x < MW; x++) if (MAP[y][x] === 'T') {     // trees after, so tops overlap
-      X = x * T; Y = y * T;
-      w.fillStyle = '#6b4a2c'; w.fillRect(X + 6, Y + 10, 4, 6);
-      w.fillStyle = '#2f6b33'; w.beginPath(); w.arc(X + 8, Y + 7, 7.5, 0, 7); w.fill();
-      w.fillStyle = '#3f8a42'; w.beginPath(); w.arc(X + 6, Y + 5, 4.5, 0, 7); w.fill();
-      w.fillStyle = '#58a85a'; w.fillRect(X + 4, Y + 3, 2, 2);
-    }
-    WORLD_CV = c;
+    line(a, [[24, 31], [22, 39], [25, 46], [21, 54], [19, 64]], 1.1, '=', ['.']);
+    line(a, [[60, 12], [62, 23], [58, 33], [63, 43], [66, 55], [70, 69]], 1.3, '=', ['.']);
+    [[52, 31, 8, 6], [30, 41, 4, 3], [79, 53, 6, 4], [12, 40, 4, 3], [70, 24, 4, 3], [86, 30, 4, 3]].forEach(function (b) { blob(a, b[0], b[1], b[2], b[3], 'f', ['.']); });
+    for (y = 0; y < h; y++) for (x = 44; x < w; x++) if (a[y][x] === '.' && r() < 0.05) a[y][x] = 'h';
+    function road(pts) { line(a, pts, 0.75, ',', ['.', 'f', 'h']); line(a, pts, 0.75, 'b', ['=']); }
+    road([[14, 48], [22, 48], [30, 46], [36, 45]]);
+    road([[44, 45], [52, 46], [63, 46], [74, 44], [86, 42], [91, 41]]);
+    road([[55, 46], [55, 31], [62, 21], [64, 17]]);
+    road([[74, 44], [76, 31]]);
+    var hard = ['.', 'f', 'h', '=', ',', 'b'];
+    // The ridge round the valley: the only way out of it is through Crossmere.
+    line(a, [[0, 35], [16, 31], [28, 30], [36, 34], [40, 40], [40, 52], [38, 60], [37, 70]], 2.6, '^', hard);
+    line(a, [[28, 9], [45, 12], [60, 10], [75, 13], [90, 8]], 3, '^', hard);
+    line(a, [[80, 58], [86, 55], [90, 58]], 1.8, '^', ['.', 'f', 'h']);
+    for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) if (a[y][x] === '.' && (a[y - 1][x] === '~' || a[y + 1][x] === '~' || a[y][x - 1] === '~' || a[y][x + 1] === '~')) a[y][x] = 's';
+    [[11, 46, 13, 48], [91, 39, 93, 42], [63, 15, 65, 16], [75, 28, 78, 30], [27, 55, 27, 55], [50, 29, 50, 29], [81, 52, 81, 52]].forEach(function (q) { fill(a, q[0], q[1], q[2], q[3], '.'); });
+    return a;
   }
 
-  function newWorld() {
-    makeMap(); drawWorld();
-    var foes = [{ g: 'wisps', x: 13, y: 7 }, { g: 'slimes', x: 20, y: 10 }, { g: 'mixed', x: 24, y: 14 }, { g: 'wisps', x: 6, y: 6 }, { g: 'boss', x: 29, y: 10 }];
-    S.world = { p: { x: 2.5 * T, y: 10.5 * T, face: 1, moving: false, t: 0 }, trail: [], foes: foes.map(function (f, i) {
-      return { id: i, g: f.g, x: (f.x + 0.5) * T, y: (f.y + 0.6) * T, hx: (f.x + 0.5) * T, hy: (f.y + 0.6) * T, tx: 0, ty: 0, wait: rnd(0, 2), calm: 0, boss: f.g === 'boss' };
-    }), chests: {} };
+  var MAPS = {};
+  function defineMaps() {
+    MAPS.world = { name: 'The world', T: 8, tiles: buildWorld(), theme: 'meadow', world: true,
+      spawns: [{ x: 20, y: 44, g: 'wisps2', lv: 1 }, { x: 28, y: 52, g: 'wisps', lv: 1 }, { x: 31, y: 38, g: 'wisps2', lv: 1 }, { x: 17, y: 54, g: 'wisps', lv: 1 }, { x: 33, y: 49, g: 'wisps2', lv: 1 },
+        { x: 50, y: 34, g: 'shades', lv: 3 }, { x: 56, y: 40, g: 'mixed', lv: 3 }, { x: 69, y: 49, g: 'slimes', lv: 3 }, { x: 78, y: 38, g: 'mixed', lv: 3 },
+        { x: 81, y: 48, g: 'shadeslime', lv: 3 }, { x: 58, y: 26, g: 'shades', lv: 3 }, { x: 48, y: 50, g: 'wisps', lv: 2 }],
+      chests: [{ id: 'w1', x: 27, y: 55, tea: 1, gold: 15 }, { id: 'w2', x: 50, y: 29, tea: 2, gold: 25 }, { id: 'w3', x: 81, y: 52, tea: 2, gold: 30 }, { id: 'w4', x: 77, y: 29, tea: 1, gold: 40 }],
+      spots: [{ x: 16.5, y: 49.6, kind: 'sign', say: ['🪧 The sign reads: East, Crossmere. West, Brookhollow.'] },
+        { x: 76, y: 30.6, kind: 'sign', say: ['Old stones on a hill. Words are carved into one of them:', '"What we name, we can tame."'] }],
+      places: [{ kind: 'village', x: 12, y: 47 }, { kind: 'walled', x: 40, y: 45 }, { kind: 'port', x: 92, y: 40.5 }, { kind: 'cave', x: 64.5, y: 14.6 }, { kind: 'ruins', x: 76.5, y: 29 }, { kind: 'falls', x: 60.5, y: 13.6 }, { kind: 'tower', x: 95, y: 37.5 }],
+      exits: [{ x0: 11, y0: 46, x1: 13, y1: 48, to: 'brook', at: [22.3, 7.9] }, { x0: 35, y0: 44, x1: 36, y1: 46, to: 'cross', at: [1.6, 9.9] },
+        { x0: 43, y0: 44, x1: 44, y1: 46, to: 'cross', at: [25.8, 9.9] }, { x0: 90, y0: 39, x1: 93, y1: 42, to: 'salt', at: [1.6, 7.9] }, { x0: 63, y0: 14, x1: 65, y1: 16, to: 'cave', at: [3.5, 17.4] }],
+      start: [15.5, 48.5] };
+
+    var b = grid(24, 16, '.');
+    fill(b, 0, 0, 23, 0, 't'); fill(b, 0, 15, 23, 15, 't'); fill(b, 0, 0, 0, 15, 't'); fill(b, 23, 0, 23, 15, 't');
+    fill(b, 1, 7, 23, 8, ','); fill(b, 4, 5, 4, 6, ','); fill(b, 11, 5, 11, 6, ','); fill(b, 18, 5, 18, 6, ',');
+    fill(b, 3, 10, 7, 13, '~');
+    [[9, 11], [10, 13], [15, 12], [20, 11], [21, 13], [1, 1], [22, 1], [13, 12], [21, 4], [22, 3]].forEach(function (q) { b[q[1]][q[0]] = 't'; });
+    [[2, 9], [8, 10], [16, 10], [17, 13], [12, 13], [19, 9], [9, 9], [14, 5], [7, 4]].forEach(function (q) { b[q[1]][q[0]] = '*'; });
+    MAPS.brook = { name: 'Brookhollow', T: 16, tiles: b, theme: 'meadow',
+      buildings: [{ x: 2, y: 2, w: 4, h: 3, roof: '#4a78c0', label: 'HOME' }, { x: 9, y: 2, w: 5, h: 3, roof: '#b8453a', label: 'INN' }, { x: 16, y: 2, w: 4, h: 3, roof: '#3d8a4f', label: 'SHOP' }],
+      spots: [{ x: 4.5, y: 5.6, kind: 'home' }, { x: 11.5, y: 5.6, kind: 'inn' }, { x: 18.5, y: 5.6, kind: 'shop' }],
+      npcs: [{ id: 'mira', x: 7.5, y: 6.2, look: 'villagerA' }, { id: 'tam', x: 8.5, y: 11.6, look: 'elderM' }, { id: 'pip', x: 15.5, y: 10.2, look: 'kid' }],
+      exits: [{ x0: 23, y0: 7, x1: 23, y1: 8, to: 'world', at: [15.5, 48.5] }], start: [4.5, 7.2] };
+
+    var c = grid(28, 20, '.');
+    fill(c, 0, 0, 27, 0, 'w'); fill(c, 0, 19, 27, 19, 'w'); fill(c, 0, 0, 0, 19, 'w'); fill(c, 27, 0, 27, 19, 'w');
+    fill(c, 0, 9, 26, 10, ','); c[9][27] = 'G'; c[10][27] = 'G';
+    fill(c, 10, 7, 17, 13, ','); fill(c, 13, 9, 14, 10, 'o');
+    fill(c, 6, 6, 6, 8, ','); fill(c, 13, 5, 13, 6, ','); fill(c, 20, 5, 20, 8, ',');
+    [[24, 2], [25, 3], [24, 5], [2, 17], [9, 17], [16, 17], [25, 16], [25, 13], [1, 12], [12, 16]].forEach(function (q) { c[q[1]][q[0]] = 't'; });
+    [[9, 4], [17, 4], [10, 15], [15, 15], [23, 12], [2, 7], [24, 7], [8, 12], [18, 16]].forEach(function (q) { c[q[1]][q[0]] = '*'; });
+    MAPS.cross = { name: 'Crossmere', T: 16, tiles: c, theme: 'meadow',
+      buildings: [{ x: 3, y: 2, w: 6, h: 4, roof: '#7a4fb0', label: 'HALL' }, { x: 11, y: 2, w: 5, h: 3, roof: '#b8453a', label: 'INN' }, { x: 18, y: 2, w: 5, h: 3, roof: '#3d8a4f', label: 'SHOP' },
+        { x: 3, y: 13, w: 5, h: 3, roof: '#a06a3a' }, { x: 19, y: 14, w: 5, h: 3, roof: '#4a78c0' }],
+      spots: [{ x: 13.5, y: 5.6, kind: 'inn' }, { x: 20.5, y: 5.6, kind: 'shop' }, { x: 14, y: 11.4, kind: 'well' }],
+      npcs: [{ id: 'maren', x: 7.6, y: 7.4, look: 'elderF' }, { id: 'ottar', look: 'guard' }, { id: 'wes', x: 18.5, y: 12.4, look: 'villagerB' }, { id: 'lio', x: 9.5, y: 14.6, look: 'kid' }],
+      exits: [{ x0: 0, y0: 9, x1: 0, y1: 10, to: 'world', at: [34.3, 45.5] }, { x0: 27, y0: 9, x1: 27, y1: 10, to: 'world', at: [46.5, 45.5], need: 'gate' }], start: [1.6, 9.9] };
+
+    var wl = grid(22, 16, '#');
+    fill(wl, 2, 10, 7, 13, '_'); fill(wl, 7, 11, 10, 12, '_'); fill(wl, 10, 8, 15, 13, '_'); fill(wl, 12, 5, 13, 8, '_'); fill(wl, 6, 1, 19, 5, '_');
+    [[5, 13], [14, 9], [8, 3], [17, 1]].forEach(function (q) { wl[q[1]][q[0]] = 'p'; });
+    MAPS.well = { name: 'The Old Well', T: 16, tiles: wl, theme: 'well', dark: true,
+      spots: [{ x: 2.6, y: 10.7, kind: 'ladder', to: 'cross', at: [14, 11.7] }],
+      chests: [{ id: 'well1', x: 15, y: 13, tea: 2, gold: 20 }],
+      spawns: [{ x: 12, y: 11, g: 'slimes', lv: 2 }, { x: 9, y: 3, g: 'wisps', lv: 2 }, { x: 17, y: 3, g: 'grudge', lv: 2, flag: 'grudge', boss: true }],
+      start: [4.5, 11.5] };
+
+    var cv2 = grid(30, 20, '#');
+    fill(cv2, 1, 14, 6, 18, '_'); fill(cv2, 3, 19, 4, 19, '_'); fill(cv2, 6, 15, 12, 16, '_'); fill(cv2, 12, 12, 18, 18, '_'); fill(cv2, 15, 7, 16, 12, '_');
+    fill(cv2, 8, 2, 22, 7, '_'); fill(cv2, 22, 4, 25, 5, '_'); fill(cv2, 24, 1, 28, 10, '_');
+    [[13, 13], [18, 16], [9, 6], [21, 2], [28, 1], [24, 10]].forEach(function (q) { cv2[q[1]][q[0]] = 'k'; });
+    [[4, 15], [14, 17], [11, 5]].forEach(function (q) { cv2[q[1]][q[0]] = 'p'; });
+    MAPS.cave = { name: 'Hollow Cave', T: 16, tiles: cv2, theme: 'cave', dark: true,
+      chests: [{ id: 'cave1', x: 17, y: 17, tea: 2, gold: 30 }, { id: 'cave2', x: 9, y: 3, tea: 2, gold: 40 }],
+      spawns: [{ x: 15, y: 14, g: 'shades', lv: 4 }, { x: 12, y: 4, g: 'mixed', lv: 4 }, { x: 19, y: 5, g: 'shadeslime', lv: 4 }, { x: 26, y: 5, g: 'boss', lv: 3, flag: 'knot', boss: true }],
+      exits: [{ x0: 3, y0: 19, x1: 4, y1: 19, to: 'world', at: [64.5, 18.6] }], start: [3.5, 17.4] };
+
+    var s2 = grid(26, 16, 's');
+    fill(s2, 0, 0, 25, 0, 't'); fill(s2, 0, 15, 25, 15, 't'); fill(s2, 0, 0, 0, 15, 't');
+    fill(s2, 21, 1, 25, 14, '~'); fill(s2, 0, 7, 20, 8, ','); fill(s2, 19, 6, 24, 8, 'b');
+    fill(s2, 5, 5, 5, 6, ','); fill(s2, 12, 5, 12, 6, ',');
+    [[2, 12], [8, 13], [13, 13], [19, 13], [1, 3], [9, 10]].forEach(function (q) { s2[q[1]][q[0]] = 't'; });
+    MAPS.salt = { name: 'Saltmere', T: 16, tiles: s2, theme: 'meadow',
+      buildings: [{ x: 3, y: 2, w: 5, h: 3, roof: '#b8453a', label: 'INN' }, { x: 10, y: 2, w: 4, h: 3, roof: '#3d8a4f', label: 'SHOP' }, { x: 14, y: 10, w: 5, h: 3, roof: '#2f6f8f' }, { x: 17, y: 1, w: 2, h: 4, roof: '#d94a3a', tower: true }],
+      spots: [{ x: 5.5, y: 5.6, kind: 'inn' }, { x: 12.5, y: 5.6, kind: 'shop' }],
+      npcs: [{ id: 'ines', x: 23.3, y: 7.4, look: 'sailor' }, { id: 'dov', x: 7.5, y: 11, look: 'villagerB' }],
+      exits: [{ x0: 0, y0: 7, x1: 0, y1: 8, to: 'world', at: [88.4, 42.5] }], start: [1.6, 7.9] };
+  }
+
+  // ── People: how they look and what they say ──
+  var LOOKS = {
+    villagerA: { body: '#c96f4a', trim: '#f0d9b0', hair: '#6b3e1f', skin: '#e9b98f' },
+    villagerB: { body: '#4f7a9a', trim: '#d9e2ea', hair: '#2b2b38', skin: '#8d5a3b' },
+    elderM: { body: '#6a5a8a', trim: '#e0d0a0', hair: '#d8d8d8', skin: '#e2b08a' },
+    elderF: { body: '#8a4fb0', trim: '#f0d77a', hair: '#e8e8ee', skin: '#c98e62' },
+    kid: { body: '#e0b040', trim: '#ffffff', hair: '#8a4a2a', skin: '#f0c49a', small: true },
+    guard: { body: '#7a8698', trim: '#c9a640', hair: '#3a2a1a', skin: '#d9a47a', spear: true },
+    sailor: { body: '#2f5f8f', trim: '#ffffff', hair: '#b8582a', skin: '#e9b98f' }
+  };
+  function npcPos(n) { return n.id === 'ottar' ? (S.flags.gate ? [25.4, 7.6] : [26.3, 9.9]) : [n.x, n.y]; }
+  function lines(id) {
+    var F = S.flags;
+    switch (id) {
+      case 'mira': return F.gate ? ['Mira: You opened Crossmere\'s east gate? Brookhollow is proud of you.']
+        : ['Mira: Morning! Crossmere\'s bell rang all night. Something\'s wrong over there.', 'Mira: The road east goes straight to it. The mountains keep the rest of the world out of our valley.'];
+      case 'tam': return ['Old Tam: Worries? They grow when you keep them to yourself.', 'Old Tam: Face them together, and they shrink. That\'s the whole trick.'];
+      case 'pip': return ['Pip: Are you going to Crossmere? I\'m not scared of anything.', 'Pip: Except moths.'];
+      case 'maren': return F.gate ? ['Elder Maren: Safe travels. Saltmere\'s harbor is east, over the river. Hollow Cave is north, by the waterfall.']
+        : F.grudge ? ['Elder Maren: The well is quiet! You faced the Old Grudge.', 'Elder Maren: Ottar! Open the east gate. The world past it is theirs to explore.', function () { F.gate = true; save(); toast('🔓 The east gate is open.'); }]
+        : F.metElder ? ['Elder Maren: The Old Well is in the square. Climb down, and stay together.']
+        : ['Elder Maren: Travellers from Brookhollow? Thank goodness.', 'Elder Maren: Worries have been crawling up out of the Old Well. Something old and heavy is down there: the Old Grudge.',
+          'Elder Maren: Until it\'s gone, the east gate stays shut, so the worries can\'t spread.', 'Elder Maren: Will you face it? The well is in the square.', function () { F.metElder = true; save(); }];
+      case 'ottar': return F.gate ? ['Ottar: The gate\'s open. Go well!'] : F.grudge ? ['Ottar: The well\'s quiet? Tell Elder Maren. Only she can open the gate.']
+        : ['Ottar: Sorry. Elder Maren\'s orders: the east gate stays shut until the Old Well is clear.'];
+      case 'wes': return ['Wes: Grandma says the Old Grudge is every argument nobody ever made up after.', 'Wes: That\'s a lot of arguments.'];
+      case 'lio': return F.grudge ? ['Lio: The well water tastes sweet again!'] : ['Lio: Don\'t go near the well. It\'s grumbling.'];
+      case 'ines': return F.knot ? ['Captain Ines: The winds are loose again! That was you?', 'Captain Ines: When you\'re ready, we sail.', function () { finish(); }]
+        : ['Captain Ines: No ship has left Saltmere in weeks. The sea winds are all knotted up.', 'Captain Ines: It started up north, in Hollow Cave past the waterfall. Something in there is pulling everything tight.'];
+      case 'dov': return F.knot ? ['Dov: The fish are biting again. Even they relaxed.'] : ['Dov: Fish aren\'t biting either. Even they\'re tense.'];
+    }
+    return ['...'];
+  }
+
+  // ── Talking ──
+  function say(list, done) { S.talk = { list: list.slice(), i: -1, done: done }; nextLine(); }
+  function nextLine() {
+    var tk = S.talk; if (!tk) return;
+    tk.i++;
+    while (tk.i < tk.list.length && typeof tk.list[tk.i] === 'function') { tk.list[tk.i](); tk.i++; }
+    var box = $('#say');
+    if (tk.i >= tk.list.length) { if (S.talk === tk) S.talk = null; box.className = 'hide'; actButton(); if (tk.done) tk.done(); return; }
+    var t = tk.list[tk.i], m = /^([^:]{2,22}): (.*)$/.exec(t);
+    box.className = ''; box.innerHTML = (m ? '<b>' + esc(m[1]) + '</b>' + esc(m[2]) : esc(t)) + '<i>▼</i>';
+    actButton();
+  }
+
+  // ── Party numbers ──
+  function pow() { return (1 + (S.lvl - 1) * 0.1) * (S.gear.charm ? 1.15 : 1); }
+  function maxes(m) {
+    var C = CLASSES[m.cls], old = m.max;
+    m.max = Math.round(C.hp * (1 + (S.lvl - 1) * 0.12) * (S.gear.cloak ? 1.15 : 1)); m.mpMax = Math.round(C.mp * (1 + (S.lvl - 1) * 0.08));
+    m.hp = Math.min(m.max, m.hp + Math.max(0, m.max - old));
+  }
+  function restAll() { S.party.forEach(function (m) { m.hp = m.max; m.mp = m.mpMax; }); hud(); }
+
+  // ── Saving (this phone only) ──
+  function saveKey() { return 'tq1|' + S.who; }
+  function save() {
+    if (!S.party.length || !S.p) return;
+    var T = MAPS[S.map].T;
+    try { localStorage.setItem(saveKey(), JSON.stringify({ v: 1, party: S.party, lvl: S.lvl, xp: S.xp, gold: S.gold, tea: S.tea, gear: S.gear, flags: S.flags, opened: S.opened, wins: S.wins, map: S.map, at: [S.p.x / T, S.p.y / T], home: S.home })); } catch (e) { /* no saving here */ }
+  }
+  function loadSave() { try { var d = JSON.parse(localStorage.getItem(saveKey()) || 'null'); return d && d.v === 1 && d.party && d.party.length === 3 && MAPS[d.map] ? d : null; } catch (e) { return null; } }
+  function resume(d) {
+    ['party', 'lvl', 'xp', 'gold', 'tea', 'gear', 'flags', 'opened', 'wins', 'home'].forEach(function (k) { S[k] = d[k]; });
+    S.gear = S.gear || {}; S.flags = S.flags || {}; S.opened = S.opened || {}; S.home = S.home || { map: 'brook', at: MAPS.brook.start }; S.lead = 0;
+    overlay(''); enter(d.map, d.at);
   }
 
   // ── The party ──
@@ -220,17 +356,325 @@
   function choose(cls) {
     var order = ['guardian', 'ranger', 'mender'].filter(function (c) { return c !== cls; });
     S.party = [member(cls, true), member(order[0], false), member(order[1], false)];
-    S.lead = 0; S.gold = 0; S.tea = 2; S.lvl = 1; S.xp = 0; S.wins = 0; S.opened = {}; S.bossDown = false;
-    newWorld(); S.mode = 'world'; overlay(''); hud(); controls();
-    toast('Explore the meadow. Walk into the glowing enemies to fight. The Knot guards the gate on the right.');
+    S.lead = 0; S.gold = 20; S.tea = 2; S.lvl = 1; S.xp = 0; S.wins = 0; S.opened = {}; S.flags = {}; S.gear = {};
+    S.home = { map: 'brook', at: MAPS.brook.start };
+    overlay(''); enter('brook', null, true);
+    say(['Brookhollow: a quiet village on the coast, ringed by mountains.', 'Last night, the bell in Crossmere rang and rang. Nobody slept.',
+      'You and your friends set out to see what\'s wrong. Walk up to people and press 💬 to talk. The road east leads to Crossmere.']);
+  }
+
+  // ── Going places ──
+  var CV = {};
+  function enter(id, at, quiet) {
+    var M = MAPS[id], T = M.T, pos = at || M.start;
+    S.map = id; S.p = { x: pos[0] * T, y: pos[1] * T, face: 1, moving: false, t: 0 }; S.trail = [];
+    S.live = (M.spawns || []).filter(function (sp) { return !(sp.flag && S.flags[sp.flag]); }).map(function (sp, i) {
+      var x = (sp.x + 0.5) * T, y = (sp.y + 0.6) * T;
+      return { id: i, g: sp.g, lv: sp.lv, flag: sp.flag, big: !!sp.boss, x: x, y: y, hx: x, hy: y, tx: x, ty: y, wait: rnd(0, 2), calm: 1.2 };
+    });
+    if (!CV[id]) CV[id] = M.world ? renderWorld(M) : renderLocal(M);
+    S.mode = 'world'; S.near = null; controls(); hud();
+    if (!quiet) toast('📍 ' + (M.world ? (pos[0] < 40 ? 'Brook Valley' : 'The Eastlands') : M.name));
+    save();
+  }
+
+  // ── Walking into things ──
+  function solidCh(c) { return c === 't' || c === '~' || c === 'w' || c === '#' || c === 'o' || c === 'k' || c === '^' || c === '=' || (c === 'G' && !S.flags.gate); }
+  function chAt(M, px, py) { var x = Math.floor(px / M.T), y = Math.floor(py / M.T); return M.tiles[y] && M.tiles[y][x] !== undefined ? M.tiles[y][x] : (M.world ? '~' : '#'); }
+  function inBuilding(M, px, py) { var T = M.T; return (M.buildings || []).some(function (b) { return px >= b.x * T && px < (b.x + b.w) * T && py >= b.y * T && py < (b.y + b.h) * T; }); }
+  function free(M, px, py, r) {
+    var pts = [[px - r, py - r], [px + r, py - r], [px - r, py], [px + r, py]];
+    for (var i = 0; i < 4; i++) if (solidCh(chAt(M, pts[i][0], pts[i][1])) || inBuilding(M, pts[i][0], pts[i][1])) return false;
+    var T = M.T;
+    return !(M.npcs || []).some(function (n) { var q = npcPos(n); return Math.hypot(px - q[0] * T, py - q[1] * T) < 9; });
+  }
+
+  // ── What the 💬 button does here ──
+  var SPOT = { inn: '🛏️ Rest', shop: '🛒 Shop', home: '🏠 Home', well: '🪣 Well', ladder: '🪜 Climb', sign: '🪧 Read' };
+  function findNear() {
+    var M = MAPS[S.map], p = S.p, T = M.T, best = null, bd = 1e9;
+    function consider(d, max, label, fn, x, y) { if (d < max && d < bd) { bd = d; best = { label: label, fn: fn, x: x, y: y }; } }
+    (M.npcs || []).forEach(function (n) { var q = npcPos(n), x = q[0] * T, y = q[1] * T; consider(Math.hypot(p.x - x, p.y - y), 26, '💬 Talk', function () { say(lines(n.id)); }, x, y - 26); });
+    (M.spots || []).forEach(function (s) { var x = s.x * T, y = s.y * T; consider(Math.hypot(p.x - x, p.y - y), M.world ? 10 : 22, SPOT[s.kind], function () { useSpot(s); }, x, y - (M.world ? 8 : 20)); });
+    return best;
+  }
+  function act() { if (S.mode !== 'world') return; if (S.talk) return nextLine(); if (S.near) S.near.fn(); }
+  function actButton() {
+    var b = $('#actB'), lab = S.talk ? '▶ Next' : S.near ? S.near.label : '';
+    b.classList.toggle('hide', S.mode !== 'world' || !lab);
+    if (lab && b.dataset.l !== lab) { b.dataset.l = lab; var i = lab.indexOf(' '); $('.ic', b).textContent = lab.slice(0, i); $('.t', b).textContent = lab.slice(i + 1); }
+  }
+  function useSpot(s) {
+    var F = S.flags, T = MAPS[S.map].T;
+    if (s.kind === 'inn' || s.kind === 'home') {
+      restAll(); S.home = { map: S.map, at: [S.p.x / T, S.p.y / T] }; save();
+      return say(s.kind === 'home' ? ['Your house. Everyone else is still asleep. You rest a moment.', 'Everyone is restored. Your progress is saved.'] : ['You rest at the inn. Everyone feels restored.', 'Your progress is saved.']);
+    }
+    if (s.kind === 'shop') return shopScreen();
+    if (s.kind === 'sign') return say(s.say);
+    if (s.kind === 'ladder') return enter(s.to, s.at);
+    if (s.kind === 'well') {
+      if (F.grudge) return say(['The well is calm now. The water sparkles.']);
+      if (!F.metElder) return say(['A cold, grumbling draft comes up out of the well.', 'Maybe ask around town first.']);
+      return say(['A rope ladder leads down into the dark. You climb down…'], function () { enter('well'); });
+    }
+  }
+  var STOCK = [{ id: 'tea', name: '🍵 Calm Tea', about: 'Heals 60 in battle.', price: 12 },
+    { id: 'charm', name: '🔥 Brave Charm', about: 'Your party hits 15% harder.', price: 60, once: true },
+    { id: 'cloak', name: '🧥 Sturdy Cloak', about: 'Your party gets 15% more health.', price: 80, once: true }];
+  function shopScreen() {
+    S.mode = 'shop'; controls();
+    function render() {
+      overlay('<h1>🛒 Shop</h1><p>🪙 ' + S.gold + ' · 🍵 ' + S.tea + '</p><div class="classes">' + STOCK.map(function (it) {
+        var own = it.once && S.gear[it.id];
+        return '<button class="cls" data-buy="' + it.id + '"' + (own ? ' disabled' : '') + '><b>' + it.name + '</b><div>' + (own ? 'Owned' : '🪙 ' + it.price) + '</div><div class="s">' + esc(it.about) + '</div></button>';
+      }).join('') + '</div><button class="go alt" id="ovGo">Leave</button>');
+      $$('[data-buy]').forEach(function (b) {
+        b.onclick = function () {
+          var it = STOCK.filter(function (x) { return x.id === b.dataset.buy; })[0];
+          if (S.gold < it.price) return toast('Not enough gold.');
+          S.gold -= it.price;
+          if (it.id === 'tea') S.tea++; else { S.gear[it.id] = true; if (it.id === 'cloak') S.party.forEach(maxes); }
+          toast('Bought ' + it.name + '.'); hud(); render();
+        };
+      });
+      $('#ovGo').onclick = function () { overlay(''); S.mode = 'world'; controls(); save(); };
+    }
+    render();
+  }
+
+  // ── Each frame on a map ──
+  function stepMap(dt) {
+    var M = MAPS[S.map], p = S.p, T = M.T, sp = M.world ? 40 : 72, rad = M.world ? 2.5 : 5;
+    p.moving = false;
+    if (!S.talk && (IN.x || IN.y)) {
+      var n = norm(IN.x, IN.y), nx = p.x + n.x * sp * dt, ny = p.y + n.y * sp * dt;
+      // Blocked by a corner? Slide round it (up to 6 px), so doorways and gaps are easy to walk through.
+      if (free(M, nx, p.y, rad)) p.x = nx;
+      else if (Math.abs(n.x) > 0.5) for (var k = 1; k <= 6; k++) { if (free(M, nx, p.y - k, rad)) { p.y -= Math.min(k, 1.5); break; } if (free(M, nx, p.y + k, rad)) { p.y += Math.min(k, 1.5); break; } }
+      ny = p.y + n.y * sp * dt;
+      if (free(M, p.x, ny, rad)) p.y = ny;
+      else if (Math.abs(n.y) > 0.5) for (k = 1; k <= 6; k++) { if (free(M, p.x - k, ny, rad)) { p.x -= Math.min(k, 1.5); break; } if (free(M, p.x + k, ny, rad)) { p.x += Math.min(k, 1.5); break; } }
+      p.moving = true; p.t += dt; if (Math.abs(n.x) > 0.2) p.face = n.x > 0 ? 1 : -1;
+      S.trail.push({ x: p.x, y: p.y, face: p.face }); if (S.trail.length > 60) S.trail.shift();
+      var tx = Math.floor(p.x / T), ty = Math.floor(p.y / T);
+      var ex = (M.exits || []).filter(function (e) { return tx >= e.x0 && tx <= e.x1 && ty >= e.y0 && ty <= e.y1; })[0];
+      if (ex) {
+        if (ex.need && !S.flags[ex.need]) { p.x -= n.x * 6; p.y -= n.y * 6; toast('The way is shut.'); }
+        else return enter(ex.to, ex.at);
+      }
+    }
+    (M.chests || []).forEach(function (c) {
+      if (S.opened[c.id] || Math.hypot(p.x - (c.x + 0.5) * T, p.y - (c.y + 0.5) * T) > (M.world ? 7 : 14)) return;
+      S.opened[c.id] = 1; S.tea += c.tea; S.gold += c.gold; toast('🎁 A chest: ' + c.tea + ' Calm Tea and 🪙 ' + c.gold + '!'); hud(); save();
+    });
+    S.near = S.talk ? null : findNear(); actButton();
+    if (S.talk) return;
+    var reach = M.world ? 7 : 12, chase = M.world ? 30 : 58, cs = M.world ? 24 : 44, ws = M.world ? 9 : 18, fr = M.world ? 2 : 4;
+    for (var i = 0; i < S.live.length; i++) {
+      var f = S.live[i]; f.calm = Math.max(0, f.calm - dt);
+      var d = Math.hypot(p.x - f.x, p.y - f.y);
+      if (f.calm <= 0 && d < reach + (f.big ? 10 : 0)) return startBattle(f);
+      if (f.big) continue;
+      if (f.calm <= 0 && d < chase) { var q = norm(p.x - f.x, p.y - f.y), s = cs * dt; if (free(M, f.x + q.x * s, f.y + q.y * s, fr)) { f.x += q.x * s; f.y += q.y * s; } continue; }
+      f.wait -= dt;
+      if (f.wait <= 0) { f.tx = f.hx + rnd(-1.5, 1.5) * T * (M.world ? 2 : 1); f.ty = f.hy + rnd(-1, 1) * T * (M.world ? 2 : 1); f.wait = rnd(1.5, 3.5); }
+      var m = norm(f.tx - f.x, f.ty - f.y);
+      if (m.d > 1) { var s2 = ws * dt; if (free(M, f.x + m.x * s2, f.y + m.y * s2, fr)) { f.x += m.x * s2; f.y += m.y * s2; } }
+    }
+  }
+
+  // ── Drawing the maps (once each, then kept) ──
+  function house(w, x, y, roof) {
+    w.fillStyle = '#efe3c6'; w.fillRect(x, y + 4, 10, 6); w.fillStyle = '#6b4a2c'; w.fillRect(x + 4, y + 7, 2, 3);
+    w.fillStyle = roof; w.beginPath(); w.moveTo(x - 1, y + 5); w.lineTo(x + 5, y - 1); w.lineTo(x + 11, y + 5); w.fill();
+  }
+  function drawPlace(w, P, T) {
+    var X = P.x * T, Y = P.y * T, i;
+    if (P.kind === 'village') { house(w, X - 10, Y - 6, '#4a78c0'); house(w, X + 2, Y - 8, '#b8453a'); house(w, X - 4, Y + 3, '#3d8a4f'); }
+    else if (P.kind === 'walled') {
+      w.fillStyle = '#8d939c'; w.fillRect(X - 14, Y - 12, 28, 24); w.fillStyle = '#6aa84f'; w.fillRect(X - 11, Y - 9, 22, 18);
+      w.fillStyle = '#c9a66b'; w.fillRect(X - 15, Y - 2, 30, 5);
+      house(w, X - 9, Y - 10, '#7a4fb0'); house(w, X + 1, Y - 10, '#b8453a'); house(w, X - 6, Y + 3, '#3d8a4f');
+      w.fillStyle = '#6f747c'; [[-16, -14], [12, -14], [-16, 9], [12, 9]].forEach(function (q) { w.fillRect(X + q[0], Y + q[1], 5, 6); });
+      w.fillStyle = '#4b3a2a'; w.fillRect(X + 13, Y - 2, 2, 5);
+    } else if (P.kind === 'port') {
+      w.fillStyle = '#a77a4a'; w.fillRect(X + 6, Y, 14, 3);
+      house(w, X - 10, Y - 7, '#b8453a'); house(w, X - 2, Y - 9, '#3d8a4f'); house(w, X - 7, Y + 2, '#2f6f8f');
+      w.fillStyle = '#6b4a2c'; w.fillRect(X + 12, Y + 6, 10, 3); w.fillStyle = '#ffffff'; w.beginPath(); w.moveTo(X + 16, Y - 4); w.lineTo(X + 16, Y + 5); w.lineTo(X + 22, Y + 5); w.fill();
+    } else if (P.kind === 'cave') {
+      w.fillStyle = '#5a5048'; w.beginPath(); w.ellipse(X, Y + 3, 8, 7, 0, Math.PI, 0); w.fill();
+      w.fillStyle = '#16131b'; w.beginPath(); w.ellipse(X, Y + 3, 5.5, 5, 0, Math.PI, 0); w.fill(); w.fillRect(X - 5.5, Y + 3, 11, 2);
+    } else if (P.kind === 'ruins') {
+      w.fillStyle = '#9a9382'; w.fillRect(X - 9, Y + 3, 18, 3);
+      w.fillStyle = '#d6cfbf'; [[-7, 9], [-2, 5], [3, 8], [7, 3]].forEach(function (q) { w.fillRect(X + q[0], Y + 3 - q[1], 3, q[1]); });
+    } else if (P.kind === 'falls') {
+      for (i = 0; i < 4; i++) { w.fillStyle = i % 2 ? '#d8f0ff' : '#8cc4f2'; w.fillRect(X - 3 + i * 1.5, Y - 9, 1.5, 12); }
+      w.fillStyle = 'rgba(255,255,255,.75)'; [[-4, 3], [0, 4], [4, 3]].forEach(function (q) { w.beginPath(); w.arc(X + q[0], Y + q[1], 2.2, 0, 7); w.fill(); });
+    } else if (P.kind === 'tower') {
+      w.fillStyle = '#efe9df'; w.fillRect(X - 2, Y - 13, 5, 14); w.fillStyle = '#d94a3a'; w.fillRect(X - 2, Y - 9, 5, 2); w.fillRect(X - 2, Y - 4, 5, 2);
+      w.fillStyle = 'rgba(255,230,120,.5)'; w.beginPath(); w.arc(X + 0.5, Y - 15, 5, 0, 7); w.fill(); w.fillStyle = '#ffe680'; w.fillRect(X - 1, Y - 16, 3, 3);
+    }
+  }
+  function renderWorld(M) {
+    var a = M.tiles, T = M.T, c = document.createElement('canvas'), x, y, X, Y, t, i;
+    c.width = a[0].length * T; c.height = a.length * T;
+    var w = c.getContext('2d'), r = seeded(5);
+    function at(x, y) { return a[y] && a[y][x] !== undefined ? a[y][x] : '~'; }
+    for (y = 0; y < a.length; y++) for (x = 0; x < a[0].length; x++) {
+      t = a[y][x]; X = x * T; Y = y * T;
+      if (t === '~') {
+        var shore = ['~', '='].indexOf(at(x - 1, y)) === -1 || ['~', '='].indexOf(at(x + 1, y)) === -1 || at(x, y - 1) !== '~' || at(x, y + 1) !== '~';
+        w.fillStyle = shore ? '#5891d6' : '#3d78bf'; w.fillRect(X, Y, T, T);
+        if (r() < 0.18) { w.fillStyle = '#79aee8'; w.fillRect(X + Math.floor(r() * 5), Y + Math.floor(r() * 7), 3, 1); }
+        continue;
+      }
+      w.fillStyle = (x + y) % 2 ? '#6aa84f' : '#66a34b'; w.fillRect(X, Y, T, T);
+      if (r() < 0.5) { w.fillStyle = r() < 0.5 ? '#5a9443' : '#7dbb5e'; w.fillRect(X + Math.floor(r() * 7), Y + Math.floor(r() * 7), 1, 1); }
+      if (t === 's') { w.fillStyle = '#e6d39a'; w.fillRect(X, Y, T, T); w.fillStyle = '#d4bf82'; w.fillRect(X + Math.floor(r() * 7), Y + Math.floor(r() * 7), 1, 1); }
+      if (t === ',') { w.fillStyle = '#c9a66b'; w.fillRect(X, Y, T, T); w.fillStyle = '#b38f56'; w.fillRect(X + Math.floor(r() * 7), Y + Math.floor(r() * 7), 2, 1); }
+      if (t === '=' || t === 'b') { w.fillStyle = '#4a8fd6'; w.fillRect(X, Y, T, T); w.fillStyle = '#8cc4f2'; w.fillRect(X + Math.floor(r() * 5), Y + Math.floor(r() * 7), 2, 1); }
+      if (t === 'b') { w.fillStyle = '#9a6b3f'; w.fillRect(X, Y + 1, T, 6); w.fillStyle = '#7a5230'; for (i = 0; i < T; i += 3) w.fillRect(X + i, Y + 1, 1, 6); w.fillStyle = '#5c3f24'; w.fillRect(X, Y + 1, T, 1); w.fillRect(X, Y + 6, T, 1); }
+      if (t === 'h') { w.fillStyle = '#5a9443'; w.beginPath(); w.ellipse(X + 4, Y + 6, 5, 3.5, 0, Math.PI, 0); w.fill(); w.fillStyle = '#86c466'; w.fillRect(X + 2, Y + 3, 2, 1); }
+    }
+    for (y = 0; y < a.length; y++) for (x = 0; x < a[0].length; x++) {
+      t = a[y][x]; X = x * T; Y = y * T;
+      if (t === 'f') {
+        w.fillStyle = '#2f6e35'; w.beginPath(); w.arc(X + 4, Y + 3.5, 4.6, 0, 7); w.fill();
+        w.fillStyle = (x * 7 + y) % 3 ? '#3f8a42' : '#4a9a48'; w.beginPath(); w.arc(X + 3, Y + 2.5, 2.6, 0, 7); w.fill();
+      }
+      if (t === '^') {
+        w.fillStyle = '#8a7a68'; w.beginPath(); w.moveTo(X - 3, Y + 8); w.lineTo(X + 4, Y - 5); w.lineTo(X + 11, Y + 8); w.fill();
+        w.fillStyle = '#6e604f'; w.beginPath(); w.moveTo(X + 4, Y - 5); w.lineTo(X + 11, Y + 8); w.lineTo(X + 4, Y + 8); w.fill();
+        if (at(x, y - 1) === '^' && at(x - 1, y) === '^' && at(x + 1, y) === '^' && at(x, y + 1) === '^') { w.fillStyle = '#eef2f8'; w.beginPath(); w.moveTo(X + 1.5, Y - 1); w.lineTo(X + 4, Y - 5); w.lineTo(X + 6.5, Y - 1); w.fill(); }
+      }
+    }
+    (M.places || []).forEach(function (P) { drawPlace(w, P, T); });
+    return c;
+  }
+  function renderLocal(M) {
+    var a = M.tiles, T = M.T, c = document.createElement('canvas'), x, y, X, Y, t, i;
+    c.width = a[0].length * T; c.height = a.length * T;
+    var w = c.getContext('2d'), r = seeded(9);
+    var pal = M.theme === 'well' ? { floor: '#4b5a5c', floor2: '#506063', wall: '#2c3436', wall2: '#3b4749' } : { floor: '#4a4553', floor2: '#4f4a59', wall: '#25222c', wall2: '#37313f' };
+    function at(x, y) { return a[y] && a[y][x] !== undefined ? a[y][x] : '#'; }
+    for (y = 0; y < a.length; y++) for (x = 0; x < a[0].length; x++) {
+      t = a[y][x]; X = x * T; Y = y * T;
+      if (t === '#') {
+        w.fillStyle = pal.wall; w.fillRect(X, Y, T, T); w.fillStyle = pal.wall2;
+        if (M.theme === 'well') for (i = 0; i < 4; i++) { w.fillRect(X, Y + i * 4 + 3, T, 1); w.fillRect(X + (i % 2 ? 4 : 11), Y + i * 4, 1, 3); }
+        else for (i = 0; i < 3; i++) w.fillRect(X + Math.floor(r() * 12), Y + Math.floor(r() * 12), 3, 2);
+        if (at(x, y + 1) !== '#') { w.fillStyle = 'rgba(255,255,255,.1)'; w.fillRect(X, Y + T - 3, T, 3); }
+        continue;
+      }
+      if (t === '_' || t === 'p' || t === 'k') {
+        w.fillStyle = (x + y) % 2 ? pal.floor : pal.floor2; w.fillRect(X, Y, T, T);
+        w.fillStyle = 'rgba(0,0,0,.15)'; w.fillRect(X + Math.floor(r() * 13), Y + Math.floor(r() * 13), 2, 2);
+        if (at(x, y - 1) === '#') { w.fillStyle = 'rgba(0,0,0,.3)'; w.fillRect(X, Y, T, 4); }
+        if (t === 'p') { w.fillStyle = '#3a6a8a'; w.beginPath(); w.ellipse(X + 8, Y + 9, 6, 3, 0, 0, 7); w.fill(); w.fillStyle = '#8cc4f2'; w.fillRect(X + 5, Y + 8, 3, 1); }
+        if (t === 'k') { w.fillStyle = '#7fd8ff'; w.beginPath(); w.moveTo(X + 8, Y + 1); w.lineTo(X + 13, Y + 12); w.lineTo(X + 3, Y + 12); w.fill(); w.fillStyle = '#c9f0ff'; w.fillRect(X + 7, Y + 4, 2, 6); w.fillStyle = '#9a7ae0'; w.fillRect(X + 10, Y + 8, 3, 4); }
+        continue;
+      }
+      w.fillStyle = (x + y) % 2 ? '#5f9e45' : '#63a449'; w.fillRect(X, Y, T, T);
+      for (i = 0; i < 4; i++) { w.fillStyle = r() < 0.5 ? '#4f8a3a' : '#79b85a'; w.fillRect(X + Math.floor(r() * 15), Y + Math.floor(r() * 15), 1, 2); }
+      if (t === 's') { w.fillStyle = '#e3cf94'; w.fillRect(X, Y, T, T); for (i = 0; i < 3; i++) { w.fillStyle = '#d2bb7c'; w.fillRect(X + Math.floor(r() * 15), Y + Math.floor(r() * 15), 1, 1); } }
+      if (t === ',' || t === 'G' || t === 'o') { w.fillStyle = '#c9a66b'; w.fillRect(X, Y, T, T); for (i = 0; i < 5; i++) { w.fillStyle = r() < 0.5 ? '#b38f56' : '#d9b97f'; w.fillRect(X + Math.floor(r() * 15), Y + Math.floor(r() * 15), 2, 1); } }
+      if (t === '~' || t === 'b') {
+        w.fillStyle = '#3f7fc0'; w.fillRect(X, Y, T, T); w.fillStyle = '#5a9be0'; w.fillRect(X + 2 + Math.floor(r() * 8), Y + 4 + Math.floor(r() * 8), 5, 1);
+        if (t === '~') { w.fillStyle = M.tiles[0][0] === 's' ? '#d9c68a' : '#4d8a3a'; if (at(x, y - 1) !== '~' && at(x, y - 1) !== 'b' && at(x, y - 1) !== '#') w.fillRect(X, Y, T, 2); if (at(x, y + 1) !== '~' && at(x, y + 1) !== 'b' && y + 1 < a.length) w.fillRect(X, Y + T - 2, T, 2); if (at(x - 1, y) !== '~' && at(x - 1, y) !== 'b') w.fillRect(X, Y, 2, T); if (x + 1 < a[0].length && at(x + 1, y) !== '~' && at(x + 1, y) !== 'b') w.fillRect(X + T - 2, Y, 2, T); }
+        else { w.fillStyle = '#a77a4a'; w.fillRect(X, Y + 1, T, 14); w.fillStyle = '#7a5532'; for (i = 0; i < T; i += 4) w.fillRect(X + i, Y + 1, 1, 14); w.fillStyle = '#5c3f24'; if (at(x, y - 1) !== 'b') w.fillRect(X, Y + 1, T, 2); if (at(x, y + 1) !== 'b') w.fillRect(X, Y + 13, T, 2); }
+      }
+      if (t === '*') { var fc = ['#f4e36b', '#f08fb0', '#ffffff', '#a6c8ff'][Math.floor(r() * 4)]; for (i = 0; i < 3; i++) { w.fillStyle = fc; w.fillRect(X + 2 + Math.floor(r() * 11), Y + 2 + Math.floor(r() * 11), 2, 2); } }
+      if (t === 'w') {
+        w.fillStyle = '#8d939c'; w.fillRect(X, Y, T, T); w.fillStyle = '#6f747c';
+        for (i = 0; i < 4; i++) { w.fillRect(X, Y + i * 4 + 3, T, 1); w.fillRect(X + (i % 2 ? 4 : 11), Y + i * 4, 1, 3); }
+        w.fillStyle = '#a9aeb6'; w.fillRect(X, Y, T, 2);
+      }
+    }
+    for (y = 0; y < a.length; y++) for (x = 0; x < a[0].length; x++) if (a[y][x] === 'o' && at(x - 1, y) !== 'o' && at(x, y - 1) !== 'o') {
+      X = x * T; Y = y * T;     // the well: a stone ring, dark water, a little roof
+      w.fillStyle = 'rgba(0,0,0,.2)'; w.beginPath(); w.ellipse(X + 16, Y + 26, 15, 6, 0, 0, 7); w.fill();
+      w.fillStyle = '#7d828a'; w.beginPath(); w.ellipse(X + 16, Y + 20, 14, 10, 0, 0, 7); w.fill(); w.fillStyle = '#9aa0a8'; w.beginPath(); w.ellipse(X + 16, Y + 18, 14, 9, 0, 0, 7); w.fill();
+      w.fillStyle = '#1e2a33'; w.beginPath(); w.ellipse(X + 16, Y + 18, 9, 5.5, 0, 0, 7); w.fill(); w.fillStyle = '#3a6a8a'; w.fillRect(X + 12, Y + 18, 6, 1);
+      w.fillStyle = '#5a4030'; w.fillRect(X + 3, Y - 2, 2, 20); w.fillRect(X + 27, Y - 2, 2, 20);
+      w.fillStyle = '#8a3a2a'; w.beginPath(); w.moveTo(X - 1, Y + 1); w.lineTo(X + 16, Y - 8); w.lineTo(X + 33, Y + 1); w.fill();
+    }
+    for (y = 0; y < a.length; y++) for (x = 0; x < a[0].length; x++) if (a[y][x] === 't') {
+      X = x * T; Y = y * T;
+      w.fillStyle = '#6b4a2c'; w.fillRect(X + 6, Y + 10, 4, 6);
+      w.fillStyle = '#2f6b33'; w.beginPath(); w.arc(X + 8, Y + 7, 7.5, 0, 7); w.fill();
+      w.fillStyle = '#3f8a42'; w.beginPath(); w.arc(X + 6, Y + 5, 4.5, 0, 7); w.fill();
+      w.fillStyle = '#58a85a'; w.fillRect(X + 4, Y + 3, 2, 2);
+    }
+    (M.buildings || []).forEach(function (b) {
+      var X = b.x * T, Y = b.y * T, BW = b.w * T, BH = b.h * T;
+      if (b.tower) {
+        w.fillStyle = 'rgba(0,0,0,.18)'; w.fillRect(X + 4, Y + BH - 2, BW, 4);
+        w.fillStyle = '#efe9df'; w.fillRect(X + 6, Y + 8, BW - 12, BH - 8); w.fillStyle = '#d94a3a'; w.fillRect(X + 6, Y + 22, BW - 12, 5); w.fillRect(X + 6, Y + 40, BW - 12, 5);
+        w.fillStyle = '#ffe680'; w.fillRect(X + 9, Y + 2, BW - 18, 6); w.fillStyle = b.roof; w.beginPath(); w.moveTo(X + 6, Y + 2); w.lineTo(X + BW / 2, Y - 6); w.lineTo(X + BW - 6, Y + 2); w.fill();
+        return;
+      }
+      w.fillStyle = 'rgba(0,0,0,.18)'; w.fillRect(X + 3, Y + BH - 2, BW, 4);
+      w.fillStyle = '#efe3c6'; w.fillRect(X, Y + T, BW, BH - T); w.fillStyle = '#d6c7a4'; w.fillRect(X, Y + BH - 3, BW, 3);
+      w.fillStyle = b.roof; w.fillRect(X - 2, Y, BW + 4, T + 4);
+      w.fillStyle = 'rgba(0,0,0,.16)'; for (i = 0; i < BW + 4; i += 4) w.fillRect(X - 2 + i, Y, 1, T + 4);
+      w.fillStyle = 'rgba(255,255,255,.2)'; w.fillRect(X - 2, Y, BW + 4, 2); w.fillStyle = 'rgba(0,0,0,.25)'; w.fillRect(X - 2, Y + T + 3, BW + 4, 2);
+      var dx = X + Math.floor(b.w / 2) * T + 3;
+      w.fillStyle = '#6b4a2c'; w.fillRect(dx, Y + BH - 14, 10, 14); w.fillStyle = '#ffd54a'; w.fillRect(dx + 7, Y + BH - 8, 2, 2);
+      for (var wx = X + 5; wx < X + BW - 8; wx += 16) if (Math.abs(wx - dx) > 9) { w.fillStyle = '#7fb8e0'; w.fillRect(wx, Y + T + 7, 7, 6); w.fillStyle = '#5a4030'; w.fillRect(wx + 3, Y + T + 7, 1, 6); }
+      if (b.label) { w.font = 'bold 8px system-ui, sans-serif'; w.textAlign = 'center'; w.fillStyle = 'rgba(0,0,0,.35)'; w.fillText(b.label, X + BW / 2 + 1, Y + 12); w.fillStyle = '#fff'; w.fillText(b.label, X + BW / 2, Y + 11); }
+    });
+    (M.spots || []).forEach(function (s) {
+      if (s.kind !== 'ladder') return;
+      var X = s.x * T - 6, Y = s.y * T - 16; w.fillStyle = '#8a6440'; w.fillRect(X, Y - 6, 2, 18); w.fillRect(X + 10, Y - 6, 2, 18);
+      for (i = 0; i < 5; i++) w.fillRect(X, Y - 4 + i * 4, 12, 1);
+    });
+    return c;
+  }
+  function scaled(x, y, s, fn) { g.save(); g.translate(x, y); g.scale(s, s); fn(); g.restore(); }
+  function drawMap(sx, sy) {
+    var M = MAPS[S.map], T = M.T, p = S.p, MW = M.tiles[0].length * T, MH = M.tiles.length * T, sc = M.world ? 0.55 : 1;
+    var cx = MW < VW ? (MW - VW) / 2 : clamp(p.x - VW / 2, 0, MW - VW), cy = MH < VH ? (MH - VH) / 2 : clamp(p.y - VH / 2, 0, MH - VH);
+    g.save(); g.translate(Math.round(-cx + sx), Math.round(-cy + sy));
+    g.drawImage(CV[S.map], 0, 0);
+    if (S.map === 'cross' && !S.flags.gate) { var GX = 27 * T, GY = 9 * T; g.fillStyle = '#3a2a1a'; g.fillRect(GX, GY, T, 2 * T); g.fillStyle = '#6b6f76'; for (var k = 2; k < T; k += 4) g.fillRect(GX + k, GY, 2, 2 * T); for (k = 3; k < 2 * T; k += 6) g.fillRect(GX, GY + k, T, 2); }
+    (M.chests || []).forEach(function (ch) {
+      var s = T / 16, X = ch.x * T, Y = ch.y * T, open = S.opened[ch.id];
+      g.fillStyle = '#7a4a22'; g.fillRect(X + 3 * s, Y + 6 * s, 10 * s, 8 * s); g.fillStyle = open ? '#3b2410' : '#b07a3a'; g.fillRect(X + 3 * s, Y + (open ? 3 : 5) * s, 10 * s, 3 * s);
+      g.fillStyle = '#ffd54a'; g.fillRect(X + 7 * s, Y + 8 * s, 2 * s, 2 * s);
+    });
+    (M.spots || []).forEach(function (s) { if (s.kind !== 'sign' || !M.world) return; var X = s.x * T, Y = s.y * T; g.fillStyle = '#6b4a2c'; g.fillRect(X - 0.5, Y - 6, 1.5, 6); g.fillStyle = '#a77a4a'; g.fillRect(X - 3, Y - 8, 7, 4); });
+    var list = [];
+    S.live.forEach(function (f) { list.push({ y: f.y, d: function () { worldFoe(f, sc); } }); });
+    (M.npcs || []).forEach(function (n) { var q = npcPos(n), x = q[0] * T, y = q[1] * T; list.push({ y: y, d: function () { hero(x, y, LOOKS[n.look], x > p.x ? -1 : 1, now, false, null); } }); });
+    var tr = S.trail;
+    [2, 1].forEach(function (k) {
+      var q = tr[Math.max(0, tr.length - 1 - k * (M.world ? 8 : 12))] || p, m = S.party[k];
+      list.push({ y: q.y - 0.1 * k, d: function () { scaled(q.x, q.y, sc, function () { hero(0, 0, m.cls, q.face || p.face, p.t + k, p.moving, null); }); } });
+    });
+    list.push({ y: p.y, d: function () { scaled(p.x, p.y, sc, function () { hero(0, 0, S.party[0].cls, p.face, p.t, p.moving, null); }); } });
+    list.sort(function (a, b) { return a.y - b.y; }).forEach(function (o) { o.d(); });
+    if (S.near && !S.talk) { var bx = S.near.x, by = S.near.y + Math.sin(now * 5) * 1.5; g.fillStyle = '#ffd54a'; g.strokeStyle = '#3b2a5c'; g.lineWidth = 1; g.beginPath(); g.moveTo(bx - 4, by - 5); g.lineTo(bx + 4, by - 5); g.lineTo(bx, by); g.closePath(); g.fill(); g.stroke(); }
+    if (M.dark) {
+      var gr = g.createRadialGradient(p.x, p.y - 8, 30, p.x, p.y - 8, 150); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.72)');
+      g.fillStyle = gr; g.fillRect(cx - 4, cy - 4, VW + 8, VH + 8);
+    }
+    g.restore();
   }
 
   // ── Battle ──
   var B = null;
+  function makeFoe(k, x, y, lv) {
+    var F = FOES[k], hp = Math.round(F.hp * (1 + (lv - 1) * (F.r >= 14 ? 0.15 : 0.3)));   // bosses grow more slowly
+    return { team: 'foe', kind: k, name: F.name, F: F, x: x, y: y, face: -1, r: F.r, spd: F.spd, hp: hp, max: hp, lv: lv, dmgMul: 1 + (lv - 1) * 0.18,
+      xp: Math.round(F.xp * (1 + (lv - 1) * 0.5)), gold: Math.round(F.gold * (1 + (lv - 1) * 0.4)),
+      cd: { atk: rnd(0.6, 1.8) }, anim: 0, flash: 0, inv: 0, stun: 0, slow: 0, taunt: null, wind: null, t: rnd(0, 6), down: false, ai: { t: 0, phase: 0 }, moving: false, dash: null, summoned: false };
+  }
   function startBattle(foe) {
-    S.mode = 'battle';
-    var list = GROUPS[foe.g];
-    B = { foe: foe, ents: [], shots: [], zones: [], fx: [], nums: [], t: 0, over: '', intro: 1.2, target: null, camX: 0 };
+    S.mode = 'battle'; S.near = null; actButton();
+    var list = GROUPS[foe.g], M = MAPS[S.map];
+    B = { foe: foe, ents: [], shots: [], zones: [], fx: [], nums: [], t: 0, over: '', intro: 1.2, target: null, camX: 0,
+      theme: M.world ? (chAt(M, foe.x, foe.y) === 'f' ? 'forest' : 'meadow') : M.theme };
     ARENA.w = Math.max(320, Math.ceil(VW)); ARENA.x1 = ARENA.w - 14;
     S.party.forEach(function (m, i) {
       var C = CLASSES[m.cls];
@@ -238,13 +682,13 @@
         cd: { atk: 0, s0: rnd(0, 1.5), s1: rnd(1, 3), dodge: 0 }, anim: 0, flash: 0, inv: 0, guard: 0, dr: 0, stun: 0, slow: 0, down: m.hp <= 0, ai: { t: 0 }, t: 0, moving: false, dash: null });
     });
     list.forEach(function (k, i) {
-      var F = FOES[k], hp = Math.round(F.hp * (1 + (S.lvl - 1) * 0.12));
-      B.ents.push({ team: 'foe', kind: k, name: F.name, F: F, x: ARENA.w - 70 + (i % 2) * 26 + (k === 'knot' ? 10 : 0), y: 70 + i * 34 + (k === 'knot' ? 10 : 0), face: -1, r: F.r, spd: F.spd, hp: hp, max: hp,
-        cd: { atk: rnd(0.6, 1.8) }, anim: 0, flash: 0, inv: 0, stun: 0, slow: 0, taunt: null, wind: null, t: rnd(0, 6), down: false, ai: { t: 0, phase: 0 }, moving: false, dash: null, summoned: false });
+      var big = FOES[k].r >= 14;
+      B.ents.push(makeFoe(k, ARENA.w - 70 + (i % 2) * 26 + (big ? 10 : 0), 70 + i * 34 + (big ? 10 : 0), foe.lv || 1));
     });
     if (S.party[S.lead].hp <= 0) S.lead = S.party.findIndex(function (m) { return m.hp > 0; });
     controls(); hud();
-    toast(foe.boss ? '⚠️ The Knot! Watch the red circles: get out before they fill.' : ({ wisps: 'Worry Wisps!', slimes: 'Doubt Slimes!', mixed: 'Doubts and worries!' })[foe.g]);
+    toast(foe.flag === 'knot' ? '⚠️ The Knot! Watch the red circles: get out before they fill.' : foe.flag === 'grudge' ? '⚠️ The Old Grudge! Its big slam covers a wide circle.'
+      : ({ wisps: 'Worry Wisps!', wisps2: 'Worry Wisps!', slimes: 'Doubt Slimes!', mixed: 'Doubts and worries!', shades: 'Gloom Shades! They shoot from far away.', shadeslime: 'Gloom and doubt!' })[foe.g] || 'Battle!');
   }
   function lead() { return B && B.ents.filter(function (e) { return e.team === 'ally'; })[S.lead]; }
   function foes() { return B.ents.filter(function (e) { return e.team === 'foe' && !e.down; }); }
@@ -286,7 +730,7 @@
     if (!t || !canAct(e) || e.cd.atk > 0) return false;
     if (dist(e, t) > A.range + t.r) return false;
     e.cd.atk = A.cd; e.anim = 0.22; e.face = t.x >= e.x ? 1 : -1;
-    var dmg = A.dmg * (1 + (S.lvl - 1) * 0.1);
+    var dmg = A.dmg * pow();
     if (A.kind === 'melee') { hurt(t, dmg, e); slash(e, t); }
     else shoot(e, t.x, t.y - 6, A.kind, dmg);
     return true;
@@ -299,11 +743,11 @@
   function skill(e, i, t) {
     var C = CLASSES[e.cls], sk = C.skills[i], key = 's' + i;
     if (!canAct(e) || e.cd[key] > 0 || e.mp < sk.mp) return false;
-    var pow = 1 + (S.lvl - 1) * 0.1;
+    var pw = pow();
     if (sk.id === 'bash') {
       t = t || nearest(e, foes()); if (!t || dist(e, t) > 40 + t.r) return false;
       var n = norm(t.x - e.x, t.y - e.y); e.dash = { vx: n.x * 160, vy: n.y * 160, t: Math.max(0, (dist(e, t) - t.r - 8) / 160), then: function () {
-        hurt(t, 24 * pow, e, { push: 10, px: e.x, py: e.y }); t.stun = 1.3;
+        hurt(t, 24 * pw, e, { push: 10, px: e.x, py: e.y }); t.stun = 1.3;
         if (t.wind) { t.wind = null; num(t.x, t.y - 34, 'Stopped!', '#ffd54a'); }
         slash(e, t); S.shake = 0.12;
       } };
@@ -313,7 +757,7 @@
     } else if (sk.id === 'volley') {
       t = t || nearest(e, foes()); if (!t) return false;
       var a0 = Math.atan2(t.y - 6 - (e.y - 9), t.x - e.x);
-      for (var k = -2; k <= 2; k++) { var a = a0 + k * 0.17; shoot(e, e.x + Math.cos(a) * 100, e.y - 9 + Math.sin(a) * 100, 'arrow', 9 * pow); }
+      for (var k = -2; k <= 2; k++) { var a = a0 + k * 0.17; shoot(e, e.x + Math.cos(a) * 100, e.y - 9 + Math.sin(a) * 100, 'arrow', 9 * pw); }
       e.face = t.x >= e.x ? 1 : -1;
     } else if (sk.id === 'snare') {
       t = t || nearest(e, foes()); if (!t) return false;
@@ -322,7 +766,7 @@
       allies().forEach(function (a) { heal(a, 26 + a.max * 0.12); ring(a.x, a.y, 14, '#7dffa5'); });
     } else if (sk.id === 'still') {
       ring(e.x, e.y, 58, '#7fd8ff');
-      foes().forEach(function (f) { if (dist(e, f) < 58 + f.r) { hurt(f, 16 * pow, e, { push: 26, px: e.x, py: e.y }); f.slow = 3; } });
+      foes().forEach(function (f) { if (dist(e, f) < 58 + f.r) { hurt(f, 16 * pw, e, { push: 26, px: e.x, py: e.y }); f.slow = 3; } });
     } else return false;
     e.mp -= sk.mp; e.cd[key] = sk.cd; e.anim = 0.3;
     if (e === lead()) toast(sk.tip.split(':')[0] + '!');
@@ -412,9 +856,9 @@
       if (f.wind.t >= f.wind.total) strike(f);
       return;
     }
-    if (f.kind === 'knot' && !f.summoned && f.hp < f.max * 0.5) {
-      f.summoned = true; toast('The Knot pulls more worries in!');
-      for (var i = 0; i < 2; i++) { var F2 = FOES.wisp; B.ents.push({ team: 'foe', kind: 'wisp', name: F2.name, F: F2, x: f.x + rnd(-20, 20), y: clamp(f.y + (i ? 30 : -30), ARENA.y0, ARENA.y1), face: -1, r: F2.r, spd: F2.spd, hp: F2.hp, max: F2.hp, cd: { atk: 1.2 }, anim: 0, flash: 0, inv: 0, stun: 0, slow: 0, taunt: null, wind: null, t: 0, down: false, ai: { t: 0 }, moving: false, dash: null }); burst(f.x, f.y, 8, '#bfe6ff'); }
+    if ((f.kind === 'knot' || f.kind === 'grudge') && !f.summoned && f.hp < f.max * 0.5) {
+      f.summoned = true; toast(f.kind === 'knot' ? 'The Knot pulls more worries in!' : 'The Old Grudge splits off more doubts!');
+      for (var i = 0; i < 2; i++) { B.ents.push(makeFoe(f.kind === 'knot' ? 'wisp' : 'slime', f.x + rnd(-20, 20), clamp(f.y + (i ? 30 : -30), ARENA.y0, ARENA.y1), f.lv || 1)); burst(f.x, f.y, 8, f.kind === 'knot' ? '#bfe6ff' : '#a08bc0'); }
     }
     var t = f.taunt ? f.taunt.by : f.ai.target && !f.ai.target.down && Math.random() > dt * 0.3 ? f.ai.target : as[Math.floor(Math.random() * as.length)];
     f.ai.target = t;
@@ -422,13 +866,19 @@
     f.cd.atk -= dt;
     if (d > reach * (f.kind === 'wisp' ? 0.9 : 0.85) + t.r) { var n = norm(t.x - f.x, t.y - f.y); f.x += n.x * f.spd * (f.slow > 0 ? 0.45 : 1) * dt; f.y += n.y * f.spd * (f.slow > 0 ? 0.45 : 1) * dt; keepIn(f); f.moving = true; f.face = n.x >= 0 ? 1 : -1; return; }
     f.ai.jab = (f.ai.jab || 0) - dt;
-    if (f.ai.jab <= 0 && d < f.r + t.r + 6) { f.ai.jab = rnd(1.2, 2); hurt(t, F.dmg * 0.35, f); f.anim = 0.15; }
+    if (f.ai.jab <= 0 && d < f.r + t.r + 6) { f.ai.jab = rnd(1.2, 2); hurt(t, F.dmg * 0.35 * (f.dmgMul || 1), f); f.anim = 0.15; }
     if (f.cd.atk > 0) { // circle about a little while waiting
       var o = norm(-(t.y - f.y), t.x - f.x); f.x += o.x * f.spd * 0.3 * dt * (f.ai.side || (f.ai.side = Math.random() < 0.5 ? 1 : -1)); f.y += o.y * f.spd * 0.3 * dt; keepIn(f); return;
     }
     var w = F.windup * (f.slow > 0 ? 1.3 : 1), sh;
     if (f.kind === 'wisp') { var n2 = norm(t.x - f.x, t.y - f.y); sh = { type: 'line', x: f.x, y: f.y, x2: clamp(f.x + n2.x * F.reach, ARENA.x0, ARENA.x1), y2: clamp(f.y + n2.y * F.reach, ARENA.y0, ARENA.y1), w: 14 }; f.wind = { t: 0, total: w, shape: sh, kind: 'lunge' }; }
     else if (f.kind === 'slime') { sh = { type: 'circle', x: f.x + (t.x - f.x) * 0.5, y: f.y + (t.y - f.y) * 0.5, r: 26 }; f.wind = { t: 0, total: w, shape: sh, kind: 'slam' }; }
+    else if (f.kind === 'shade') { var n3 = norm(t.x - f.x, t.y - f.y); sh = { type: 'line', x: f.x, y: f.y, x2: clamp(f.x + n3.x * F.reach * 1.15, ARENA.x0, ARENA.x1), y2: clamp(f.y + n3.y * F.reach * 1.15, ARENA.y0, ARENA.y1), w: 10 }; f.wind = { t: 0, total: w, shape: sh, kind: 'beam' }; }
+    else if (f.kind === 'grudge') {
+      f.ai.phase = (f.ai.phase + 1) % 3;
+      sh = f.ai.phase === 2 ? { type: 'circle', x: f.x, y: f.y, r: 48 } : { type: 'circle', x: f.x + (t.x - f.x) * 0.6, y: f.y + (t.y - f.y) * 0.6, r: 30 };
+      f.wind = { t: 0, total: f.ai.phase === 2 ? w * 1.25 : w, shape: sh, kind: 'slam' };
+    }
     else {
       f.ai.phase = (f.ai.phase + 1) % 3;
       if (f.ai.phase === 2) { f.wind = { t: 0, total: 0.7, shape: { type: 'circle', x: f.x, y: f.y, r: 22 }, kind: 'shards' }; }
@@ -438,7 +888,7 @@
   }
   function strike(f) {
     var W = f.wind, F = f.F; f.wind = null; f.cd.atk = F.cd * rnd(0.8, 1.25); f.anim = 0.25;
-    var dmg = F.dmg * (1 + (S.lvl - 1) * 0.1);
+    var dmg = F.dmg * (f.dmgMul || 1);
     if (W.kind === 'shards') {
       for (var i = 0; i < 8; i++) { var a = i * 0.785 + rnd(-0.1, 0.1); B.shots.push({ x: f.x, y: f.y - 10, vx: Math.cos(a) * 95, vy: Math.sin(a) * 95, dmg: dmg * 0.6, team: 'foe', kind: 'shard', life: 1.6, from: f, r: 4 }); }
       return;
@@ -509,89 +959,54 @@
   function win() {
     B.over = 'win';
     var xp = 0, gold = 0;
-    B.ents.forEach(function (e) { if (e.team === 'foe') { xp += e.F.xp; gold += e.F.gold; } });
+    B.ents.forEach(function (e) { if (e.team === 'foe') { xp += e.xp; gold += e.gold; } });
     S.gold += gold; S.xp += xp; S.wins++;
     var lvUp = false;
     while (S.xp >= S.lvl * 40) { S.xp -= S.lvl * 40; S.lvl++; lvUp = true; }
-    S.party.forEach(function (m) {
-      if (lvUp) { var C = CLASSES[m.cls]; m.max = Math.round(C.hp * (1 + (S.lvl - 1) * 0.12)); m.mpMax = Math.round(C.mp * (1 + (S.lvl - 1) * 0.08)); }
-      if (m.hp <= 0) m.hp = Math.round(m.max * 0.25);
-    });
-    var f = B.foe; S.world.foes = S.world.foes.filter(function (x) { return x !== f; });
-    if (f.boss) S.bossDown = true;
+    S.party.forEach(function (m) { if (lvUp) maxes(m); if (m.hp <= 0) m.hp = Math.round(m.max * 0.25); });
+    var f = B.foe; S.live = S.live.filter(function (x) { return x !== f; });
+    if (f.flag) S.flags[f.flag] = true;
     setTimeout(function () {
       overlay('<h1>Victory!</h1><p>+' + xp + ' experience · 🪙 +' + gold + ' gold' + (lvUp ? '<br><b style="color:#ffd54a">Level up! Your party is now level ' + S.lvl + '.</b>' : '') + '</p>' +
-        (f.boss ? '<p>The Knot comes undone. The gate is open.</p>' : '') + '<button class="go" id="ovGo">Continue</button>');
-      $('#ovGo').onclick = function () { overlay(''); backToWorld(); if (f.boss) toast('The gate on the right is open: walk through it to finish the demo.'); };
+        (f.flag === 'grudge' ? '<p>The Old Grudge sinks back into the water, and the well goes quiet.</p>' : f.flag === 'knot' ? '<p>The Knot comes undone. Far off, the sea winds start to blow again.</p>' : '') +
+        '<button class="go" id="ovGo">Continue</button>');
+      $('#ovGo').onclick = function () {
+        overlay(''); backToWorld(); save();
+        if (f.flag === 'grudge') toast('Climb the ladder back up and tell Elder Maren.');
+        if (f.flag === 'knot') toast('Head to the harbor in Saltmere, on the east coast.');
+      };
     }, 700);
   }
   function lose() {
     B.over = 'lose';
     setTimeout(function () {
-      overlay('<h1>Your party needs a breather</h1><p>Everyone regroups at the healing spring. Tip: when a red shape appears under an enemy, move out of it (or Guard / Roll / Blink) before it fills.</p><button class="go" id="ovGo">Back to the spring</button>');
-      $('#ovGo').onclick = function () {
-        overlay(''); S.party.forEach(function (m) { m.hp = m.max; m.mp = m.mpMax; });
-        S.world.p.x = 5.5 * T; S.world.p.y = 14.3 * T; S.world.trail = []; B.foe.calm = 3; backToWorld();
-      };
+      var home = S.home || { map: 'brook', at: MAPS.brook.start };
+      overlay('<h1>Your party needs a breather</h1><p>Everyone wakes up back in ' + esc(MAPS[home.map].name) + ', rested. Tip: when a red shape appears under an enemy, move out of it (or Guard / Roll / Blink) before it fills.</p><button class="go" id="ovGo">Continue</button>');
+      $('#ovGo').onclick = function () { overlay(''); restAll(); B = null; S.lead = 0; enter(home.map, home.at); };
     }, 700);
   }
   function backToWorld() { S.mode = 'world'; B = null; S.lead = 0; if (S.party[0].hp <= 0) S.party[0].hp = 1; controls(); hud(); }
   function run() {
     if (!B || B.over) return;
-    if (B.foe.boss) return toast('No running from The Knot!');
-    if (Math.random() < 0.75) { toast('You got away.'); B.foe.calm = 4; S.world.p.x -= 18 * Math.sign(B.foe.x - S.world.p.x || 1); backToWorld(); }
+    if (B.foe.big) return toast('You can\'t run from this one!');
+    if (Math.random() < 0.75) { toast('You got away.'); B.foe.calm = 4; var n = norm(S.p.x - B.foe.x, S.p.y - B.foe.y); var M = MAPS[S.map]; if (free(M, S.p.x + n.x * 10, S.p.y + n.y * 10, 2)) { S.p.x += n.x * 10; S.p.y += n.y * 10; } backToWorld(); }
     else toast('Couldn\'t get away!');
   }
-
-  // ── The overworld, each frame ──
-  function stepWorld(dt) {
-    var W = S.world, p = W.p, sp = 70;
-    var mx = IN.x, my = IN.y; p.moving = false;
-    if (mx || my) {
-      var n = norm(mx, my), nx = p.x + n.x * sp * dt, ny = p.y + n.y * sp * dt;
-      if (canWalk(nx, p.y, 5)) p.x = nx; if (canWalk(p.x, ny, 5)) p.y = ny;
-      p.moving = true; p.t += dt; if (Math.abs(n.x) > 0.2) p.face = n.x > 0 ? 1 : -1;
-      W.trail.push({ x: p.x, y: p.y, face: p.face }); if (W.trail.length > 60) W.trail.shift();
-    }
-    var tl = tileAt(p.x, p.y), tx = Math.floor(p.x / T), ty = Math.floor(p.y / T);
-    // touching things
-    [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (o) {
-      var X = tx + o[0], Y = ty + o[1], c = MAP[Y] && MAP[Y][X], cx = (X + 0.5) * T, cy = (Y + 0.5) * T;
-      if (Math.hypot(p.x - cx, p.y - cy) > 13) return;
-      if (c === 'C' && !S.opened[X + ',' + Y]) { S.opened[X + ',' + Y] = 1; S.tea += 2; S.gold += 15; toast('🎁 A chest: 2 Calm Teas and 🪙 15!'); hud(); }
-      if (c === 'S' && (!W.healed || now - W.healed > 4)) { W.healed = now; S.party.forEach(function (m) { m.hp = m.max; m.mp = m.mpMax; }); toast('💧 The spring: everyone is rested.'); hud(); }
-      if (c === 'N' && (!W.read || now - W.read > 6)) { W.read = now; toast('🪧 "Worries wander this meadow. Face them together. The Knot waits at the east gate."'); }
-    });
-    if (tl === 'G') {
-      if (!S.bossDown) { p.x -= 6; toast('The Knot blocks the gate.'); }
-      else return finish();
-    }
-    W.foes.forEach(function (f) {
-      f.calm = Math.max(0, f.calm - dt);
-      var d = Math.hypot(p.x - f.x, p.y - f.y);
-      if (f.calm <= 0 && d < 12) return startBattle(f);
-      if (!f.boss && f.calm <= 0 && d < 58) { var n = norm(p.x - f.x, p.y - f.y), s = 44 * dt; if (canWalk(f.x + n.x * s, f.y + n.y * s, 4)) { f.x += n.x * s; f.y += n.y * s; } return; }
-      f.wait -= dt;
-      if (f.wait <= 0) { f.tx = f.hx + rnd(-22, 22); f.ty = f.hy + rnd(-18, 18); f.wait = rnd(1.5, 3.5); }
-      if (!f.boss) { var m = norm(f.tx - f.x, f.ty - f.y); if (m.d > 1) { var s2 = 18 * dt; if (canWalk(f.x + m.x * s2, f.y + m.y * s2, 4)) { f.x += m.x * s2; f.y += m.y * s2; } } }
-    });
-  }
   function finish() {
-    S.mode = 'done'; controls();
-    overlay('<h1>Demo complete! 🎉</h1><p>You cleared the meadow as a <b>' + CLASSES[S.party[0].cls].name + '</b>, won ' + S.wins + ' battles, reached level ' + S.lvl + ' and found 🪙 ' + S.gold + '.</p>' +
-      '<p>More of the adventure, past the gate, is coming.</p>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="go" id="ovAgain">Play again</button><button class="go alt" id="ovPick">Try another class</button>' +
+    S.mode = 'done'; controls(); save();
+    overlay('<h1>To be continued… 🎉</h1><p>You freed Crossmere and untied The Knot as a <b>' + CLASSES[S.party[0].cls].name + '</b>: ' + S.wins + ' battles won, level ' + S.lvl + ', 🪙 ' + S.gold + '.</p>' +
+      '<p>The ships of Saltmere are ready to sail. The next part of Theraquest is coming.</p>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="go" id="ovKeep">Keep exploring</button>' +
       (window.RD_ADV_GATE ? '<button class="go alt" id="ovOut">Back to my yard</button>' : '') + '</div>');
     if ($('#ovOut')) $('#ovOut').onclick = function () { window.parent.postMessage({ rdAdv: 'close' }, '*'); };
-    $('#ovAgain').onclick = function () { choose(S.party[0].cls); };
-    $('#ovPick').onclick = selectScreen;
+    $('#ovKeep').onclick = function () { overlay(''); S.mode = 'world'; controls(); };
   }
 
   // ── Drawing ──
   function hero(x, y, cls, face, t, moving, e) {
-    var C = CLASSES[cls], X = Math.round(x), Y = Math.round(y), step = moving ? (Math.floor(t * 9) % 2) : 0, bob = moving && step ? -1 : 0;
+    var C = typeof cls === 'string' ? CLASSES[cls] : cls, X = Math.round(x), Y = Math.round(y), step = moving ? (Math.floor(t * 9) % 2) : 0, bob = moving && step ? -1 : 0;
     if (e && e.flash > 0 && Math.floor(e.flash * 30) % 2) return;
-    g.save(); g.translate(X, Y); if (face < 0) g.scale(-1, 1);
+    g.save(); g.translate(X, Y); if (face < 0) g.scale(-1, 1); if (C.small) g.scale(0.8, 0.8);
     if (e && e.down) { g.rotate(Math.PI / 2 * (face < 0 ? 1 : -1)); g.globalAlpha = 0.6; g.translate(-8, -4); }
     if (e && e.inv > 0) g.globalAlpha = 0.55;
     g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(0, 0, 6, 2, 0, 0, 7); g.fill();
@@ -609,7 +1024,9 @@
       g.strokeStyle = '#8a5a2b'; g.lineWidth = 1.5; g.beginPath(); g.arc(5, -12 + bob, 6, -1.2, 1.2); g.stroke();
       g.strokeStyle = '#eee'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(5 + Math.cos(-1.2) * 6, -12 + bob + Math.sin(-1.2) * 6); g.lineTo(sw ? 2 : 5 + Math.cos(1.2) * 6 - 0.01, sw ? -12 + bob : -12 + bob + Math.sin(1.2) * 6); g.lineTo(5 + Math.cos(1.2) * 6, -12 + bob + Math.sin(1.2) * 6); g.stroke();
       g.fillStyle = '#2f6b3d'; g.fillRect(-5, -22 + bob, 10, 2);
-    } else {
+    } else if (C.spear) {
+      g.fillStyle = '#8a6a3a'; g.fillRect(6, -28, 1, 26); g.fillStyle = '#d9dee6'; g.fillRect(5, -31, 3, 4); g.fillStyle = '#6f86a8'; g.fillRect(-5, -23, 10, 3);
+    } else if (cls === 'mender') {
       g.fillStyle = '#8a6a3a'; g.fillRect(5, -24 + bob, 1, 18); g.fillStyle = sw ? '#ffffff' : '#bfe8ff'; g.fillRect(4, -26 + bob, 3, 3);
       g.fillStyle = C.trim; g.fillRect(-5, -14 + bob, 1, 9);
     }
@@ -628,11 +1045,15 @@
       g.beginPath(); g.moveTo(-5, fy - 2); g.lineTo(0, fy - 12 - Math.sin(t * 9) * 2); g.lineTo(5, fy - 2); g.fill();
       g.fillStyle = '#e8f6ff'; g.beginPath(); g.arc(0, fy + 1, 3, 0, 7); g.fill();
       g.fillStyle = '#23324a'; g.fillRect(-3, fy - 1, 2, 2); g.fillRect(1, fy - 1, 2, 2);
-    } else if (e.kind === 'slime') {
-      var sq = wind ? 1 + wind * 0.3 : 1 + Math.sin(t * 4) * 0.06;
-      g.scale(sq, 2 - sq);
-      g.fillStyle = wind ? '#b07a9a' : '#8f7ab0'; g.beginPath(); g.ellipse(0, -6, 10, 8, 0, Math.PI, 0); g.lineTo(10, -1); g.lineTo(-10, -1); g.fill();
-      g.fillStyle = '#b9a8d6'; g.fillRect(-6, -11, 4, 2);
+    } else if (e.kind === 'shade') {
+      var hy2 = -11 + Math.sin(t * 3) * 2;
+      g.fillStyle = wind ? '#ff8ab0' : '#6a4aa0'; g.beginPath(); g.arc(0, hy2, 6.5, Math.PI, 0); g.lineTo(6.5, hy2 + 7); g.lineTo(3, hy2 + 4); g.lineTo(0, hy2 + 8); g.lineTo(-3, hy2 + 4); g.lineTo(-6.5, hy2 + 7); g.fill();
+      g.fillStyle = '#c9b2f0'; g.fillRect(-3, hy2 - 2, 2, 3); g.fillRect(1, hy2 - 2, 2, 3);
+    } else if (e.kind === 'slime' || e.kind === 'grudge') {
+      var sq = wind ? 1 + wind * 0.3 : 1 + Math.sin(t * 4) * 0.06, gs = e.kind === 'grudge' ? e.r / 9 : 1;
+      g.scale(sq * gs, (2 - sq) * gs);
+      g.fillStyle = e.kind === 'grudge' ? (wind ? '#c0584a' : '#8a4f3e') : wind ? '#b07a9a' : '#8f7ab0'; g.beginPath(); g.ellipse(0, -6, 10, 8, 0, Math.PI, 0); g.lineTo(10, -1); g.lineTo(-10, -1); g.fill();
+      g.fillStyle = e.kind === 'grudge' ? '#c79a86' : '#b9a8d6'; g.fillRect(-6, -11, 4, 2);
       g.fillStyle = '#2a2236'; g.fillRect(-4, -7, 2, 3); g.fillRect(2, -7, 2, 3); g.fillRect(-2, -3, 4, 1);
     } else {
       var R = 17, cy = -20 + Math.sin(t * 2) * 1.5;
@@ -644,11 +1065,11 @@
     if (e.stun > 0) { g.fillStyle = '#ffd54a'; for (var k = 0; k < 3; k++) { var a = t * 6 + k * 2.1; g.fillRect(Math.cos(a) * 7 - 1, -e.r * 2 - 8 + Math.sin(a) * 2, 2, 2); } }
     g.restore();
   }
-  function worldFoe(f) {
-    var e = { kind: f.boss ? 'knot' : f.g === 'slimes' ? 'slime' : f.g === 'mixed' ? 'slime' : 'wisp', r: f.boss ? 17 : 7, t: now + f.id, flash: 0 };
+  function worldFoe(f, sc) {
+    var k = GROUPS[f.g][0], e = { kind: k, r: FOES[k].r, t: now + f.id, flash: 0 }, big = FOES[k].r >= 14;
     g.save(); g.globalAlpha = f.calm > 0 ? 0.45 : 1;
-    var glow = 0.35 + Math.sin(now * 4 + f.id) * 0.15; g.fillStyle = 'rgba(255,90,90,' + glow + ')'; g.beginPath(); g.ellipse(f.x, f.y, f.boss ? 20 : 9, f.boss ? 7 : 3.5, 0, 0, 7); g.fill();
-    if (!f.boss) { g.translate(f.x, f.y); g.scale(0.85, 0.85); foeSprite(e, 0, 0); } else foeSprite(e, f.x, f.y);
+    var glow = 0.35 + Math.sin(now * 4 + f.id) * 0.15; g.fillStyle = 'rgba(255,90,90,' + glow + ')'; g.beginPath(); g.ellipse(f.x, f.y, (big ? 20 : 9) * sc, (big ? 7 : 3.5) * sc, 0, 0, 7); g.fill();
+    scaled(f.x, f.y, sc * (big ? 1 : 0.85), function () { foeSprite(e, 0, 0); });
     g.restore();
   }
   function drawShape(sh, p) {
@@ -664,12 +1085,26 @@
     }
     g.restore();
   }
-  function arenaBg() {
-    var AW = ARENA.w; var gr = g.createLinearGradient(0, 0, 0, 44); gr.addColorStop(0, '#7fb4dc'); gr.addColorStop(1, '#c8e2ef'); g.fillStyle = gr; g.fillRect(-20, -60, AW + 40, 104);
-    g.fillStyle = '#3f7a3c'; for (var i = -1; i < AW / 25 + 1; i++) { g.beginPath(); g.arc(i * 25 + 8, 40, 16, Math.PI, 0); g.fill(); }
-    g.fillStyle = '#2f6b33'; for (i = -1; i < AW / 25 + 1; i++) { g.beginPath(); g.arc(i * 25 + 20, 44, 12, Math.PI, 0); g.fill(); }
-    g.fillStyle = '#62a24a'; g.fillRect(-20, 42, AW + 40, 200);
-    for (i = 0; i < 70; i++) { g.fillStyle = i % 3 ? '#57923f' : '#78b85b'; g.fillRect((i * 53) % (AW - 4), 48 + (i * 37) % 128, 2, 2); }
+  function arenaBg(theme) {
+    var AW = ARENA.w, i, gr;
+    if (theme === 'cave' || theme === 'well') {
+      var cave = theme === 'cave';
+      gr = g.createLinearGradient(0, 0, 0, 44); gr.addColorStop(0, cave ? '#14121a' : '#162022'); gr.addColorStop(1, cave ? '#2e2a38' : '#2c3a3c'); g.fillStyle = gr; g.fillRect(-20, -60, AW + 40, 104);
+      if (cave) { g.fillStyle = '#3d3a45'; for (i = -1; i < AW / 18 + 1; i++) { g.beginPath(); g.moveTo(i * 18, -2); g.lineTo(i * 18 + 6, 10 + (i * 7) % 14); g.lineTo(i * 18 + 12, -2); g.fill(); } }
+      else { g.fillStyle = '#3a4a4c'; for (i = 0; i < 5; i++) g.fillRect(-20, 6 + i * 8, AW + 40, 1); for (i = -1; i < AW / 12 + 1; i++) for (var j = 0; j < 5; j++) g.fillRect(i * 12 + (j % 2) * 6, j * 8 - 2, 1, 8); }
+      g.fillStyle = cave ? '#4a4553' : '#4b5a5c'; g.fillRect(-20, 42, AW + 40, 200);
+      for (i = 0; i < 60; i++) { g.fillStyle = i % 3 ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.07)'; g.fillRect((i * 53) % (AW - 4), 48 + (i * 37) % 128, 3, 2); }
+      if (!cave) { g.fillStyle = '#35607a'; [[60, 150], [AW - 90, 70], [AW / 2, 120]].forEach(function (q) { g.beginPath(); g.ellipse(q[0], q[1], 14, 4, 0, 0, 7); g.fill(); }); }
+      else { [[30, 60], [AW - 40, 150], [AW / 2 + 40, 55]].forEach(function (q) { g.fillStyle = '#7fd8ff'; g.beginPath(); g.moveTo(q[0], q[1] - 12); g.lineTo(q[0] + 5, q[1]); g.lineTo(q[0] - 5, q[1]); g.fill(); }); }
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(-20, 42, AW + 40, 4);
+      return;
+    }
+    var forest = theme === 'forest';
+    gr = g.createLinearGradient(0, 0, 0, 44); gr.addColorStop(0, forest ? '#5d8fb0' : '#7fb4dc'); gr.addColorStop(1, forest ? '#a9c9b8' : '#c8e2ef'); g.fillStyle = gr; g.fillRect(-20, -60, AW + 40, 104);
+    g.fillStyle = forest ? '#2a5e2f' : '#3f7a3c'; for (i = -1; i < AW / 25 + 1; i++) { g.beginPath(); g.arc(i * 25 + 8, 40, forest ? 24 : 16, Math.PI, 0); g.fill(); }
+    g.fillStyle = forest ? '#1f4d26' : '#2f6b33'; for (i = -1; i < AW / 25 + 1; i++) { g.beginPath(); g.arc(i * 25 + 20, 44, forest ? 18 : 12, Math.PI, 0); g.fill(); }
+    g.fillStyle = forest ? '#4f8c3c' : '#62a24a'; g.fillRect(-20, 42, AW + 40, 200);
+    for (i = 0; i < 70; i++) { g.fillStyle = i % 3 ? (forest ? '#467e35' : '#57923f') : (forest ? '#68a650' : '#78b85b'); g.fillRect((i * 53) % (AW - 4), 48 + (i * 37) % 128, 2, 2); }
     g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(-20, 42, AW + 40, 4);
   }
   function draw() {
@@ -677,28 +1112,12 @@
     if (S.shake > 0) { sx = rnd(-2, 2); sy = rnd(-2, 2); }
     g.setTransform(K, 0, 0, K, 0, 0); g.imageSmoothingEnabled = false;
     g.fillStyle = '#0f151b'; g.fillRect(0, 0, VW, VH);
-    if (S.mode === 'world' || (S.mode !== 'battle' && S.world)) {
-      var W = S.world, p = W.p, cx = clamp(p.x - VW / 2, 0, Math.max(0, MW * T - VW)), cy = clamp(p.y - VH / 2, 0, Math.max(0, MH * T - VH));
-      if (MW * T < VW) cx = (MW * T - VW) / 2; if (MH * T < VH) cy = (MH * T - VH) / 2;
-      g.save(); g.translate(Math.round(-cx + sx), Math.round(-cy + sy));
-      g.drawImage(WORLD_CV, 0, 0);
-      // chests
-      Object.keys({ '17,3': 1, '29,16': 1 }).forEach(function (k) { var q = k.split(','), X = +q[0] * T, Y = +q[1] * T, open = S.opened[k];
-        g.fillStyle = '#7a4a22'; g.fillRect(X + 3, Y + 6, 10, 8); g.fillStyle = open ? '#3b2410' : '#b07a3a'; g.fillRect(X + 3, Y + (open ? 3 : 5), 10, 3); g.fillStyle = '#ffd54a'; g.fillRect(X + 7, Y + 8, 2, 2); });
-      if (S.bossDown) { g.fillStyle = 'rgba(255,230,120,' + (0.3 + Math.sin(now * 3) * 0.15) + ')'; g.fillRect(31 * T, 9 * T, T, 3 * T); }
-      var list = [];
-      W.foes.forEach(function (f) { list.push({ y: f.y, d: function () { worldFoe(f); } }); });
-      var tr = W.trail;
-      [2, 1].forEach(function (k) { var q = tr[Math.max(0, tr.length - 1 - k * 12)] || p; var m = S.party[k]; list.push({ y: q.y - 0.1 * k, d: function () { hero(q.x, q.y, m.cls, q.face || p.face, p.t + k, p.moving, null); } }); });
-      list.push({ y: p.y, d: function () { hero(p.x, p.y, S.party[0].cls, p.face, p.t, p.moving, null); } });
-      list.sort(function (a, b) { return a.y - b.y; }).forEach(function (o) { o.d(); });
-      g.restore();
-    }
+    if (S.mode !== 'battle' && S.map && S.p && S.party.length) drawMap(sx, sy);
     if (S.mode === 'battle' && B) {
       var me = lead(), want = me ? me.x - VW / 2 : 0; B.camX = ARENA.w <= VW ? (ARENA.w - VW) / 2 : clamp(B.camX + (want - B.camX) * 0.12, 0, ARENA.w - VW);
       var oy = VH > 180 ? (VH - 180) / 2 : 0;
       g.save(); g.translate(Math.round(-B.camX + sx), Math.round(oy + sy));
-      arenaBg();
+      arenaBg(B.theme);
       B.zones.forEach(function (z) { g.fillStyle = 'rgba(180,230,120,.22)'; g.strokeStyle = 'rgba(200,240,140,.7)'; g.beginPath(); g.ellipse(z.x, z.y, z.r, z.r * 0.55, 0, 0, 7); g.fill(); g.stroke(); });
       B.ents.forEach(function (e) { if (e.wind) drawShape(e.wind.shape, e.wind.t / e.wind.total); });
       if (B.target && !B.target.down) { var tt = B.target; g.strokeStyle = '#ffd54a'; g.lineWidth = 1; g.beginPath(); g.ellipse(tt.x, tt.y, tt.r + 4, (tt.r + 4) * 0.4, 0, 0, 7); g.stroke(); }
@@ -707,7 +1126,7 @@
         if (e.team === 'ally') hero(e.x, e.y, e.cls, e.face, e.t, e.moving, e);
         else if (!e.down) {
           foeSprite(e, e.x, e.y);
-          var hw = e.kind === 'knot' ? 34 : 16, hy = e.y - (e.kind === 'knot' ? 44 : e.kind === 'slime' ? 22 : 26);
+          var hw = e.r >= 14 ? 34 : 16, hy = e.y - (e.kind === 'knot' ? 44 : e.kind === 'grudge' ? 34 : e.kind === 'slime' ? 22 : 26);
           g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(e.x - hw / 2, hy, hw, 3); g.fillStyle = '#ff5f57'; g.fillRect(e.x - hw / 2, hy, hw * e.hp / e.max, 3);
         }
       });
@@ -724,7 +1143,7 @@
       });
       g.font = 'bold 9px system-ui, sans-serif'; g.textAlign = 'center';
       B.nums.forEach(function (n) { g.globalAlpha = 1 - n.t / 0.9; g.fillStyle = '#000'; g.fillText(n.s, n.x + 1, n.y + 1); g.fillStyle = n.col; g.fillText(n.s, n.x, n.y); g.globalAlpha = 1; });
-      if (B.intro > 0) { g.globalAlpha = Math.min(1, B.intro * 2); g.fillStyle = 'rgba(10,14,20,.55)'; g.fillRect(-20, 76, ARENA.w + 40, 28); g.fillStyle = '#fff'; g.font = 'bold 13px system-ui, sans-serif'; g.fillText(B.foe.boss ? 'The Knot blocks the way!' : 'Battle!', ARENA.w / 2, 94); g.globalAlpha = 1; }
+      if (B.intro > 0) { g.globalAlpha = Math.min(1, B.intro * 2); g.fillStyle = 'rgba(10,14,20,.55)'; g.fillRect(-20, 76, ARENA.w + 40, 28); g.fillStyle = '#fff'; g.font = 'bold 13px system-ui, sans-serif'; g.fillText(B.foe.flag === 'knot' ? 'The Knot blocks the way!' : B.foe.flag === 'grudge' ? 'The Old Grudge rises!' : 'Battle!', ARENA.w / 2, 94); g.globalAlpha = 1; }
       g.restore();
     }
   }
@@ -745,8 +1164,9 @@
   function controls() {
     var battle = S.mode === 'battle', me = battle ? lead() : null, C = me ? CLASSES[me.cls] : null;
     $('#ctl').classList.toggle('hide', S.mode === 'select' || S.mode === 'title' || S.mode === 'done');
-    $$('#btns .b').forEach(function (b) { b.classList.toggle('hide', !battle); });
-    $('#hint').textContent = battle ? 'Tap an enemy to target it. Tap a card at the top to switch who you control.' : S.mode === 'world' ? 'Move with the stick (or WASD). Touch an enemy to fight. 💧 spring heals, 🎁 chests have tea.' : '';
+    $$('#btns .b[data-a]').forEach(function (b) { b.classList.toggle('hide', !battle); });
+    actButton();
+    $('#hint').textContent = battle ? 'Tap an enemy to target it. Tap a card at the top to switch who you control.' : S.mode === 'world' ? 'Move with the stick (or WASD). Walk into enemies to fight. Press 💬 (or E) by people, doors and signs.' : '';
     if (!C) return;
     [0, 1].forEach(function (i) { var b = $('[data-a="s' + i + '"]'), sk = C.skills[i]; $('.ic', b).textContent = sk.ic; $('.t', b).textContent = sk.name; b.title = sk.tip + ' (' + sk.mp + ' MP)'; });
     var d = $('[data-a="dodge"]'); $('.ic', d).textContent = C.dodge.ic; $('.t', d).textContent = C.dodge.name;
@@ -756,9 +1176,10 @@
     [['s0', C.skills[0].cd, C.skills[0].mp], ['s1', C.skills[1].cd, C.skills[1].mp], ['dodge', C.dodge.cd, 0], ['atk', C.atk.cd, 0]].forEach(function (x) {
       var b = $('[data-a="' + x[0] + '"]'); b.querySelector('.cd').style.setProperty('--p', (me.cd[x[0]] / x[1] * 100).toFixed(0)); b.classList.toggle('no', me.mp < x[2]);
     });
-    $('[data-a="atk"]').classList.toggle('on', IN.atk); $('[data-a="item"]').classList.toggle('no', S.tea <= 0); $('[data-a="run"]').classList.toggle('no', B.foe.boss);
+    $('[data-a="atk"]').classList.toggle('on', IN.atk); $('[data-a="item"]').classList.toggle('no', S.tea <= 0); $('[data-a="run"]').classList.toggle('no', !!B.foe.big);
   }
   function press(a) {
+    if (S.mode === 'world') { if (a === 'act' || a === 'atk' || a === 'dodge') act(); return; }
     if (S.mode !== 'battle' || !B || B.over || B.intro > 0) return;
     var me = lead(); if (!me || me.down) return;
     if (a === 's0' || a === 's1') { if (!skill(me, +a.charAt(1), B.target && !B.target.down ? B.target : null)) { var sk = CLASSES[me.cls].skills[+a.charAt(1)]; if (me.mp < sk.mp) toast('Not enough MP.'); else if (me.cd[a] <= 0 && (sk.id === 'bash')) toast('Get closer to use Bash.'); } }
@@ -767,7 +1188,9 @@
     if (a === 'run') run();
     if (a === 'atk') me.auto = true;
   }
-  $$('#btns .b').forEach(function (b) {
+  $('#actB').addEventListener('pointerdown', function (ev) { ev.preventDefault(); act(); });
+  $('#say').addEventListener('pointerdown', function (ev) { ev.preventDefault(); nextLine(); });
+  $$('#btns .b[data-a]').forEach(function (b) {
     var a = b.dataset.a;
     b.addEventListener('pointerdown', function (ev) { ev.preventDefault(); if (a === 'atk') IN.atk = true; press(a); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { b.addEventListener(t, function () { if (a === 'atk') IN.atk = false; }); });
@@ -781,7 +1204,7 @@
     function end(e) { if (e.pointerId !== id) return; id = null; knob.style.transform = ''; IN.jx = 0; IN.jy = 0; }
     joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
   })();
-  var KEYMAP = { j: 'atk', k: 's0', l: 's1', ' ': 'dodge', h: 'item' };
+  var KEYMAP = { j: 'atk', k: 's0', l: 's1', ' ': 'dodge', h: 'item', e: 'act', enter: 'act' };
   window.addEventListener('keydown', function (e) {
     var k = e.key.toLowerCase(); IN.keys[k] = true;
     if (KEYMAP[k] && !e.repeat) { if (k === 'j') IN.atk = true; press(KEYMAP[k]); e.preventDefault(); }
@@ -794,6 +1217,7 @@
   }
   // tap an enemy to target it
   cv.addEventListener('pointerdown', function (e) {
+    if (S.mode === 'world' && S.talk) return nextLine();
     if (S.mode !== 'battle' || !B) return;
     var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * VW + B.camX, y = (e.clientY - r.top) / r.height * VH - (VH > 180 ? (VH - 180) / 2 : 0);
     var best = null, bd = 30; foes().forEach(function (f) { var d = Math.hypot(f.x - x, f.y - 10 - y); if (d < bd) { bd = d; best = f; } });
@@ -816,7 +1240,11 @@
       '<button class="tstart" id="tGo" aria-label="Start"><i></i>Start</button>');
     $('#ovl').classList.add('title');
     TITLE = { c: $('#tcv'), t: 0 };
-    $('#tGo').onclick = function () { TITLE = null; $('#ovl').classList.remove('title'); selectScreen(); };
+    var saved = loadSave();
+    if (saved) { $('#tGo').lastChild.textContent = 'Continue'; $('#ovl').insertAdjacentHTML('beforeend', '<button class="go alt tnew" id="tNew">New game</button>'); }
+    function leave() { TITLE = null; $('#ovl').classList.remove('title'); }
+    $('#tGo').onclick = function () { leave(); if (saved) resume(saved); else selectScreen(); };
+    if ($('#tNew')) $('#tNew').onclick = function () { leave(); selectScreen(); };
   }
   function hillY(x, base, amp, f) { return base - amp * (Math.sin(x * f) * 0.6 + Math.sin(x * f * 2.3 + 1.7) * 0.3 + Math.sin(x * f * 5.1 + 0.4) * 0.1); }
   function drawTitle(dt) {
@@ -900,7 +1328,7 @@
   function frame(ts) {
     var dt = Math.min(0.05, last ? (ts - last) / 1000 : 0); last = ts; now += dt;
     readInput();
-    if (S.mode === 'world') stepWorld(dt);
+    if (S.mode === 'world' && S.p) stepMap(dt);
     else if (S.mode === 'battle' && B) stepBattle(dt);
     if (TITLE && S.mode === 'title') drawTitle(dt);
     S.shake = Math.max(0, S.shake - dt);
@@ -908,13 +1336,14 @@
     hudT -= dt; if (hudT <= 0 && S.mode === 'battle') { hudT = 0.12; hud(); cdButtons(); }
     requestAnimationFrame(frame);
   }
-  window.ADV = { S: S, B: function () { return B; }, start: startBattle, choose: choose };   // for testing
+  window.ADV = { S: S, B: function () { return B; }, start: startBattle, choose: choose, enter: enter, MAPS: MAPS, act: act, free: free, solid: solidCh, CV: CV };   // for testing
+  defineMaps();
   resize(); requestAnimationFrame(frame);
   if (!window.RD_ADV_GATE) titleScreen();
   else if (window.parent === window) overlay('<h1>⚔️ Theraquest</h1><p>Open Theraquest from your game, out the right side of your yard, after you check in to group today.</p>');
   else {
     overlay('<h1>⚔️ Theraquest</h1><p>Loading…</p>');
-    window.addEventListener('message', function (e) { if (e.source === window.parent && e.data && e.data.rdAdv === 'start') titleScreen(); });
+    window.addEventListener('message', function (e) { if (e.source === window.parent && e.data && e.data.rdAdv === 'start') { if (e.data.code) S.who = String(e.data.code).replace(/[^A-Za-z0-9]/g, '').slice(0, 12) || 'demo'; titleScreen(); } });
     window.parent.postMessage({ rdAdv: 'ready' }, '*');
   }
 })();

@@ -775,14 +775,14 @@
       return panel('<div class="g-card"><b>⚔️ Theraquest</b><div class="g-hint">🔒 This one opens after you check in to group today. ' +
         'Check in from the hub, then come back and head out the right side of your yard.</div><div class="g-row"><button class="g-b" id="gAdvX">OK</button></div></div>'), $('#gAdvX').onclick = function () { panel(''); };
     }
-    panel('<div class="g-card"><b>⚔️ Theraquest</b><div class="g-hint">Pick a class (Guardian, Ranger or Mender) and head into the meadow with two companions. ' +
-      'Worries and doubts roam there: walk into one to fight, in real time. When a red shape shows on the ground, get out of it! The Knot guards the gate at the end.</div>' +
+    panel('<div class="g-card"><b>⚔️ Theraquest</b><div class="g-hint">Pick a class (Guardian, Ranger or Mender) and set out from Brookhollow with two companions. ' +
+      'Help Crossmere, open its gate, and explore the world past it. Worries and doubts roam there: walk into one to fight, in real time. When a red shape shows on the ground, get out of it! Your progress saves at inns.</div>' +
       '<div class="g-row"><button class="g-b p" id="gAdv">▶ Play</button></div></div>');
     $('#gAdv').onclick = playAdventure;
   }
   function onAdvMsg(e) {
     var fr = $('#gAdvF'); if (!fr || e.source !== fr.contentWindow || !e.data) return;
-    if (e.data.rdAdv === 'ready') fr.contentWindow.postMessage({ rdAdv: 'start', name: S.game.first }, '*');
+    if (e.data.rdAdv === 'ready') fr.contentWindow.postMessage({ rdAdv: 'start', name: S.game.first, code: O.code }, '*');   // the code: each client's own save on this phone
     if (e.data.rdAdv === 'close') go('yard', 'adventure');
   }
   function playAdventure() {
