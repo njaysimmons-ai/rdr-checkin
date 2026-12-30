@@ -62,7 +62,8 @@
       arrive: function () { return { x: 240, y: 334, tx: 240, ty: 292 }; } },
     arcade: { art: 'arcade', w: 480, h: 320, avs: 2, speed: 120, folk: 2, title: 'The arcade',
       walk: [[150, 206, 322, 232], [118, 232, 356, 262], [78, 262, 402, 290], [28, 290, 452, 318], [180, 312, 300, 334]],
-      marks: [{ x: 60, y: 150, ch: '🕹️', label: 'Play Stress Street', at: [92, 298], act: 'brawl' }, { x: 240, y: 306, ch: '⬇', label: 'Back out to the lower town', at: [240, 334], to: 'lower' }],
+      marks: [{ x: 60, y: 150, ch: '🕹️', label: 'Play Stress Street', at: [92, 298], act: 'brawl' },
+        { x: 420, y: 150, ch: '⚔️', label: 'Meadow Quest: an adventure (after you check in)', at: [388, 298], act: 'adventure' }, { x: 240, y: 306, ch: '⬇', label: 'Back out to the lower town', at: [240, 334], to: 'lower' }],
       arrive: function () { return { x: 240, y: 334, tx: 240, ty: 296 }; } }
   };
   var KEEPERS = {
@@ -144,7 +145,7 @@
     }).catch(function (e) { fail(e.message); });
   }
   function stop() {
-    cancelAnimationFrame(S && S.raf); window.removeEventListener('message', onStoryMsg);
+    cancelAnimationFrame(S && S.raf); window.removeEventListener('message', onStoryMsg); window.removeEventListener('message', onAdvMsg);
     var cs = document.querySelector('.cutscene.brawl'); if (cs) cs.remove();
     if (O && O.root) { O.root.innerHTML = ''; O.root.className = ''; }
   }
@@ -160,7 +161,7 @@
       '<span class="g-gold">🪙 ' + (S.game ? S.game.gold : 0) + '</span>' + (extra || '') + '<button class="g-b" data-g="close" aria-label="Close the game">✕</button></div>';
   }
   function page(title, body, extra) {
-    cancelAnimationFrame(S.raf); window.removeEventListener('message', onStoryMsg);
+    cancelAnimationFrame(S.raf); window.removeEventListener('message', onStoryMsg); window.removeEventListener('message', onAdvMsg);
     S.folk = []; S.busy = false; if (S.fish) { S.fish.timers.forEach(clearTimeout); S.fish = null; }
     O.root.className = 'g-wrap';
     O.root.innerHTML = top(title, extra) + '<div class="g-main">' + body + '</div>';
@@ -443,7 +444,7 @@
         : scene === 'yard' ? 'Tap to walk. 📬 Collect rewards at your mailbox. Paths: 🎬 left to this week\'s story, ⬇ down to town, ⬆ up to ' + therapistOffice().replace(/^Your/, 'your') + '.'
         : scene === 'room' ? 'Your own room. Tap ✏️ Decorate to change it; the arrow goes back outside.'
         : cfg.keeper ? 'Tap the ' + (cfg.keeper === 'pets' ? '🐾' : '👕') + ' sign by ' + KEEPERS[cfg.keeper].name + ' at the counter to shop.'
-        : scene === 'arcade' ? 'Tap the 🕹️ cabinet to play Stress Street. Clear it once a week for gold.'
+        : scene === 'arcade' ? 'Tap the 🕹️ cabinet to play Stress Street (clear it once a week for gold), or ⚔️ for Meadow Quest once you\'ve checked in today.'
         : 'Tap to walk. Tap the green signs to go places' + (cfg.marks.some(function (m) { return m.act === 'fish'; }) ? ' or fish 🎣' : '') + '.';
       page(title, '<div class="g-scene"><div class="g-left" style="--ar:' + (cfg.vw / cfg.vh).toFixed(4) + '"><div class="g-stage' + (cfg.art ? ' town' : '') + '" id="gStage" style="aspect-ratio:' + cfg.vw + '/' + cfg.vh + '">' +
         '<div class="g-in" id="gIn" style="width:' + pct(W, cfg.vw) + ';height:' + pct(H, cfg.vh) + '"><img class="bg" src="' + r[0] + '" alt="">' + fr +
@@ -538,6 +539,7 @@
     if (m.act === 'fish') return fishing(m.water);
     if (m.act === 'shop') return shopPanel(cfg.keeper);
     if (m.act === 'brawl') return arcadePanel();
+    if (m.act === 'adventure') return adventurePanel();
     if (m.act === 'furniture') return toast('🛋️ Bruno\'s furniture shop: decorate your room and yard from home. Tap ✏️ Decorate there.');
   }
   function panel(html) {
@@ -765,6 +767,30 @@
     };
   }
 
+  // ── Meadow Quest: the adventure (game/adventure.html, in a frame). Opens only once the client has checked in today. ──
+  function adventurePanel() {
+    if (!S.game.adventure) {
+      return panel('<div class="g-card"><b>⚔️ Meadow Quest</b><div class="g-hint">🔒 This one opens after you check in to group today. ' +
+        'Check in from the hub, then come back to the arcade.</div><div class="g-row"><button class="g-b" id="gAdvX">OK</button></div></div>'), $('#gAdvX').onclick = function () { panel(''); };
+    }
+    panel('<div class="g-card"><b>⚔️ Meadow Quest</b><div class="g-hint">Pick a class (Guardian, Ranger or Mender) and head into the meadow with two companions. ' +
+      'Worries and doubts roam there: walk into one to fight, in real time. When a red shape shows on the ground, get out of it! The Knot guards the gate at the end.</div>' +
+      '<div class="g-row"><button class="g-b p" id="gAdv">▶ Play</button></div></div>');
+    $('#gAdv').onclick = playAdventure;
+  }
+  function onAdvMsg(e) {
+    var fr = $('#gAdvF'); if (!fr || e.source !== fr.contentWindow || !e.data) return;
+    if (e.data.rdAdv === 'ready') fr.contentWindow.postMessage({ rdAdv: 'start', name: S.game.first }, '*');
+    if (e.data.rdAdv === 'close') go('arcade', 'adventure');
+  }
+  function playAdventure() {
+    page('⚔️ Meadow Quest', '<iframe class="g-story" id="gAdvF" title="Meadow Quest" src="' + O.base + 'adventure.html"></iframe>', '<button class="g-b" id="gHome" aria-label="Back to the arcade">⬅ Arcade</button>');
+    S.screen = 'adventure';
+    O.root.className = 'g-wrap story';
+    $('#gHome').onclick = function () { go('arcade', 'adventure'); };
+    window.addEventListener('message', onAdvMsg);
+  }
+
   // ── The week's story: the path on the left of the yard. A cutscene (game/scenes) played in a frame. ──
   function sceneList() { return S.scenes ? Promise.resolve(S.scenes) : getJson(O.base + 'scenes/scenes.json').then(function (l) { return (S.scenes = l); }); }
   function onStoryMsg(e) {
@@ -956,6 +982,7 @@
     if (S.screen === 'create') return false;                       // making a character the first time: back to the hub
     if (S.screen === 'editor') { go(S.back || 'office', 'stay'); return true; }
     if (S.screen === 'story') { story(); return true; }            // the story: back to its intro
+    if (S.screen === 'adventure') { go('arcade', 'adventure'); return true; }
     if (S.scene === 'story') { go('yard', 'story'); return true; }
     if (S.mode) { var m = S.mode; S.sel = ''; go(m, 'stay'); return true; }   // decorating: as Cancel
     var p = document.getElementById('gPanel');
