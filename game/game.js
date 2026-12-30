@@ -197,6 +197,7 @@
     return base.concat(cat().items.filter(function (i) { return i.slot === key && i.price && S.game.owned.indexOf(i.id) !== -1; }).map(function (i) { return i.id; }));
   }
   function editor(first) {
+    S.screen = first ? 'create' : 'editor';
     var a = S.draft, B = cat().base, tab = S.tab;
     function stepper(key, title) {
       var vals = choices(key), cur = a[key] || 'none', at = Math.max(0, vals.indexOf(cur));
@@ -283,8 +284,8 @@
     if (scene === 'room') cfg.marks = [{ x: 96, y: 136, ch: '⬇', label: 'Out to your yard', at: [96, 143], to: 'yard' }];
     if (scene === 'yard') cfg.marks = [
       { x: PATH.x, y: 13, ch: '⬆', label: 'Up the path: ' + therapistOffice(), at: [PATH.x, 2], to: 'office' },
-      { x: DOOR.x, y: DOOR.y - 22, ch: '🚪', label: 'Into your house', at: [DOOR.x, DOOR.y + 2], to: 'room' },
-      { x: MAILBOX.x, y: MAILBOX.y - 10, ch: '📬', label: 'Your mailbox: rewards to collect', at: [MAILBOX.x, MAILBOX.y + 14], act: 'mail', mail: true },
+      { x: DOOR.x, y: DOOR.y - 40, ch: '🚪', label: 'Into your house', at: [DOOR.x, DOOR.y + 2], to: 'room' },      // on the roof, above the door
+      { x: MAILBOX.x - 22, y: MAILBOX.y + 4, ch: '📬', label: 'Your mailbox: rewards to collect', at: [MAILBOX.x, MAILBOX.y + 14], act: 'mail', mail: true },
       { x: 16, y: STORY.y - 14, ch: '🎬', label: 'The story path: this week\'s story', at: [STORY.x - 6, STORY.y], to: 'story' },
       { x: TOWN_PATH.x, y: 176, ch: '⬇', label: 'Down the path to town', at: [TOWN_PATH.x, 196], to: 'plaza' }];
     if (!cfg.speed) cfg.speed = 70;
@@ -421,7 +422,7 @@
   function go(scene, from) {
     if (scene === 'story') return story();
     var shopAgain = from === 'stay-shop';
-    S.scene = scene; S.mode = ''; S.back = scene; S.sel = '';
+    S.scene = scene; S.mode = ''; S.back = scene; S.sel = ''; S.screen = '';
     var cfg = placeCfg(scene), g = S.game;
     loading(scene === 'office' ? 'Walking to the office…' : scene === 'yard' ? 'Heading outside…' : scene === 'room' ? 'Going inside…' : 'Walking into town…');
     var art = cfg.art ? townArt(cfg.art) : null;
@@ -779,7 +780,7 @@
     }
   }
   function story() {
-    S.scene = 'story'; S.back = 'yard'; S.storyDone = false;
+    S.scene = 'story'; S.back = 'yard'; S.storyDone = false; S.screen = 'intro';
     loading('Walking down the story path…');
     sceneList().then(function (list) {
       var t = today(), sc = list.filter(function (s) { return s.from <= t; })[0];
@@ -801,6 +802,7 @@
     }).catch(function (e) { fail(e.message); });
   }
   function playStory(sc) {
+    S.screen = 'story';
     {
       page('🎬 ' + sc.title, '<iframe class="g-story" id="gStory" title="' + esc(sc.title) + '" src="' + O.base + 'scenes/' + encodeURI(sc.file) + '"></iframe>', '<button class="g-b" id="gHome" aria-label="Back to my yard">⬅ Yard</button>');
       O.root.className = 'g-wrap story';
@@ -945,5 +947,25 @@
     redraw();
   }
 
-  window.RDGame = { start: start, stop: stop, peek: function () { return S; } };   // peek: for the browser tests
+  // ── The phone's back button (the hub calls this): one step back; false at the start (the hub closes the game) ──
+  var UP = { clothing: 'market', pets: 'market', market: 'plaza', arcade: 'lower', lower: 'plaza', plaza: 'yard', room: 'yard', yard: 'office' };
+  function back() {
+    if (!S || !S.game) return false;
+    var cs = document.querySelector('.cutscene.brawl');
+    if (cs) { var x = cs.querySelector('.br-x'); if (x) x.click(); else cs.remove(); return true; }   // Stress Street: its own quit
+    if (S.screen === 'create') return false;                       // making a character the first time: back to the hub
+    if (S.screen === 'editor') { go(S.back || 'office', 'stay'); return true; }
+    if (S.screen === 'story') { story(); return true; }            // the story: back to its intro
+    if (S.scene === 'story') { go('yard', 'story'); return true; }
+    if (S.mode) { var m = S.mode; S.sel = ''; go(m, 'stay'); return true; }   // decorating: as Cancel
+    var p = document.getElementById('gPanel');
+    if (p && p.innerHTML) {                                         // a panel (the mailbox, a shop, fishing…): closed
+      if (S.fish) { S.fish.timers.forEach(clearTimeout); S.fish = null; S.busy = false; }
+      p.innerHTML = ''; return true;
+    }
+    if (UP[S.scene]) { go(UP[S.scene], S.scene); return true; }
+    return false;                                                   // the office: back to the hub
+  }
+
+  window.RDGame = { start: start, stop: stop, back: back, peek: function () { return S; } };   // peek: for the browser tests
 })();

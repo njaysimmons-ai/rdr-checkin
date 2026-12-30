@@ -109,11 +109,32 @@ function call1(fn, a, b, bg) {
   return new Promise(function (ok, bad) { google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { bad(e && e.message ? e : new Error(String(e))); })[fn](a, b); });
 }
 function go(step) { St.step = step; St.err = ''; draw(); window.scrollTo(0, 0); }
+// The phone's back button: anywhere but the first screen, the page keeps one step of its own in the browser's
+// history, so back goes one screen back (and in the game, one place back) instead of leaving the page.
+var BACK = { armed: false, skip: false };
+function atStart() { return !(typeof GAME !== 'undefined' && GAME.open) && (St.step === 'code' || St.step === 'home'); }
+function arm() {
+  if (!API_URL || !window.history || !history.pushState) return;
+  try {
+    if (!atStart() && !BACK.armed) { history.pushState({ rdBack: 1 }, ''); BACK.armed = true; }
+    else if (atStart() && BACK.armed) { BACK.armed = false; BACK.skip = true; history.back(); }   // back at the start some other way
+  } catch (e) { /* fine */ }
+}
+window.addEventListener('popstate', function () {
+  if (BACK.skip) { BACK.skip = false; return; }
+  BACK.armed = false;
+  if (GAME.open) { if (!(window.RDGame && window.RDGame.back && window.RDGame.back())) closeGame(); }
+  else if (St.step === 'form' || St.step === 'menu') go('home');
+  else if (St.step === 'branch') hub(!!St.info);
+  else if (St.step === 'done') hub(!!memGet());
+  arm();
+});
 var idle = null;
 function poke() { clearTimeout(idle); if (St.step !== 'code') idle = setTimeout(function () { closeGame(); St = fresh('', true); draw(); }, 5 * 60 * 1000); }   // a shared tablet: back to the start
 document.addEventListener('click', poke); document.addEventListener('input', poke);
 
-function draw() {
+function draw() { draw0(); arm(); }
+function draw0() {
   var H = St.home, h = '<h1>' + esc(SITE_NAME ? SITE_NAME + ' Client Hub' : 'Client Hub') + '</h1>';
   if (!SITE) h += '<div class="card"><div class="muted small">Which location are you at?</div>' + SITES.map(function (s) {
     return '<a class="btn primary big" style="text-decoration:none" target="_top" href="' + esc(s.url) + '">📍 ' + esc(s.name) + '</a>';
@@ -493,7 +514,7 @@ function loadGame(onPct) {
 }
 function openGame() {
   var root = $('#game');
-  GAME.open = true; document.body.style.overflow = 'hidden';
+  GAME.open = true; document.body.style.overflow = 'hidden'; arm();
   root.className = 'gload';
   root.innerHTML = '<div style="position:fixed;inset:0;z-index:50;background:#1d2a33;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center">' +
     '<div style="font-size:48px">🎮</div><div style="font-size:20px;font-weight:700">Loading your game…</div>' +
@@ -516,7 +537,7 @@ function closeGame() {
   GAME.open = false; document.body.style.overflow = '';
   if (window.RDGame) window.RDGame.stop();
   var root = $('#game'); root.innerHTML = ''; root.className = '';
-  if (St.step === 'home') draw();
+  if (St.step === 'home') draw(); else arm();
 }
 function load() {
   St.err = ''; draw();
