@@ -87,7 +87,19 @@ function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function
 /** Text with web links made clickable (the form's resource sections). */
 function linky(v) { return esc(v).replace(/(https?:\/\/[^\s<]+[^\s<.,;:)])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
    // set only in the copy hosted outside Google
+// Calls that only read (opening the page, signing in, the game's look-ups) are tried once more, after a short random
+// pause, when Google is busy or the connection drops. Saving (check-ins, screenings, game saves) is never repeated by
+// itself, so nothing can be sent twice; a wrong code is never repeated either.
+var CALL_READS = { ciHome: 1, ciStart: 1, ciGame: 1 };
+var BUSY = /could not reach|too many|simultaneous|service invoked|timed? ?out|try again later|server error|unavailable|busy/i;
 function call(fn, a, b, bg) {
+  if (!CALL_READS[fn]) return call1(fn, a, b, bg);
+  return call1(fn, a, b, bg).catch(function (e) {
+    if (!BUSY.test(e && e.message || '')) throw e;
+    return new Promise(function (ok) { setTimeout(ok, 700 + Math.random() * 1800); }).then(function () { return call1(fn, a, b, bg); });
+  });
+}
+function call1(fn, a, b, bg) {
   if (API_URL) {
     return fetch(API_URL, { method: 'POST', credentials: 'omit', keepalive: !!bg, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: [a, b] }) })
       .then(function (r) { if (!r.ok) throw new Error('Could not reach the check-in service. Check your connection and try again.'); return r.json(); })
