@@ -543,6 +543,9 @@ function load() {
   St.err = ''; draw();
   call('ciHome', SITE).then(function (h) { St.home = h; draw(); }).catch(function (e) { St.err = e.message; draw(); });
 }
+// Start over now that everything above is set up: the first St was made before the remembered code (MEM_KEY) and
+// the slip's code (LINK_CODE) could be read, so a phone that remembers its client showed an empty code box.
+St = fresh();
 draw();
 if (SITE) load();
 </script>
