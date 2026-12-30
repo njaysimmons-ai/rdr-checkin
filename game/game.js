@@ -23,7 +23,8 @@
   // people are; depth: [far y, size there, near y, size there]; zoom: the camera sits that much closer and follows the
   // character. marks: what can be tapped: walk to `at`, then go `to` a place (or do `act`). Town data from the staff
   // game (AppCommunity: hubCfg, marketCfg, lowerCfg, shopCfg, arcadeCfg).
-  var ROOMWALK = [[12, 62, 180, 140]];
+  var ROOMWALK = [[10, 94, 182, 142]];      // the floor (as the staff game's offices)
+  var CELL = 8;                              // the collision grid, as the staff game's
   var PLACES = {
     office: { w: 192, h: 144, walk: ROOMWALK, light: 'lamp' },
     room: { w: 192, h: 144, walk: ROOMWALK, light: 'lamp' },
@@ -100,7 +101,7 @@
     '.g-b{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 12px;background:#2f4757;color:#fff;cursor:pointer}.g-b.p{background:#3a8f5c}.g-b.y{background:#ffd54a;color:#4a3500}.g-b:disabled{opacity:.5}' +
     '.g-main{width:100%;max-width:640px;margin:0 auto;padding:10px 10px 40px}' +
     '.g-stage{position:relative;width:100%;overflow:hidden;border-radius:10px;background:#0d151b;touch-action:manipulation;user-select:none;-webkit-user-select:none}' +
-    '.g-in{position:absolute;left:0;top:0;will-change:transform}.g-in img{position:absolute;image-rendering:pixelated;pointer-events:none}.g-in .bg{left:0;top:0;width:100%;height:100%}' +
+    '.g-in{position:absolute;left:0;top:0;will-change:transform}.g-in img{position:absolute;image-rendering:pixelated;pointer-events:none}.g-in .bg{left:0;top:0;width:100%;height:100%}.g-intro{text-align:center;max-width:460px;margin:8px auto;padding:18px}.g-intro h2{margin:2px 0 8px;font-size:22px}.g-intro p{margin:6px 0;line-height:1.4}.g-intro-ic{font-size:40px}.g-intro-k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;opacity:.7}.g-intro-gold{font-weight:700}.g-intro .g-row{justify-content:center;margin-top:12px}.g-stage.town .g-in img.bg,.g-stage.town .g-in img.fr{image-rendering:auto}' +
     '.g-arrow{position:absolute;transform:translate(-50%,-50%);font-size:22px;line-height:1;background:rgba(58,143,92,.92);border:2px solid #fff;color:#fff;border-radius:50%;width:42px;height:42px;padding:0;cursor:pointer;animation:gbob 1.2s ease-in-out infinite;z-index:9999}' +
     '.g-arrow i{position:absolute;right:-6px;top:-6px;background:#e2574c;color:#fff;font:800 12px/18px sans-serif;font-style:normal;border-radius:9px;min-width:18px;padding:0 4px}' +
     '@keyframes gbob{50%{margin-top:5px}}.g-hint{color:#b9c7d1;font-size:14px;margin:8px 2px}.g-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}' +
@@ -287,10 +288,120 @@
       { x: 16, y: STORY.y - 14, ch: '🎬', label: 'The story path: this week\'s story', at: [STORY.x - 6, STORY.y], to: 'story' },
       { x: TOWN_PATH.x, y: 176, ch: '⬇', label: 'Down the path to town', at: [TOWN_PATH.x, 196], to: 'plaza' }];
     if (!cfg.speed) cfg.speed = 70;
-    var z = cfg.zoom || 1; cfg.vw = Math.round(cfg.w / z); cfg.vh = Math.round(cfg.h / z);
-    if (cfg.zoom && window.innerWidth < window.innerHeight) cfg.vw = Math.min(cfg.vw, Math.round(cfg.vh * 1.5));   // an upright phone: closer still
+    // Town and indoor-town places: people a quarter bigger than the staff game draws them (on a phone they looked tiny
+    // beside Stress Street's), and the camera in closer, following you (the staff game's townFit, closer still upright).
+    if (cfg.art) cfg.avs = (cfg.avs || 1) * (cfg.zoom ? 1.25 : 1.3);     // indoors (the shops, the arcade): the whole room shows
+    var z = cfg.zoom || 1, upright = window.innerWidth < window.innerHeight; cfg.vw = Math.round(cfg.w / z); cfg.vh = Math.round(cfg.h / z);
+    if (cfg.art && cfg.zoom) { cfg.vh = Math.round(cfg.vh / 1.3); cfg.vw = Math.min(cfg.vw, Math.round(cfg.vh * (upright ? 1.2 : 1.9))); }
+    cfg.solids = (cfg.solids || []).concat(placeSolids(scene));
     return cfg;
   }
+  /** What's in the way in the client's own places (as the staff game's officeCfg and lotSolids). */
+  function placeSolids(scene) {
+    var s = [], T = G.TILE, g = S.game;
+    function furniture(o, pos) {
+      ['floorLeft', 'floorRight', 'seat'].forEach(function (slot) {
+        if (!o[slot] || !pos[slot]) return;
+        var wh = G.decorSize(o[slot]), q = pos[slot];
+        s.push([q[0] + 2, q[1] + wh[1] - 14, q[0] + wh[0] - 2, q[1] + wh[1]]);
+      });
+    }
+    if (scene === 'office') {
+      var o = g.office || DEFAULT_OFFICE, pos = G.officePositions(o), dp = pos.desk;
+      if (dp) s.push([dp[0] + 2, dp[1] + 10, dp[0] + 30, dp[1] + 24]);
+      furniture(o, pos);
+    }
+    if (scene === 'room') furniture(g.room || {}, G.roomPositions(g.room || {}));
+    if (scene === 'yard') {
+      var x = LOT.x, y = LOT.y, yd = g.yard || {};
+      s.push([x + 2 * T, y + 1 * T + 6, x + 3 * T, y + 6 * T - 3], [x + 4 * T, y + 1 * T + 6, x + 6 * T, y + 6 * T - 3], [x + 3 * T, y + 1 * T + 6, x + 4 * T, y + 5.3 * T]);   // the house, with a doorway
+      s.push([x + 2.1 * T, y + 5.6 * T, x + 2.7 * T, y + 6 * T]);   // the mailbox
+      if (yd.fence) s.push([x, y + 6.55 * T, x + 3 * T, y + 6.9 * T], [x + 4 * T, y + 6.55 * T, x + 8 * T, y + 6.9 * T], [x, y, x + 8 * T, y + 0.6 * T]);
+      (yd.items || []).forEach(function (it) {
+        if (!G.YARD_SOLID[it.id]) return;
+        var sz = G.yardSize(it.id), h = Math.min(7, sz[0] / 2);
+        s.push([it.x - h, it.y - 6, it.x + h, it.y]);
+      });
+    }
+    return s;
+  }
+
+  // ── Collision and routes: the staff game's (AppCommunity: gridFor, nearestFree, lineFree, findPath) ──
+  function gridFor(cfg) {
+    if (cfg.grid) return cfg.grid;
+    var cols = Math.ceil(cfg.w / CELL), rows = Math.ceil(cfg.h / CELL), g = new Uint8Array(cols * rows), Sd = cfg.solids || [], W = cfg.walk;
+    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+      var x = c * CELL + CELL / 2, y = r * CELL + CELL / 2, bad = !inRects(W, x, y);
+      for (var i = 0; !bad && i < Sd.length; i++) { var b = Sd[i]; if (x > b[0] - 3 && x < b[2] + 3 && y > b[1] - 2 && y < b[3] + 2) bad = true; }
+      g[r * cols + c] = bad ? 1 : 0;
+    }
+    return (cfg.grid = { cols: cols, rows: rows, g: g });
+  }
+  function cellFree(Gr, c, r) { return c >= 0 && r >= 0 && c < Gr.cols && r < Gr.rows && !Gr.g[r * Gr.cols + c]; }
+  function canStand(cfg, x, y) { return cellFree(gridFor(cfg), Math.floor(x / CELL), Math.floor(y / CELL)); }
+  function nearestFree(cfg, x, y) {
+    var Gr = gridFor(cfg), c0 = Math.floor(x / CELL), r0 = Math.floor(y / CELL);
+    if (cellFree(Gr, c0, r0)) return { x: x, y: y };
+    for (var d = 1; d < 40; d++) for (var dr = -d; dr <= d; dr++) for (var dc = -d; dc <= d; dc++) {
+      if (Math.max(Math.abs(dr), Math.abs(dc)) === d && cellFree(Gr, c0 + dc, r0 + dr)) return { x: (c0 + dc) * CELL + CELL / 2, y: (r0 + dr) * CELL + CELL / 2 };
+    }
+    return null;
+  }
+  function lineFree(cfg, a, b) {
+    var dx = b.x - a.x, dy = b.y - a.y, n = Math.ceil(Math.sqrt(dx * dx + dy * dy) / 3);
+    for (var i = 1; i <= n; i++) if (!canStand(cfg, a.x + dx * i / n, a.y + dy * i / n)) return false;
+    return true;
+  }
+  /** A route from a to b around anything solid (A* on the grid, then straightened), or null. */
+  function findPath(cfg, a, b) {
+    var Gr = gridFor(cfg), W = Gr.cols, N = W * Gr.rows;
+    if (!canStand(cfg, b.x, b.y)) return null;
+    if (lineFree(cfg, a, b)) return [b];
+    var st = canStand(cfg, a.x, a.y) ? a : nearestFree(cfg, a.x, a.y);
+    if (!st) return null;
+    var start = Math.floor(st.y / CELL) * W + Math.floor(st.x / CELL), goal = Math.floor(b.y / CELL) * W + Math.floor(b.x / CELL);
+    var gs = new Float32Array(N), from = new Int32Array(N), closed = new Uint8Array(N), heap = [];
+    for (var z = 0; z < N; z++) { gs[z] = 1e9; from[z] = -1; }
+    function push(f, i) { heap.push([f, i]); var k = heap.length - 1; while (k > 0) { var q = (k - 1) >> 1; if (heap[q][0] <= heap[k][0]) break; var t = heap[q]; heap[q] = heap[k]; heap[k] = t; k = q; } }
+    function pop() {
+      var topv = heap[0], last = heap.pop();
+      if (heap.length) { heap[0] = last; for (var k = 0; ;) { var l = 2 * k + 1, r = l + 1, m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === k) break; var t = heap[m]; heap[m] = heap[k]; heap[k] = t; k = m; } }
+      return topv;
+    }
+    var gc = goal % W, gr = Math.floor(goal / W);
+    gs[start] = 0; push(0, start);
+    for (var n = 0; heap.length && n < 40000; n++) {
+      var cur = pop()[1];
+      if (cur === goal) break;
+      if (closed[cur]) continue;
+      closed[cur] = 1;
+      var cr = Math.floor(cur / W), cc = cur % W;
+      for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) {
+        if (!dr && !dc) continue;
+        var nr = cr + dr, nc = cc + dc;
+        if (!cellFree(Gr, nc, nr) || (dr && dc && (!cellFree(Gr, cc + dc, cr) || !cellFree(Gr, cc, cr + dr)))) continue;   // no cutting corners
+        var ni = nr * W + nc, ng = gs[cur] + (dr && dc ? 1.414 : 1);
+        if (ng < gs[ni]) { gs[ni] = ng; from[ni] = cur; push(ng + Math.sqrt((gc - nc) * (gc - nc) + (gr - nr) * (gr - nr)), ni); }
+      }
+    }
+    if (goal !== start && from[goal] === -1) return null;
+    var pts = [b];
+    for (var i = from[goal]; i !== -1 && i !== start; i = from[i]) pts.unshift({ x: (i % W) * CELL + CELL / 2, y: Math.floor(i / W) * CELL + CELL / 2 });
+    var out = [], here = a;    // straighten: skip points that can be seen past
+    for (var k = 0; k < pts.length; k++) {
+      if (k + 1 < pts.length && lineFree(cfg, here, pts[k + 1])) continue;
+      out.push(pts[k]); here = pts[k];
+    }
+    return out;
+  }
+  /** A route to x, y: to the nearest place someone can stand there, and for a door or an edge (`edge`) on through it. */
+  function routeTo(cfg, from, x, y, edge) {
+    var n = nearestFree(cfg, x, y); if (!n) return null;
+    var path = findPath(cfg, from, n); if (!path) return null;
+    if (edge && (Math.abs(n.x - x) > 0.5 || Math.abs(n.y - y) > 0.5)) path.push({ x: x, y: y });
+    return path;
+  }
+
   function therapistOffice() { return S.game.therapist ? S.game.therapist + '\'s office' : 'Your therapist\'s office'; }
   function townArt(key) {
     if (S.town[key]) return Promise.resolve(S.town[key]);
@@ -322,8 +433,10 @@
     Promise.all([bg, frames(cfg.light || 'none'), scene === 'yard' ? yardLayers() : null, art, keeper]).then(function (r) {
       var W = cfg.w, H = cfg.h, start = shopAgain ? { x: 256, y: 262 } : arrive(scene, from), fr = '';
       if (scene === 'yard') fr = r[2];
-      else (cfg.art ? r[3].fronts : G.fronts(scene)).forEach(function (f) { fr += layer(f.src, f.x, f.y, f.w, f.h, f.y + f.h, W, H); });
-      if (r[4]) { var ks = (cfg.avs || 1) * 1.35, kw = G.AV.scene[0] * ks, kh = G.AV.scene[1] * ks; fr += layer(r[4], 256 - kw / 2, 214 - kh, kw, kh, 214, W, H); }
+      else (cfg.art ? r[3].fronts : G.fronts(scene)).forEach(function (f) {
+        fr += '<img class="fr" src="' + f.src + '" alt="" style="left:' + pct(f.x, W) + ';top:' + pct(f.y, H) + ';width:' + pct(f.w, W) + ';height:auto;z-index:' + Math.round(f.y + f.h - 1) + '">';
+      });
+      if (r[4]) { var ks = (PLACES[scene].avs || 1) * 1.35, kw = G.AV.scene[0] * ks, kh = G.AV.scene[1] * ks; fr += layer(r[4], 256 - kw / 2, 214 - kh, kw, kh, 214, W, H); }
       var title = scene === 'office' ? therapistOffice() : scene === 'yard' ? g.first + '\'s yard' : scene === 'room' ? g.first + '\'s room' : cfg.title;
       var hint = scene === 'office' ? 'Tap the floor to walk. The green arrow by the door goes out to your house and yard.'
         : scene === 'yard' ? 'Tap to walk. 📬 Collect rewards at your mailbox. Paths: 🎬 left to this week\'s story, ⬇ down to town, ⬆ up to ' + therapistOffice().replace(/^Your/, 'your') + '.'
@@ -331,7 +444,7 @@
         : cfg.keeper ? 'Tap the ' + (cfg.keeper === 'pets' ? '🐾' : '👕') + ' sign by ' + KEEPERS[cfg.keeper].name + ' at the counter to shop.'
         : scene === 'arcade' ? 'Tap the 🕹️ cabinet to play Stress Street. Clear it once a week for gold.'
         : 'Tap to walk. Tap the green signs to go places' + (cfg.marks.some(function (m) { return m.act === 'fish'; }) ? ' or fish 🎣' : '') + '.';
-      page(title, '<div class="g-scene"><div class="g-left" style="--ar:' + (cfg.vw / cfg.vh).toFixed(4) + '"><div class="g-stage" id="gStage" style="aspect-ratio:' + cfg.vw + '/' + cfg.vh + '">' +
+      page(title, '<div class="g-scene"><div class="g-left" style="--ar:' + (cfg.vw / cfg.vh).toFixed(4) + '"><div class="g-stage' + (cfg.art ? ' town' : '') + '" id="gStage" style="aspect-ratio:' + cfg.vw + '/' + cfg.vh + '">' +
         '<div class="g-in" id="gIn" style="width:' + pct(W, cfg.vw) + ';height:' + pct(H, cfg.vh) + '"><img class="bg" src="' + r[0] + '" alt="">' + fr +
         '<img class="g-actor" id="gPet" alt="" style="display:none"><img class="g-actor" id="gMe" alt="">' + cfg.marks.map(function (m, i) { return markHtml(m, i, W, H); }).join('') + '</div></div>' +
         '<div class="g-hint">' + esc(hint) + '</div></div><div class="g-right">' +
@@ -354,17 +467,12 @@
   /** The client's character walks where the stage is tapped (round what's in the way); marks lead on. */
   function walker(scene, cfg, start, f) {
     var me = $('#gMe'), pet = $('#gPet'), stage = $('#gStage'), inner = $('#gIn'), W = cfg.w, H = cfg.h;
-    var P = { x: start.x, y: start.y, tx: start.tx === undefined ? start.x : start.tx, ty: start.ty === undefined ? start.y : start.ty, then: null, t: 0, px: start.x - 14, py: start.y };
+    var P = { x: start.x, y: start.y, path: [], then: null, t: 0, px: start.x - 14, py: start.y };
     S.me = P; S.folk = [];
     if (f.pet) { pet.src = f.pet; pet.style.display = ''; }
-    function ok(x, y) { return inRects(cfg.walk, x, y) && !inRects(cfg.solids, x, y); }
-    /** The nearest place someone can stand to x, y (or null). */
-    function nearest(x, y) {
-      if (ok(x, y)) return [x, y];
-      for (var r = 4; r <= 90; r += 4) for (var a = 0; a < 6.283; a += 0.393) { var nx = x + Math.cos(a) * r, ny = y + Math.sin(a) * r; if (ok(nx, ny)) return [nx, ny]; }
-      return null;
-    }
-    S.walkable = ok;
+    S.walkable = function (x, y) { return canStand(cfg, x, y); };
+    S.cfg = cfg;
+    if (start.tx !== undefined) P.path = routeTo(cfg, nearestFree(cfg, start.x, start.y) || start, start.tx, start.ty) || [{ x: start.tx, y: start.ty }];
     function place() {
       var k = (cfg.avs || 1) * depthAt(cfg, P.y), aw = G.AV.scene[0] * k, ah = G.AV.scene[1] * k;
       me.style.left = pct(P.x - aw / 2, W); me.style.top = pct(P.y - ah + 2 * k, H); me.style.width = pct(aw, W); me.style.height = pct(ah, H); me.style.zIndex = Math.round(P.y);
@@ -376,9 +484,10 @@
     }
     function target(x, y, then) {
       if (scene === 'yard' && !then && x > LOT.x + 30 && x < LOT.x + 98 && y > LOT.y + 10 && y < DOOR.y) { x = DOOR.x; y = DOOR.y + 4; then = { to: 'room' }; }   // the house: to its door
-      if (then) { P.tx = x; P.ty = y; P.then = then; return; }
-      var n = nearest(x, y); if (!n) return;
-      P.tx = n[0]; P.ty = n[1]; P.then = null;
+      var path = routeTo(cfg, P, x, y, !!(then && then.to));
+      if (!path && then) path = [{ x: x, y: y }];      // a sign that can't be reached round things: straight there
+      if (!path) return;
+      P.path = path; P.then = then || null;
     }
     stage.onclick = function (e) {
       if (S.mode || S.busy) return;
@@ -396,12 +505,10 @@
     var last = 0;
     function tick(now) {
       var dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
-      var dx = P.tx - P.x, dy = P.ty - P.y, d = Math.sqrt(dx * dx + dy * dy);
-      if (d > 0.5) {
+      var wp = P.path[0], dx = wp ? wp.x - P.x : 0, dy = wp ? wp.y - P.y : 0, d = Math.sqrt(dx * dx + dy * dy);
+      if (wp && d <= 0.5) { P.path.shift(); wp = P.path[0]; if (wp) { dx = wp.x - P.x; dy = wp.y - P.y; d = Math.sqrt(dx * dx + dy * dy); } }
+      if (wp && d > 0.5) {
         var s = Math.min(d, cfg.speed * dt), nx = P.x + dx / d * s, ny = P.y + dy / d * s;
-        if (!P.then && !ok(nx, ny)) {      // slide along what's in the way, or stop
-          if (ok(nx, P.y)) ny = P.y; else if (ok(P.x, ny)) nx = P.x; else { P.tx = P.x; P.ty = P.y; nx = P.x; ny = P.y; }
-        }
         var mx = nx - P.x, my = ny - P.y;
         P.x = nx; P.y = ny; P.t += dt;
         var side = Math.abs(mx) > Math.abs(my), n = Math.floor(P.t * 10) % 8;
@@ -461,7 +568,7 @@
         var p = spot(cfg); if (!p) return;
         var im = document.createElement('img'); im.className = 'g-folk'; im.alt = ''; im.src = f.stand; $('#gIn').appendChild(im);
         var pi = null; if (f.pet) { pi = document.createElement('img'); pi.className = 'g-folk'; pi.alt = ''; pi.src = f.pet; $('#gIn').appendChild(pi); }
-        var w = { el: im, petEl: pi, f: f, x: p[0], y: p[1], tx: p[0], ty: p[1], wait: Math.random() * 3, t: 0, px: p[0] - 12, py: p[1] };
+        var w = { el: im, petEl: pi, f: f, x: p[0], y: p[1], path: [], wait: Math.random() * 3, t: 0, px: p[0] - 12, py: p[1] };
         S.folk.push(w); folkPlace(w, cfg);
       });
     });
@@ -474,11 +581,16 @@
     return null;
   }
   function folkStep(w, cfg, dt) {
-    if (w.wait > 0) { w.wait -= dt; if (w.wait <= 0) { var p = spot(cfg); if (p && Math.abs(p[0] - w.x) < 220) { w.tx = p[0]; w.ty = p[1]; } else w.wait = 1; } folkPlace(w, cfg); return; }
-    var dx = w.tx - w.x, dy = w.ty - w.y, d = Math.sqrt(dx * dx + dy * dy);
-    if (d < 0.6) { w.wait = 1.5 + Math.random() * 4; w.el.src = w.f.stand; w.el.style.transform = ''; folkPlace(w, cfg); return; }
+    if (w.wait > 0) {
+      w.wait -= dt;
+      if (w.wait <= 0) { var p = spot(cfg), path = p && Math.abs(p[0] - w.x) < 220 && findPath(cfg, w, { x: p[0], y: p[1] }); if (path) w.path = path; else w.wait = 1; }
+      folkPlace(w, cfg); return;
+    }
+    var wp = w.path && w.path[0];
+    if (!wp) { w.wait = 1.5 + Math.random() * 4; w.el.src = w.f.stand; w.el.style.transform = ''; folkPlace(w, cfg); return; }
+    var dx = wp.x - w.x, dy = wp.y - w.y, d = Math.sqrt(dx * dx + dy * dy);
+    if (d < 0.6) { w.path.shift(); return; }
     var s = Math.min(d, cfg.speed * 0.45 * dt), nx = w.x + dx / d * s, ny = w.y + dy / d * s;
-    if (!S.walkable(nx, ny)) { w.tx = w.x; w.ty = w.y; return; }
     w.x = nx; w.y = ny; w.t += dt;
     w.el.src = w.f.side[Math.floor(w.t * 8) % 8]; w.el.style.transform = dx < 0 ? 'scaleX(-1)' : '';
     var bx = w.x - (dx > 0 ? 14 : -14); w.px += (bx - w.px) * Math.min(1, dt * 3); w.py += (w.y - w.py) * Math.min(1, dt * 3);
@@ -677,13 +789,24 @@
         return;
       }
       S.story = sc;
+      var done = S.game.week && S.game.week.scene, gold = (S.game.game || {}).scene || 20;
+      page('🎬 The story path', '<div class="g-card g-intro"><div class="g-intro-ic">🎬</div><div class="g-intro-k">This week\'s story</div><h2>' + esc(sc.title) + '</h2>' +
+        (sc.blurb ? '<p>📍 ' + esc(sc.blurb) + '</p>' : '') +
+        '<p>A short story you play through by choosing what happens next. It takes a few minutes, and you can leave any time with the ⬅ Yard button.</p>' +
+        '<p class="g-intro-gold">' + (done ? '✅ You\'ve already earned this week\'s 🪙 ' + gold + '. You can play it again just for fun.' : '🪙 Finish it to earn ' + gold + ' gold. It goes to your 📬 mailbox.') + '</p>' +
+        '<div class="g-row"><button class="g-b y" id="gStart">▶ Start the story</button><button class="g-b" id="gHome">⬅ Back to my yard</button></div></div>');
+      $('#gHome').onclick = function () { go('yard', 'story'); };
+      $('#gStart').onclick = function () { playStory(sc); };
+      visit('story');
+    }).catch(function (e) { fail(e.message); });
+  }
+  function playStory(sc) {
+    {
       page('🎬 ' + sc.title, '<iframe class="g-story" id="gStory" title="' + esc(sc.title) + '" src="' + O.base + 'scenes/' + encodeURI(sc.file) + '"></iframe>', '<button class="g-b" id="gHome" aria-label="Back to my yard">⬅ Yard</button>');
       O.root.className = 'g-wrap story';
       $('#gHome').onclick = function () { go('yard', 'story'); };
       window.addEventListener('message', onStoryMsg);
-      visit('story');
-      if (S.game.week && S.game.week.scene) toast('You\'ve had this week\'s story gold. Play it again any time!');
-    }).catch(function (e) { fail(e.message); });
+    }
   }
 
   // ── The yard: the painted plot, the house on its lot, and the client's yard decorations ──
@@ -822,5 +945,5 @@
     redraw();
   }
 
-  window.RDGame = { start: start, stop: stop };
+  window.RDGame = { start: start, stop: stop, peek: function () { return S; } };   // peek: for the browser tests
 })();
