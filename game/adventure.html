@@ -48,6 +48,9 @@
   #menuB { grid-column: 1; grid-row: 2; width: 54px; height: 54px; } #menuB .ic { font-size: 20px; }
   .sheet { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 7px; text-align: left; }
   .sheet .nm { display: flex; gap: 8px; align-items: center; font-weight: 700; }
+  .sheet .nm.two label { flex: 1; min-width: 0; font-size: 12px; } .sheet .nm.two .mini { align-self: flex-end; min-height: 40px; }
+  .sheet .nm.two { gap: 6px; } .sheet .nm.two label + label { flex-grow: 1.45; }
+  .sheet .nm select { display: block; width: 100%; margin-top: 4px; font: 500 16px system-ui, sans-serif; padding: 8px 0 8px 4px; border-radius: 8px; border: 2px solid #33475a; background: #1d2a35; color: #fff; }
   .sheet .nm input { flex: 1; min-width: 0; font: 600 16px system-ui, sans-serif; padding: 8px 10px; border-radius: 8px; border: 2px solid #33475a; background: #1d2a35; color: #fff; }
   .sec { display: flex; align-items: center; gap: 8px; margin-top: 6px; } .sec b { font-size: 15px; } .sec span { color: #aebdca; font-size: 13px; margin-right: auto; }
   .mini { white-space: nowrap; font: 700 12px system-ui, sans-serif; border: 0; border-radius: 8px; padding: 6px 9px; background: #2c3f50; color: #fff; cursor: pointer; }
@@ -2618,6 +2621,25 @@ var TQSkills = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = TQSkills;
 </script>
+<script id="tqnames">// Theraquest: the names a client can pick for their character, a first and a last from two lists (nothing is typed).
+// Used by the game, and by the check-in server through checkin/GameCatalog.js (built from this file), which keeps no others.
+// Only add names. Taking one out would make everyone who has it choose again.
+var TQNames = (function () {
+  var FIRST = ('Aelwyn Alarith Arveth Belisar Brennor Caldris Calwen Corveth Daelis Dravin Eirlan Elandri Elorin Faelith Fenric Galorn Gwennor Haldris Ilyra Isolen Jorvath Kaelis Kelwyn Kestrel ' +
+    'Lioren Lysara Maelin Mirava Nerith Nymeth Orveth Pellan Quillon Raveth Rhosyn Saelis Seraphel Sylvar Taleth Thalor Torvin Ulmar Vaelin Veyra Wynric Xandrel Yselle Yvane Zephrin Zorael').split(' ');
+  var LAST = ('Amberfall Ashgrove Briarwood Brightwater Bronzeleaf Cloudmere Coppervale Dawnstrider Deepwell Driftwood Eaglecrest Emberhart Fairwind Fernhollow Foxglen Frostvale Goldenbough Greystone Hawkridge ' +
+    'Highcliff Hollowbrook Ironwood Larkspur Longstride Meadowlark Moonbrook Moonwhisper Northwind Oakheart Pinecrest Quickwater Ravenmoor Riverstone Silverleaf Skylark Snowmantle Starbrook ' +
+    'Stonebridge Stormcrest Summerfield Swiftarrow Thistledown Tidewater Whitepeak Wildmere Willowbend Winterbourne Wolfsong').split(' ');
+  function same(a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
+  /** Is this one of ours: a first and a last from the lists? */
+  function ok(n) { var p = String(n || '').split(' '); return p.length === 2 && FIRST.indexOf(p[0]) >= 0 && LAST.indexOf(p[1]) >= 0; }
+  /** The lists without the client's own name in them. */
+  function lists(real) { var no = function (x) { return !String(real || '').split(/\s+/).some(function (r) { return same(r, x); }); }; return { first: FIRST.filter(no), last: LAST.filter(no) }; }
+  function random(real) { var l = lists(real), one = function (a) { return a[Math.floor(Math.random() * a.length)]; }; return one(l.first) + ' ' + one(l.last); }
+  return { FIRST: FIRST, LAST: LAST, ok: ok, lists: lists, random: random };
+})();
+if (typeof module !== 'undefined') module.exports = TQNames;
+</script>
 <script id="tqsave">/* Theraquest saves. A save is one string, "TQ<version>:<data>", kept under the client's check-in code on our side
    (the _TheraquestSaves tab) with a copy on their phone. Rules that keep updates from ever costing progress:
 
@@ -3300,11 +3322,11 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     if (inFrame()) window.parent.postMessage({ rdAdv: 'hero', hero: d }, '*');
   }
   // The demo on its own (no game around it): made-up keepers, so every screen can be tried.
-  var DEMO = { asks: {}, inbox: { asks: [{ from: 'ROOK01', name: 'Rook' }], away: { count: 4, gold: 12, emotes: ['heart', 'star'] } },
+  var DEMO = { asks: {}, inbox: { asks: [{ from: 'ROOK01', name: 'Veyra Ravenmoor' }], away: { count: 4, gold: 12, emotes: ['heart', 'star'] } },
     keepers: [
-      { id: 'SKY001', lvl: 3, build: { name: 'Sky', st: { str: 14, dex: 10, con: 15, int: 8, wis: 12, cha: 10 }, weapon: 'sword', skills: ['bash', 'rally'], move: 'guard', look: { body: '#b8453a', hair: '#e8c870', skin: '#a8704a' }, emote: 'cheer' } },
-      { id: 'BRIN02', lvl: 9, build: { name: 'Brin', st: { str: 8, dex: 16, con: 12, int: 10, wis: 14, cha: 12 }, weapon: 'bow', skills: ['volley', 'soothe'], move: 'roll', look: { body: '#3d8a4f', hair: '#2b2b38', skin: '#f0c49a' }, emote: 'thumbs' } },
-      { id: 'ASH003', lvl: 2, build: { name: 'Ash', st: { str: 8, dex: 12, con: 12, int: 15, wis: 15, cha: 8 }, weapon: 'staff', skills: ['still', 'soothe'], move: 'blink', look: { body: '#7a4fb0', hair: '#d8d8d8', skin: '#8d5a3b' }, emote: 'wave' } }] };
+      { id: 'SKY001', lvl: 3, build: { name: 'Kaelis Skylark', st: { str: 14, dex: 10, con: 15, int: 8, wis: 12, cha: 10 }, weapon: 'sword', skills: ['bash', 'rally'], move: 'guard', look: { body: '#b8453a', hair: '#e8c870', skin: '#a8704a' }, emote: 'cheer' } },
+      { id: 'BRIN02', lvl: 9, build: { name: 'Thalor Fernhollow', st: { str: 8, dex: 16, con: 12, int: 10, wis: 14, cha: 12 }, weapon: 'bow', skills: ['volley', 'soothe'], move: 'roll', look: { body: '#3d8a4f', hair: '#2b2b38', skin: '#f0c49a' }, emote: 'thumbs' } },
+      { id: 'ASH003', lvl: 2, build: { name: 'Lysara Ashgrove', st: { str: 8, dex: 12, con: 12, int: 15, wis: 15, cha: 8 }, weapon: 'staff', skills: ['still', 'soothe'], move: 'blink', look: { body: '#7a4fb0', hair: '#d8d8d8', skin: '#8d5a3b' }, emote: 'wave' } }] };
   function demoApi(q) {
     var mine = function () { return Object.keys(DEMO.asks).map(function (id) { var st = DEMO.asks[id], k = DEMO.keepers.filter(function (x) { return x.id === id; })[0]; return { id: id, state: st, hero: st === 'yes' ? k : null }; }); };
     if (q.op === 'list') return { keepers: DEMO.keepers, asks: mine(), inbox: DEMO.inbox };
@@ -3332,7 +3354,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     var look = {}; ['body', 'hair', 'skin'].forEach(function (k) { look[k] = /^#[0-9a-f]{6}$/i.test(b.look && b.look[k]) ? b.look[k] : '#888888'; });
     [['style', STYLES, 'crop'], ['outfit', OUTFITS, 'tunic'], ['build', BUILDS, 'neutral']].forEach(function (q) { var v = b.look && b.look[q[0]]; look[q[0]] = q[1].hasOwnProperty(v) ? v : q[2]; });
     if (h.id === 'GUIDE' && h.avatar && typeof h.avatar === 'object') look.avatar = h.avatar;
-    return { lvl: clamp(Math.floor(+h.lvl) || 1, 1, 50), id: String(h.id || '').replace(/[^A-Z0-9]/g, ''), build: { name: String(b.name || 'Keeper').replace(/[<>&"]/g, '').slice(0, 14), sv: 2, st: st, weapon: b.weapon, skills: sk, pass: ps, move: b.move, look: look, emote: EMOTES[b.emote] ? b.emote : 'wave' } };
+    return { lvl: clamp(Math.floor(+h.lvl) || 1, 1, 50), id: String(h.id || '').replace(/[^A-Z0-9]/g, ''), build: { name: String(b.name || 'Keeper').replace(/[<>&"]/g, '').slice(0, 26), sv: 2, st: st, weapon: b.weapon, skills: sk, pass: ps, move: b.move, look: look, emote: EMOTES[b.emote] ? b.emote : 'wave' } };
   }
   function friendMember(h) {
     var m = { cls: 'f_' + h.id, name: h.build.name, you: false, friend: h.id, build: h.build, flv: h.lvl, hp: 1, max: 1, mp: 1, mpMax: 1, lvl: h.lvl, wins: 0 };
@@ -3420,8 +3442,10 @@ if (typeof module !== 'undefined') module.exports = TQSave;
         }).join('');
         if (S.party[0].build) h += '<div class="sec"><b>Your emote</b><span>Keepers see it over your character</span></div><div class="chips">' + Object.keys(EMOTES).map(function (k) { return '<button class="chip emo' + (S.party[0].build.emote === k ? ' on' : '') + '" data-emo="' + k + '" aria-label="' + k + '">' + EMOTES[k] + '</button>'; }).join('') + '</div>';
       }
+      if (S.party[0].build && inFrame() && !LIVE.off) h += '<div class="sec"><b>Other keepers</b></div><button class="chip' + (F.unseen ? '' : ' on') + '" id="pSeen">' + (F.unseen ? '🌙 Playing on your own' : '👋 Seen by others') + '<small>' + (F.unseen ? 'Nobody sees you, and you see nobody. Tap to change.' : 'Keepers on the same map see your character, but not your name, and you see theirs. Tap to play on your own.') + '</small></button>';
       h += (msg ? '<p class="why">' + esc(msg) + '</p>' : '') + '<button class="go" id="ovGo">' + (MENU.open ? '◀ Back' : 'Close') + '</button></div>';
       var o = $('#ovl'), top = o.scrollTop; overlay(h); o.scrollTop = top;
+      if ($('#pSeen')) $('#pSeen').onclick = function () { F.unseen = F.unseen ? 0 : 1; LIVE.next = 0; save(); render(); };
       $$('[data-part]').forEach(function (x) { x.onclick = function () { var m = S.party.splice(+x.dataset.part, 1)[0]; hud(); save(); msg = m.name + ' goes back to the inn in Emberfall.'; render(); }; });
       $$('[data-home]').forEach(function (x) { x.onclick = function () { sendHome = +x.dataset.home; render(); }; });
       $$('[data-thx]').forEach(function (x) { x.onclick = function () { var m = S.friends.splice(sendHome, 1)[0]; sendHome = null; report(m, x.dataset.thx); S.lineup = (S.lineup || []).filter(function (k) { return k !== memberKey(m); }); save(); msg = m.name + ' heads home' + (x.dataset.thx ? ' with your ' + EMOTES[x.dataset.thx] : '') + '.'; render(); }; });
@@ -3513,7 +3537,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
       CLOUD.stop = true; S.party = []; console.error(e);
       return overlay('<h1>⚔️ Theraquest</h1><p>Your saved game is safe, but it wouldn\'t open here. Close this page and open it again. If it keeps happening, tell staff.</p>');
     }
-    overlay(''); newsScreen(function () { welcomeBack(function () { enter(at.map, at.at); }); });
+    overlay(''); nameScreen(function () { newsScreen(function () { welcomeBack(function () { enter(at.map, at.at); }); }); });
   }
   // From the game around it: our copy of the save, and how each upload went.
   function saveLine(s) { var d = (TQSave.open(s) || {}).d; return d ? 'Level ' + (+d.lvl || 1) + ' · ' + hms(d.time) + ' played · 🪙 ' + (+d.gold || 0) : ''; }
@@ -3604,6 +3628,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
       var x = s.x * T, y = s.y * T, lab = s.kind === 'stall' && town() === 'lit' ? '🛒 Stall' : SPOT[s.kind];
       consider(Math.hypot(p.x - x, p.y - y), 20, lab, function () { useSpot(s); }, x, y - 18);
     });
+    var q = !best && nearPeer(); if (q) best = { label: S.guide && q.s ? '⚔️ Join' : '👋 Greet', fn: function () { peerScreen(q); }, x: q.x, y: q.y - 44 };
     return best;
   }
   function act() { if (S.mode !== 'world') return; if (S.talk) { if (!S.talk.ask) nextLine(); return; } if (S.near) S.near.fn(); }
@@ -4042,7 +4067,9 @@ if (typeof module !== 'undefined') module.exports = TQSave;
       hero(p.x, p.y, S.party[0].cls, p.face, p.t, p.moving, null, dir);
       if (dim && dir !== 'back') spr(g, 'i_lantern', 0, lx, ly);
     });
+    drawPeers(person, U);
     list.sort(function (a, b) { return a.y - b.y; }).forEach(function (o) { o.d(); });
+    if (LIVE.me && LIVE.me.until > now) { g.save(); g.translate(p.x, p.y - 8); bubble(EMOTES[LIVE.me.k], U); g.restore(); }
     if (S.near && !S.talk) { var bx = S.near.x, by = S.near.y + Math.sin(now * 5) * 1.5, z = 4 * U; g.fillStyle = '#ffd54a'; g.strokeStyle = '#3b2a5c'; g.lineWidth = 1; g.beginPath(); g.moveTo(bx - z, by - z * 1.2); g.lineTo(bx + z, by - z * 1.2); g.lineTo(bx, by); g.closePath(); g.fill(); g.stroke(); }
     if (M.dark) {
       var gr = g.createRadialGradient(p.x, p.y - 8, 40, p.x, p.y - 8, 170); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.6)');
@@ -4053,6 +4080,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     night(M, ox, oy, lights);
     g.save(); g.translate(ox, oy);      // enemy levels, over the dark so they can always be read
     S.live.forEach(function (f) { var nm = FOES[GROUPS[f.g][0]].name; label((f.big ? nm + ' ' : '') + 'Lv ' + f.lv, f.x, f.y - (f.tall || 20) - 5, threat(f.lv)); });
+    Object.keys(LIVE.peers).forEach(function (id) { var q = LIVE.peers[id]; var nm = ((q.guide ? '🌟 ' : '') + q.name).trim(); if (nm) label(nm, q.x, q.y - 34, q.guide ? '#ffd54a' : '#bfe6ff', 10); });
     g.restore();
     if (S.cap) {
       var k = now - S.cap.at;
@@ -4422,6 +4450,13 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     if (W.kind !== 'lunge') S.shake = 0.12;
   }
 
+  /** Someone being played by a person: the stick moves them, Attack goes after the target. */
+  function drive(e, mx, my, atk, tg, dt) {
+    if (mx || my) { e.auto = null; return move(e, mx, my, dt); }
+    if (!atk && !e.auto) return; var t = tg && !tg.down ? tg : nearest(e, foes()); if (!t) return; var A = CLASSES[e.cls].atk;
+    if (dist(e, t) > A.range + t.r - 1) { if (A.kind === 'melee' || dist(e, t) > A.range * 1.02) move(e, t.x - e.x, t.y - e.y, dt); }
+    else if (attack(e, t)) e.auto = null;
+  }
   function stepBattle(dt) {
     B.t += dt;
     if (B.intro > 0) { B.intro -= dt; }
@@ -4448,20 +4483,9 @@ if (typeof module !== 'undefined') module.exports = TQSave;
       if (e.dash) { e.x += e.dash.vx * dt; e.y += e.dash.vy * dt; keepIn(e); e.dash.t -= dt; e.moving = true; if (e.dash.t <= 0) { var th = e.dash.then; e.dash = null; if (th) th(); } }
     });
     if (B.intro <= 0 && !B.over) {
-      // you
-      if (me && !me.down) {
-        var mx = IN.x, my = IN.y;
-        if (mx || my) { me.auto = null; move(me, mx, my, dt); }
-        else if (IN.atk || me.auto) {
-          var t = B.target && !B.target.down ? B.target : nearest(me, foes());
-          if (t) {
-            var A = CLASSES[me.cls].atk;
-            if (dist(me, t) > A.range + t.r - 1) { if (A.kind === 'melee' || dist(me, t) > A.range * 1.02) move(me, t.x - me.x, t.y - me.y, dt); }
-            else if (attack(me, t)) me.auto = null;
-          }
-        }
-      }
-      B.ents.forEach(function (e) { if (e.down) return; if (e.team === 'ally' && (e !== me || S.autoplay)) allyAI(e, dt); else if (e.team === 'foe') foeAI(e, dt); });
+      if (me && !me.down) drive(me, IN.x, IN.y, IN.atk, B.target, dt);
+      var gu = B.guest && B.guest.e, held = gu && !gu.down && gu.remote && B.t - gu.remote.at < 3; if (held) drive(gu, gu.remote.x, gu.remote.y, gu.remote.atk, gu.remote.t, dt);
+      B.ents.forEach(function (e) { if (e.down) return; if (e.team === 'ally' && (e !== me || S.autoplay) && !(held && e === gu)) allyAI(e, dt); else if (e.team === 'foe') foeAI(e, dt); });
       // personal space
       for (var i = 0; i < B.ents.length; i++) for (var j = i + 1; j < B.ents.length; j++) {
         var a = B.ents[i], b = B.ents[j]; if (a.down || b.down) continue;
@@ -4500,7 +4524,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   }
 
   function win() {
-    B.over = 'win';
+    B.over = 'win'; endStream('win');
     B.ents.forEach(function (e) { if (e.team === 'ally' && e.m && e.m.friend && !e.down && emoteOf(e.m)) B.nums.push({ x: e.x, y: e.y - 24, s: emoteOf(e.m), col: '#fff', t: -0.6 }); });
     var xp = 0, gold = 0;
     var got = {};      // what they leave behind; experience shrinks when they're well below you
@@ -4530,7 +4554,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     }, f.flag === 'knot' ? 1900 : 1000);
   }
   function lose() {
-    B.over = 'lose'; var top = Math.max.apply(null, B.ents.filter(function (e) { return e.team === 'foe'; }).map(function (e) { return e.lv; }));
+    B.over = 'lose'; endStream('lose'); var top = Math.max.apply(null, B.ents.filter(function (e) { return e.team === 'foe'; }).map(function (e) { return e.lv; }));
     setTimeout(function () {
       var home = S.home || { map: 'world', at: MAPS.world.start };
       overlay('<h1>Your party needs a breather</h1><p>Everyone wakes up back in ' + esc(MAPS[home.map].name) + ', rested. ' + (top > S.lvl ? 'They were level ' + top + ' and you\'re level ' + S.lvl + '. A few more wins against easier enemies, or better gear from a shop, will make a big difference.' : 'Tip: when a red shape appears under an enemy, move out of it (or Guard / Roll / Blink) before it fills.') + '</p><button class="go" id="ovGo">Continue</button>');
@@ -4710,10 +4734,10 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     var ents = B ? allyList() : null;
     h.innerHTML = S.party.map(function (m, i) {
       var C = CLASSES[m.cls], en = ents && ents[i], hp = en ? en.hp : m.hp, mp = en ? en.mp : m.mp;
-      return '<div class="pc' + (B && i === S.lead ? ' me' : '') + (hp <= 0 ? ' down' : '') + '" data-pc="' + i + '"><div class="nm">' + C.icon + ' ' + esc(m.name) + ' <span style="opacity:.7;font-weight:500">' + C.name + '</span></div>' +
+      return '<div class="pc' + (B && i === S.lead ? ' me' : '') + (hp <= 0 ? ' down' : '') + '" data-pc="' + i + '"><div class="nm">' + C.icon + ' ' + esc(firstOf(m)) + ' <span style="opacity:.7;font-weight:500">' + C.name + '</span></div>' +
         '<div class="bar hp"><i style="width:' + Math.max(0, hp / m.max * 100) + '%"></i></div><div class="bar mp"><i style="width:' + (mp / m.mpMax * 100) + '%"></i></div></div>';
     }).join('') + '<div class="info"><div>Lv ' + S.lvl + '</div><div>🪙 ' + S.gold + '</div><div>🎒 ' + supplies() + '</div>' + (S.boost && S.boost.until > Date.now() ? '<div style="color:#ffd54a">✨ 2× ' + Math.ceil((S.boost.until - Date.now()) / 60000) + 'm</div>' : '') + '</div>';
-    $$('[data-pc]', h).forEach(function (el) { el.onclick = function () { if (!B) return; var i = +el.dataset.pc, e = allyList()[i]; if (e && !e.down) { S.lead = i; B.target = null; toast('You\'re controlling ' + e.name + ' (' + CLASSES[e.cls].name + ').'); controls(); hud(); } }; });
+    $$('[data-pc]', h).forEach(function (el) { el.onclick = function () { if (!B || B.replica) return; var i = +el.dataset.pc, e = allyList()[i]; if (e && !e.down) { S.lead = i; B.target = null; toast('You\'re controlling ' + e.name + ' (' + CLASSES[e.cls].name + ').'); controls(); hud(); } }; });
   }
   var hudT = 0;
   function controls() {
@@ -4732,9 +4756,10 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     C.skills.map(function (q, i) { return ['s' + i, coolOf(me, q), costOf(me, q), wrongGear(C, q, me.m.cls === 'hero')]; }).concat([['dodge', C.dodge.cd, 0], ['atk', C.atk.cd, 0]]).forEach(function (x) {
       var b = $('[data-a="' + x[0] + '"]'); b.querySelector('.cd').style.setProperty('--p', (me.cd[x[0]] / x[1] * 100).toFixed(0)); b.classList.toggle('no', me.mp < x[2] || !!x[3]);
     });
-    $('[data-a="atk"]').classList.toggle('on', IN.atk); $('[data-a="item"]').classList.toggle('no', !supplies()); $('[data-a="item"] .cd').style.setProperty('--p', ((me.cd.item || 0) / ITEMCD * 100).toFixed(0)); $('[data-a="run"]').classList.toggle('no', !!B.foe.big);
+    $('[data-a="atk"]').classList.toggle('on', IN.atk); $('[data-a="item"]').classList.toggle('no', !supplies()); $('[data-a="item"] .cd').style.setProperty('--p', ((me.cd.item || 0) / ITEMCD * 100).toFixed(0)); $('[data-a="run"]').classList.toggle('no', !!B.foe.big && !B.replica);
   }
   function press(a) {
+    if (B && B.replica && S.mode === 'battle') { if (B.over) return; if (a === 'run') return leaveFight('You step back out of the fight.'); if (a === 'item') return toast('It\'s their fight, so their bag.'); var rm = B.ents[0]; if (!rm.down) { if (/^s\d$/.test(a) && CLASSES[rm.cls].skills[+a.charAt(1)] && rm.mp < costOf(rm, CLASSES[rm.cls].skills[+a.charAt(1)])) return toast('Not enough MP.'); LIVE.ev.push(a); } return; }
     if (S.mode === 'world') { if (a === 'act' || a === 'atk' || a === 'dodge') act(); return; }
     if (S.mode !== 'battle' || !B || B.over || B.hold || B.intro > 0) return;
     var me = lead(); if (!me || me.down) return;
@@ -4900,23 +4925,38 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     ranger: { st: { dex: 10, con: 9 }, weapon: 'bow', skills: ['volley', 'snare'], move: 'roll' },
     mender: { st: { int: 9, wis: 10 }, weapon: 'staff', skills: ['soothe', 'still'], move: 'blink' }
   };
-  function preset(k) { var P = PRESETS[k], C = CLASSES[k], st = Object.assign(TQSkills.startSt(P.weapon), P.st); return { name: 'You', sv: 2, st: st, plus: Math.max(0, TQSkills.sum(st) - 39), weapon: P.weapon, skills: P.skills.slice(), free: P.skills.concat(TQSkills.FIRST[P.weapon]), known: [], pass: [], resp: 0, move: P.move, look: { body: C.body, hair: C.hair, skin: C.skin, style: { guardian: 'sidepart', ranger: 'ponytail', mender: 'locs' }[k], outfit: { guardian: 'armor', ranger: 'leather', mender: 'robe' }[k], build: 'neutral' } }; }
+  function preset(k) { var P = PRESETS[k], C = CLASSES[k], st = Object.assign(TQSkills.startSt(P.weapon), P.st); return { name: 'Kestrel Northwind', sv: 2, st: st, plus: Math.max(0, TQSkills.sum(st) - 39), weapon: P.weapon, skills: P.skills.slice(), free: P.skills.concat(TQSkills.FIRST[P.weapon]), known: [], pass: [], resp: 0, move: P.move, look: { body: C.body, hair: C.hair, skin: C.skin, style: { guardian: 'sidepart', ranger: 'ponytail', mender: 'locs' }[k], outfit: { guardian: 'armor', ranger: 'leather', mender: 'robe' }[k], build: 'neutral' } }; }
 
   var HERO_NAME = '';      // the client's real first name (from the game): not allowed as a character's name
-  var NAMES = ['Rowan', 'Wren', 'Ash', 'Briar', 'Linden', 'Sable', 'Corin', 'Fen', 'Marlow', 'Tamsin', 'Ember', 'Juniper', 'Kestrel', 'Rook', 'Sorrel', 'Vale'];
-  function realName(n) { return HERO_NAME && String(n || '').trim().toLowerCase() === HERO_NAME.trim().toLowerCase(); }
+  function realName(n) { return HERO_NAME && String(n || '').trim().split(/\s+/).some(function (x) { return x.toLowerCase() === HERO_NAME.trim().toLowerCase(); }); }
+  function firstOf(m) { return m.build && TQNames.ok(m.name) ? m.name.split(' ')[0] : m.name; }      // where there's little room
+  // A character's name: a first and a last, each from a list. (Guides type theirs.)
+  function namePick(n) {
+    var l = TQNames.lists(HERO_NAME), at = String(n || '').split(' '), sel = function (id, label, a, v) { return '<select id="' + id + '" aria-label="' + label + '">' + a.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>'; };
+    return '<div class="nm two"><label>First name' + sel('nFirst', 'First name', l.first, at[0]) + '</label><label>Last name' + sel('nLast', 'Last name', l.last, at[1]) + '</label><button class="mini" data-rname="1" aria-label="Random name">🎲</button></div>';
+  }
+  function onName(f) {
+    $('#nFirst').onchange = $('#nLast').onchange = function () { f($('#nFirst').value + ' ' + $('#nLast').value); };
+    $('[data-rname]').onclick = function () { var n = TQNames.random(HERO_NAME).split(' '); $('#nFirst').value = n[0]; $('#nLast').value = n[1]; f(n.join(' ')); };
+  }
+  /** A character named before the lists: pick a new name once. Nothing else about them changes. */
+  function nameScreen(then) {
+    var m = S.party[0], n = TQNames.random(HERO_NAME); if (S.guide || TQNames.ok(m.name) && !realName(m.name)) return then();
+    overlay('<h1>Choose your name</h1><p>Every keeper now has a first and a last name from these lists. Your level, gear, skills and story all stay the same.</p><div class="sheet">' + namePick(n) + '<button class="go" id="nGo">That\'s me</button></div>');
+    onName(function (x) { n = x; }); $('#nGo').onclick = function () { m.name = m.build.name = n; overlay(''); hud(); then(); };
+  }
   function selectScreen() {
     S.mode = 'select'; S.party = []; B = null; controls(); hud();
-    var W0 = S.guide ? 'spear' : 'sword', K0 = TQSkills, b = { name: NAMES[Math.floor(Math.random() * NAMES.length)], sv: 2, st: K0.startSt(W0), weapon: W0, move: 'roll', known: [], pass: [], resp: 0,
+    var W0 = S.guide ? 'spear' : 'sword', K0 = TQSkills, b = { name: S.guide ? '' : TQNames.random(HERO_NAME), sv: 2, st: K0.startSt(W0), weapon: W0, move: 'roll', known: [], pass: [], resp: 0,
       look: { body: LOOKOPT.body[0], hair: LOOKOPT.hair[1], skin: LOOKOPT.skin[1], style: 'messy', outfit: 'tunic', build: 'neutral' } }, base = K0.startSt(W0);
     function arm(w) { var was = base; base = K0.startSt(w); K0.AB.forEach(function (k) { b.st[k] += base[k] - was[k]; }); b.weapon = w; b.free = [K0.FIRST[w]]; b.skills = b.free.slice(); }
     arm(W0); if (S.guide && S.guide.avatar) b.look.avatar = S.guide.avatar;
     function left0() { return K0.statTotal(b, 1) - K0.sum(b.st); }
     function chip(attr, val, on, label, small) { return '<button class="chip' + (on ? ' on' : '') + '" data-' + attr + '="' + val + '">' + label + (small ? '<small>' + esc(small) + '</small>' : '') + '</button>'; }
     function render() {
-      var o = $('#ovl'), top = o.scrollTop, left = left0(), K = heroKit(b), q0 = SKI[b.free[0]], why = realName(b.name) ? 'Pick a made-up name for your character, not your real name.' : !String(b.name || '').trim() ? 'Give your character a name.' : left > 0 ? 'You have ' + left + ' stat point' + (left === 1 ? '' : 's') + ' left to spend.' : '';
+      var o = $('#ovl'), top = o.scrollTop, left = left0(), K = heroKit(b), q0 = SKI[b.free[0]], why = !String(b.name || '').trim() ? 'Give your character a name.' : left > 0 ? 'You have ' + left + ' stat point' + (left === 1 ? '' : 's') + ' left to spend.' : '';
       overlay('<h1>Make your character</h1><p>There are no classes. Pick a weapon to start with and put your first points where you like. Every level brings more points, and new skills to learn from any family.</p><div class="sheet">' +
-        '<label class="nm">Name <input id="bName" maxlength="14" value="' + esc(b.name) + '"><button class="mini" data-rname="1">🎲</button></label>' +
+        (S.guide ? '<label class="nm">Name <input id="bName" maxlength="14" value="' + esc(b.name) + '"></label>' : namePick(b.name)) +
         '<div class="sec"><b>Starting weapon</b><span>not forever: you can learn any</span></div><div class="chips">' + Object.keys(WEAPONS).filter(function (k) { return S.guide || !WEAPONS[k].guide; }).map(function (k) { var W = WEAPONS[k], up = K0.START[k]; return chip('w', k, b.weapon === k, W.icon + ' ' + W.name, W.about + ' ' + Object.keys(up).map(function (a) { return '+' + up[a] + ' ' + abName(a); }).join(', ')); }).join('') + '</div>' +
         '<div class="sec"><b>Your first skill</b></div>' + skRow(q0, '') + '<p class="mini-note wrap">You\'ll have room for two. From level 2, learn more with skill points.</p>' +
         '<div class="sec"><b>Stats</b><span>Points left: <b>' + left + '</b></span></div>' + statRows(b.st, base, left) +
@@ -4930,14 +4970,14 @@ if (typeof module !== 'undefined') module.exports = TQSave;
         '<button class="go" id="bGo"' + (why ? ' disabled' : '') + '>Begin</button>' + (why ? '<p class="why">' + why + '</p>' : '') + '</div>');
       o.scrollTop = top;
       var c = document.createElement('canvas'); c.width = 70; c.height = 40; var keep = g; g = c.getContext('2d'); hero(17, 38, K, 1, 0, false, null, 'front'); g.drawImage(pic(dollKey(K, true), 'side', 'idle', 0), 29, -7); g = keep; $('#bPt').appendChild(c);
-      $('#bName').oninput = function () { b.name = this.value.replace(/[<>]/g, ''); var sm = $('.sum b'); if (sm) sm.textContent = b.name || 'You'; var ok = !realName(b.name) && b.name.trim() && left0() < 1; $('#bGo').disabled = !ok; var wy = $('.why'); if (ok && wy) wy.textContent = ''; if (realName(b.name)) { if (!wy) { wy = document.createElement('p'); wy.className = 'why'; $('#bGo').after(wy); } wy.textContent = 'Pick a made-up name for your character, not your real name.'; } };
+      function named(n) { b.name = n; var sm = $('.sum b'); if (sm) sm.textContent = b.name || 'You'; $('#bGo').disabled = !b.name.trim() || left0() > 0; var wy = $('.why'); if (wy && b.name.trim() && left0() < 1) wy.textContent = ''; }
+      if (S.guide) $('#bName').oninput = function () { named(this.value.replace(/[<>]/g, '')); }; else onName(named);
       $$('[data-up]').forEach(function (x) { x.onclick = function () { b.st[x.dataset.up]++; render(); }; });
       $$('[data-dn]').forEach(function (x) { x.onclick = function () { b.st[x.dataset.dn]--; render(); }; });
-      $$('[data-rname]').forEach(function (x) { x.onclick = function () { b.name = NAMES[Math.floor(Math.random() * NAMES.length)]; render(); }; });
       $$('[data-w]').forEach(function (x) { x.onclick = function () { arm(x.dataset.w); render(); }; });
       $$('[data-mv]').forEach(function (x) { x.onclick = function () { b.move = x.dataset.mv; render(); }; });
       $$('[data-lk]').forEach(function (x) { x.onclick = function () { var q = x.dataset.lk.split('|'); b.look[q[0]] = q[1]; render(); }; });
-      $('#bGo').onclick = function () { if (!realName(b.name) && String(b.name || '').trim() && left0() < 1) choose(b); };
+      $('#bGo').onclick = function () { if (String(b.name || '').trim() && left0() < 1) choose(b); };
     }
     render();
   }
@@ -5022,9 +5062,11 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     var mins = 60, list = null, msg = '';
     function ask(q) { msg = '…'; render(); api(q, function (r) { if (r.error) msg = r.error; else { list = r.players || []; msg = r.message || ''; } if (MENU.open) render(); }); }
     function render() {
-      win1('🌟 Guide', '<div class="sheet"><div class="tabs">' + [[30, '30 minutes'], [60, '1 hour'], [120, '2 hours']].map(function (x) { return '<button class="mini' + (mins === x[0] ? ' on' : '') + '" data-min="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '<button class="mini" data-all="1">✨ Double experience for everyone</button></div>' +
+      var on = Object.keys(LIVE.all).map(function (id) { return LIVE.all[id]; });
+      win1('🌟 Guide', '<div class="sheet">' + (LIVE.on ? '<div class="sec"><b>🟢 Playing right now</b><span>' + on.length + '</span></div>' + (on.map(function (k) { return '<div class="ab ro irow"><span class="an">' + esc(k.n) + '<small>Level ' + (+k.l || 1) + ' · ' + esc(placeName(k.m)) + (k.s ? ' · ⚔️ fighting' : '') + '</small></span>' + (k.s && !k.p ? '<button class="mini on" data-jump="' + esc(k.id) + '">⚔️ Jump in</button>' : '') + '</div>'; }).join('') || '<p class="mini-note">Nobody else right now.</p>') + '<div class="sec"><b>Everyone</b></div>' : '') + '<div class="tabs">' + [[30, '30 minutes'], [60, '1 hour'], [120, '2 hours']].map(function (x) { return '<button class="mini' + (mins === x[0] ? ' on' : '') + '" data-min="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '<button class="mini" data-all="1">✨ Double experience for everyone</button></div>' +
         (list ? list.map(function (k) { return '<div class="ab ro irow"><span class="an">' + esc(k.name) + '<small>Level ' + k.lvl + ' · ' + agoText(k.ago) + (k.xp ? ' · ✨ 2× for ' + k.xp + ' min' : '') + (k.join === 'yes' ? ' · 👥 traveling with you' : k.join === 'ask' ? ' · 👥 offered' : '') + '</small></span><span class="tabs"><button class="mini" data-xp="' + esc(k.id) + '" aria-label="Double experience">✨</button><button class="mini" data-join="' + esc(k.id) + '" aria-label="Offer to travel with them">👥</button></span></div>'; }).join('') || '<p class="mini-note">Nobody has started Theraquest yet.</p>' : '<p class="mini-note">Looking for keepers…</p>') +
         (msg ? '<p class="why">' + esc(msg) + '</p>' : '') + '<p class="mini-note wrap">✨ double experience · 👥 offer to travel with them (they choose). Your character fights beside them on its own, at most 2 levels above theirs.</p></div>', function () {
+        $$('[data-jump]').forEach(function (x) { x.onclick = function () { overlay(''); MENU.open = false; S.mode = 'world'; controls(); jumpIn(x.dataset.jump); }; });
         $$('[data-min]').forEach(function (x) { x.onclick = function () { mins = +x.dataset.min; render(); }; }); $$('[data-all]').forEach(function (x) { x.onclick = function () { ask({ op: 'guide-xp', id: 'all', mins: mins }); }; });
         $$('[data-xp]').forEach(function (x) { x.onclick = function () { ask({ op: 'guide-xp', id: x.dataset.xp, mins: mins }); }; }); $$('[data-join]').forEach(function (x) { x.onclick = function () { ask({ op: 'guide-join', id: x.dataset.join, mins: mins }); }; });
       });
@@ -5132,13 +5174,179 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   }
   window.addEventListener('resize', resize); window.addEventListener('orientationchange', function () { setTimeout(resize, 200); });
 
+  // ── Live: other keepers on the same map, right now (live/worker.js). Everyone keeps playing their own game; this only shows
+  //    where people are, their fixed emotes, and lets a guide step into a fight. The one whose fight it is runs it (host);
+  //    the guide's screen shows what the host's game says and sends back what they press. No server, no problem: all of it is extra. ──
+  var LIVE = { ws: null, on: false, peers: {}, all: {}, next: 0, fails: 0, off: false, sent: '', at: 0, fight: '', ev: [], host: null, inAt: 0, lvl: 0 };
+  function liveSend(m) { if (LIVE.on && LIVE.ws.readyState === 1) LIVE.ws.send(JSON.stringify(m)); }
+  function liveClose() { var w = LIVE.ws; LIVE.ws = null; LIVE.on = false; LIVE.peers = {}; LIVE.all = {}; LIVE.sent = LIVE.fight = ''; if (w) { w.onclose = w.onmessage = null; try { w.close(); } catch (e) { /* gone */ } } liveLeft(); if (B && B.replica) leaveFight('The connection dropped, so you\'re back where you were.'); }
+  function liveOpen() {
+    LIVE.next = now + 60; if (!inFrame() || !heroData()) return; shareHero();
+    api({ op: 'live' }, function (r) {
+      if (r.error || !('live' in r)) { LIVE.fails++; LIVE.next = now + Math.min(300, 15 * Math.pow(2, LIVE.fails)); return; }
+      if (!r.live) { LIVE.off = true; return; } if (S.flags.unseen || LIVE.ws) return;
+      var w; try { w = LIVE.ws = new WebSocket(r.live.url + '?t=' + encodeURIComponent(r.live.t)); } catch (e) { LIVE.off = true; return; }
+      LIVE.lvl = S.lvl;
+      w.onopen = function () { if (LIVE.ws === w) { LIVE.on = true; LIVE.fails = 0; } };
+      w.onmessage = function (e) { if (LIVE.ws !== w) return; var m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m && typeof m === 'object') liveHear(m); };
+      w.onclose = function (e) { LIVE.fails++; if (e.code === 4000) LIVE.off = true; LIVE.next = now + Math.min(300, 10 * Math.pow(2, LIVE.fails)) + rnd(0, 5); liveClose(); };
+    });
+  }
+  function liveTick(dt) {
+    if (LIVE.off || !S.party.length && !B) return;
+    if (S.flags.unseen) { if (LIVE.ws) liveClose(); return; }
+    if (!LIVE.ws) { if (S.mode === 'world' && !S.talk && now > LIVE.next) liveOpen(); return; }
+    if (!LIVE.on) return;
+    if (LIVE.lvl !== S.lvl && S.mode === 'world' && !MENU.open) { liveClose(); LIVE.next = now + 4; return; }      // leveled up: come back as you are now
+    var p = S.p, here = p && S.map && S.mode !== 'title' && S.mode !== 'select' ? S.map : '', j = JSON.stringify({ a: 'p', m: here, x: here && Math.round(p.x), y: here && Math.round(p.y), d: here && facing(p), f: here && p.face, w: here && S.mode === 'world' && p.moving ? 1 : 0 });
+    if (j !== LIVE.sent && now - LIVE.at > 0.18) { LIVE.sent = j; LIVE.at = now; liveSend(JSON.parse(j)); }
+    var ft = S.mode === 'battle' && B && !B.replica && !B.over ? { g: B.foe.g, lv: B.foe.lv || 1 } : null, fj = JSON.stringify(ft); if (fj !== (LIVE.fight || 'null')) { LIVE.fight = fj; liveSend({ a: 's', s: ft }); }
+    Object.keys(LIVE.peers).forEach(function (id) { var q = LIVE.peers[id], k = Math.min(1, dt * 7), dx = q.tx - q.x, dy = q.ty - q.y, far = Math.hypot(dx, dy); if (far > 90) { q.x = q.tx; q.y = q.ty; } else { q.x += dx * k; q.y += dy * k; } q.moving = q.w || far > 3; q.t += dt; });
+    if (B && B.guest) streamFight();
+    if (B && B.replica) sendPresses();
+  }
+  function peerOf(q) {
+    var h = cleanHero({ id: q.g ? 'GUIDE' : q.id, lvl: q.l, avatar: q.v, build: { name: q.n, sv: 2, st: {}, weapon: q.w, skills: [q.w === 'spear' ? 'lunge' : 'bl_power'], move: 'roll', look: q.k || {} } }) || cleanHero({ id: 'X', lvl: q.l, build: { name: q.n, sv: 2, st: {}, weapon: 'sword', skills: ['bl_power'], move: 'roll', look: q.k || {} } });
+    var cls = 'p_' + q.id; CLASSES[cls] = heroKit(h.build); return { id: q.id, name: q.n ? h.build.name : '', lvl: h.lvl, guide: !!q.g, cls: cls, x: +q.x || 0, y: +q.y || 0, tx: +q.x || 0, ty: +q.y || 0, d: q.d, f: q.f, w: 0, s: q.s, t: rnd(0, 5), em: null };
+  }
+  function liveHear(m) {
+    var q = m.id && LIVE.peers[m.id];
+    if (m.t === 'hi') { LIVE.id = m.id; (m.all || []).forEach(function (x) { LIVE.all[x.id] = x; }); }
+    else if (m.t === 'who') { LIVE.peers = {}; if (m.m === S.map) (m.list || []).slice(0, 40).forEach(function (x) { LIVE.peers[x.id] = peerOf(x); }); }
+    else if (m.t === 'in' && m.p && m.p.m === S.map) LIVE.peers[m.p.id] = peerOf(m.p);
+    else if (m.t === 'out') delete LIVE.peers[m.id];
+    else if (m.t === 'p' && q) { q.tx = +m.x || 0; q.ty = +m.y || 0; q.d = m.d; q.f = m.f; q.w = m.w; }
+    else if (m.t === 's' && q) q.s = m.s;
+    else if (m.t === 'e' && q && EMOTES[m.k]) q.em = { k: m.k, until: now + 3 };
+    else if (m.t === 'at' && m.p) LIVE.all[m.p.id] = m.p;
+    else if (m.t === 'gone') delete LIVE.all[m.id];
+    else if (m.t === 'join') guestIn(m);
+    else if (m.t === 'left') { if (B && B.replica) { if (!B.over) leaveFight('That fight is over.'); } else liveLeft(); }      // (won or lost: that screen is on its way)
+    else if (m.t === 'no') toast(String(m.why || '').slice(0, 60));
+    else if (m.t === 'r' && m.d) { if (B && B.guest && m.d.k === 'i') hostHears(m.d); else if (S.guide) guestHears(m.d); }
+  }
+  function placeName(m) { return !MAPS[m] ? 'Between places' : MAPS[m].world ? 'Out in the valley' : MAPS[m].name || 'Indoors'; }
+  function drawPeers(person, U) {
+    Object.keys(LIVE.peers).map(function (id) { return LIVE.peers[id]; }).sort(function (a, b) { return Math.hypot(a.x - S.p.x, a.y - S.p.y) - Math.hypot(b.x - S.p.x, b.y - S.p.y); }).slice(0, 14).forEach(function (q) {
+      person(q.x, q.y, function () { hero(q.x, q.y, q.cls, q.f < 0 ? -1 : 1, q.t, q.moving, null, q.d); g.save(); g.translate(q.x, q.y - 8); if (q.em && q.em.until > now) bubble(EMOTES[q.em.k], U); else if (q.s) bubble('⚔️', U); g.restore(); });
+    });
+  }
+  function nearPeer() { var p = S.p, best = null, bd = 24; Object.keys(LIVE.peers).forEach(function (id) { var q = LIVE.peers[id], d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; best = q; } }); return best; }
+  /** Walking up to someone: a fixed emote, asking to call on them, and what a guide can do. */
+  function peerScreen(q) {
+    S.mode = 'sheet'; controls(); var b = S.party[0].build, a = PARTY.asks.filter(function (x) { return x.id === q.id; })[0];
+    function shut() { overlay(''); S.mode = 'world'; controls(); }
+    overlay('<div class="win wbox"><h1>' + (q.name ? (q.guide ? '🌟 ' : '') + esc(q.name) : q.guide ? '🌟 A guide' : '👋 A keeper') + '</h1><p>Level ' + q.lvl + (q.s ? '. In a fight right now' : '') + '</p><div class="sheet"><div class="chips">' + Object.keys(EMOTES).map(function (k) { return '<button class="chip emo" data-pem="' + k + '" aria-label="' + k + '">' + EMOTES[k] + '</button>'; }).join('') + '</div>' +
+      (S.guide && !q.guide ? '<div class="chips">' + (q.s ? '<button class="chip on" id="pJump">⚔️ Jump into their fight<small>You fight beside them</small></button>' : '') + '<button class="chip" data-gop="guide-xp">✨ Double experience<small>For an hour</small></button><button class="chip" data-gop="guide-join">👥 Offer to travel along<small>They choose</small></button></div>'
+        : !q.guide && S.flags.summon && !a ? '<button class="chip" id="pAsk">🏮 Ask to call on them<small>If they say yes, their character can fight beside you</small></button>' : '') + '</div><button class="go" id="ovGo">Close</button></div>');
+    $('#ovl').onclick = null; $('#ovGo').onclick = shut;
+    $$('[data-pem]').forEach(function (x) { x.onclick = function () { liveSend({ a: 'e', k: x.dataset.pem }); LIVE.me = { k: x.dataset.pem, until: now + 3 }; if (b) S.p.moving = false; shut(); }; });
+    $$('[data-gop]').forEach(function (x) { x.onclick = function () { shut(); api({ op: x.dataset.gop, id: q.id, mins: 60 }, function (r) { toast(r.error || r.message || 'Sent.'); }); }; });
+    if ($('#pAsk')) $('#pAsk').onclick = function () { shut(); api({ op: 'ask', id: q.id }, function (r) { if (r.asks) PARTY.asks = r.asks; toast(r.error || 'Asked. They\'ll see it in their Party menu.'); }); };
+    if ($('#pJump')) $('#pJump').onclick = function () { shut(); jumpIn(q.id); };
+  }
+
+  // The one whose fight it is.
+  function guestIn(m) {
+    var h = m.hero && cleanHero(Object.assign({}, m.hero, { id: 'GUIDE' })); if (!B || B.over || B.replica || B.guest || !h) return liveSend({ a: 'q' });
+    var e = allyList().filter(function (x) { return x.cls === 'f_GUIDE'; })[0], old = !!e;
+    if (!e) {
+      var fm = friendMember(h), L = lead() || allyList()[0], C = CLASSES[fm.cls]; e = { team: 'ally', m: fm, G: gearOf(fm), cls: fm.cls, name: fm.name, x: clamp(L.x - 30, ARENA.x0, ARENA.x1), y: clamp(L.y + 26, ARENA.y0, ARENA.y1), face: 1, r: 6, spd: C.spd, hp: fm.max, max: fm.max, mp: fm.mpMax, mpMax: fm.mpMax,
+        cd: { atk: 0, s0: 0, s1: 0, dodge: 0 }, anim: 0, flash: 0, inv: 1, guard: 0, dr: 0, stun: 0, slow: 0, down: false, ai: { t: 0 }, t: 0, moving: false, dash: null };
+      B.ents.splice(allyList().length, 0, e);
+    }
+    e.remote = { at: B.t, x: 0, y: 0 }; B.guest = { e: e, id: m.id, old: old, n: 0, at: 0 }; pfx('x_level', e.x, e.y + 4); toast('🌟 ' + e.name + ' jumps into the fight!');
+  }
+  function liveLeft() {      // the guide went
+    if (!B || !B.guest) return; var e = B.guest.e; e.remote = null; if (!B.guest.old && !B.over) { pfx('x_blink', e.x, e.y - 14); e.down = true; B.ents = B.ents.filter(function (x) { return x !== e; }); toast('🌟 ' + e.name + ' heads off.'); } B.guest = null;
+  }
+  function hostHears(d) {
+    var e = B.guest.e, r = e.remote; if (!r || B.over) return; r.at = B.t; r.x = clamp(+d.x || 0, -1, 1); r.y = clamp(+d.y || 0, -1, 1); r.atk = !!d.a; var t = B.ents[d.g]; r.t = t && t.team === 'foe' && !t.down ? t : null;
+    if (B.hold || B.intro > 0 || e.down) return; (Array.isArray(d.p) ? d.p : []).slice(0, 4).forEach(function (k) { if (k === 's0' || k === 's1') skill(e, +k.charAt(1), r.t); else if (k === 'dodge') dodge(e, r.x, r.y); else if (k === 'atk') e.auto = true; });
+  }
+  var FXKEYS = ['s', 'x', 'y', 'life', 'ring', 'r', 'col', 'zap', 'fall', 'wait', 'slash', 'face'];
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function streamFight() {
+    var G2 = B.guest; if (now - G2.at < 0.1) return; G2.at = now;
+    if (G2.n !== B.ents.length) {      // who's in it (again if more show up)
+      G2.n = B.ents.length;
+      liveSend({ a: 'r', d: { k: 'b', me: B.ents.indexOf(G2.e), th: B.theme, fl: B.foe.flag || '', aw: ARENA.w, by: S.party[0].name, e: B.ents.map(function (e) { return e.team === 'foe' ? { f: e.kind, lv: e.lv, mx: e.max } : { c: e.m.build ? '' : e.cls, b: e.m.build || null, u: e.cls === 'f_GUIDE' ? 1 : 0, n: e.name, lv: lvOf(e.m), mx: e.max, mm: e.mpMax }; }) } });
+    }
+    function fresh(l, keys) { var o = []; l.forEach(function (p) { if (p.sent || keys && !(p.ring || p.s || p.zap || p.fall || p.slash)) return; p.sent = 1; if (o.length < 14) { if (!keys) o.push([r1(p.x), r1(p.y), p.s, p.col]); else { var q = {}; keys.forEach(function (k) { if (p[k] !== undefined) q[k] = typeof p[k] === 'number' ? r1(p[k]) : p[k]; }); o.push(q); } } }); return o; }
+    var me = G2.e;
+    liveSend({ a: 'r', d: { k: 's', h: B.hold ? 1 : 0, i: B.intro > 0 ? 1 : 0, cd: ['atk', 's0', 's1', 'dodge'].map(function (k) { return r1(me.cd[k] || 0); }),
+      e: B.ents.map(function (e) {
+        var x = [r1(e.x), r1(e.y), e.face < 0 ? 0 : 1, Math.ceil(e.hp), Math.floor(e.mp || 0), e.down ? 1 : 0, e.moving ? 1 : 0, e.act && B.t - e.act.at < e.act.len ? [e.act.a, r1(B.t - e.act.at), r1(e.act.rate)] : 0, e.wind ? [e.wind.shape, r1(e.wind.t), r1(e.wind.total)] : 0], o = {}, any = false;
+        ['guard', 'dr', 'stun', 'slow', 'root', 'hidden', 'inv', 'post', 'flash'].forEach(function (k) { if (e[k] > 0) { o[k] = r1(e[k]); any = true; } }); ['mark', 'soft', 'ward'].forEach(function (k) { if (e[k]) { o[k] = { t: r1(e[k].t) }; any = true; } });
+        if (e.shield && e.shield.n > 0) { o.shield = { n: 1, t: 1 }; any = true; } if (e.hop) { o.hop = { t: r1(e.hop.t), len: e.hop.len }; any = true; } if (e.big) { o.big = 1; any = true; } if (e.bf) { var bfs = {}; ['atk', 'def', 'spd', 'crit'].forEach(function (k) { if (bf(e, k)) { bfs[k] = { v: 1, t: 0.5 }; any = true; } }); o.bf = bfs; }
+        if (any) x.push(o); return x;
+      }), s: B.shots.slice(0, 30).map(function (s) { return [r1(s.x), r1(s.y), Math.round(s.vx), Math.round(s.vy), s.kind, s.look || 0, s.big ? 1 : 0, s.burn ? 1 : 0]; }), z: B.zones.slice(0, 10).map(function (z) { return [z.kind, r1(z.x), r1(z.y), z.r, r1(z.t)]; }), f: fresh(B.fx, FXKEYS), n: fresh(B.nums) } });
+  }
+  function endStream(how) { if (B && B.guest) { B.guest.at = 0; streamFight(); liveSend({ a: 'r', d: { k: 'e', w: how, xp: B.ents.filter(function (e) { return e.team === 'foe'; }).map(function (e) { return [e.xp, e.lv, e.gold]; }) } }); } }
+
+  // The guide, in someone else's fight: a picture of it, kept up to date.
+  function jumpIn(id) {
+    if (S.mode !== 'world' || !LIVE.on) return toast('You\'re not connected right now.'); LIVE.wait = now; save(); toast('⚔️ On your way…'); LIVE.ev = []; liveSend({ a: 'j', id: id });
+  }
+  function guestHears(d) {
+    if (d.k === 'b' && Array.isArray(d.e) && d.e[d.me]) {
+      if (!(B && B.replica)) { if (S.mode === 'battle' || !LIVE.wait || now - LIVE.wait > 20) return liveSend({ a: 'q' }); if (MENU.open || S.mode !== 'world') { overlay(''); MENU.open = false; } if (S.talk) { S.talk = null; $('#say').className = 'hide'; } }
+      LIVE.wait = 0; if (!S.story) S.story = S.party; S.lead = 0; S.mode = 'battle'; ARENA.w = clamp(+d.aw || 320, 320, 2000); ARENA.x1 = ARENA.w - 14; view(null);
+      B = { replica: true, by: String(d.by || 'Keeper').replace(/[<>&"]/g, '').slice(0, 26), foe: { big: true, flag: d.fl === 'knot' || d.fl === 'grudge' ? d.fl : '' }, theme: { forest: 1, cave: 1 }[d.th] ? d.th : 'meadow', ents: [], shots: [], zones: [], later: [], fx: [], nums: [], t: B && B.replica ? B.t : 0, over: '', intro: 0, target: null, camX: 0, heard: now };
+      var all = d.e.slice(0, 16).map(function (x, i) {
+        if (x.f) { var fe = makeFoe(FOES[x.f] ? x.f : 'wisp', 260, 110, clamp(+x.lv || 1, 1, 99)); fe.max = +x.mx || 1; fe.i = i; return fe; }
+        var cls = COMP[x.c] ? x.c : 'r_' + i; if (cls !== x.c) { var h = cleanHero({ id: x.u ? 'GUIDE' : 'X', lvl: 1, avatar: x.b && x.b.look && x.b.look.avatar, build: x.b }) || cleanHero({ id: 'X', lvl: 1, build: { name: 'Keeper', sv: 2, st: {}, weapon: 'sword', skills: ['bl_power'], move: 'roll', look: {} } }); CLASSES[cls] = heroKit(h.build); }
+        var nm = String(x.n || 'Keeper').replace(/[<>&"]/g, '').slice(0, 26), m = { cls: cls, name: nm, hp: +x.mx || 1, max: +x.mx || 1, mp: 0, mpMax: +x.mm || 1, flv: +x.lv || 1 };
+        return { team: 'ally', m: m, G: null, cls: cls, name: nm, x: 60, y: 110, face: 1, r: 6, hp: m.max, max: m.max, mp: 0, mpMax: m.mpMax, cd: { atk: 0, s0: 0, s1: 0, dodge: 0 }, anim: 0, flash: 0, inv: 0, guard: 0, dr: 0, stun: 0, slow: 0, down: false, t: 0, moving: false, i: i };
+      });
+      var mine = all[d.me]; B.by_i = all; B.ents = [mine].concat(all.filter(function (e) { return e !== mine; })); S.party = B.ents.filter(function (e) { return e.team === 'ally'; }).map(function (e) { return e.m; }); controls(); hud(); return;
+    }
+    if (!B || !B.replica) return; B.heard = now;
+    if (d.k === 's' && Array.isArray(d.e)) {
+      B.hold2 = d.h; d.e.forEach(function (x, i) {
+        var e = B.by_i[i]; if (!e || !Array.isArray(x)) return; e.tx = +x[0] || 0; e.ty = +x[1] || 0; if (!e.set) { e.x = e.tx; e.y = e.ty; e.set = 1; } e.face = x[2] ? 1 : -1; e.hp = +x[3] || 0; e.mp = +x[4] || 0; if (e.m) { e.m.hp = e.hp; e.m.mp = e.mp; }
+        if (x[5] && !e.down) e.downAt = B.t; e.down = !!x[5]; e.moving = !!x[6];
+        if (Array.isArray(x[7]) && e.team === 'ally') { var o = x[7], was = e.act; if (!was || was.a !== o[0] || Math.abs(B.t - was.at - o[1]) > 0.25) { try { setAct(e, String(o[0]), +o[2] || 1.3); e.act.at = B.t - o[1]; } catch (er) { e.act = null; } } }
+        e.wind = Array.isArray(x[8]) && x[8][0] ? { shape: x[8][0], t: +x[8][1] || 0, total: +x[8][2] || 1 } : null;
+        var st = x[9] || {}; ['guard', 'dr', 'stun', 'slow', 'root', 'hidden', 'inv', 'post', 'flash'].forEach(function (k) { e[k] = +st[k] || 0; }); ['mark', 'soft', 'ward', 'shield', 'hop'].forEach(function (k) { e[k] = st[k] || null; }); e.big = !!st.big; e.bf = st.bf || null;
+      });
+      (d.cd || []).forEach(function (v, i) { B.ents[0].cd[['atk', 's0', 's1', 'dodge'][i]] = +v || 0; });
+      B.shots = (d.s || []).slice(0, 30).map(function (s) { return { x: +s[0], y: +s[1], vx: +s[2], vy: +s[3], kind: s[4], look: s[5] || '', big: s[6], burn: s[7], life: 0.5 }; }); B.zones = (d.z || []).slice(0, 10).map(function (z) { return { kind: z[0], x: +z[1], y: +z[2], r: +z[3], t: +z[4] }; });
+      (d.f || []).slice(0, 14).forEach(function (p) { if (p.s && !AT[p.s]) return; var q = { vx: 0, vy: 0, t: 0, life: 0.4 }; FXKEYS.forEach(function (k) { if (p[k] !== undefined) q[k] = p[k]; }); B.fx.push(q); }); (d.n || []).slice(0, 14).forEach(function (n) { B.nums.push({ x: +n[0], y: +n[1], s: String(n[2]).slice(0, 16), col: String(n[3]), t: 0 }); });
+    }
+    if (d.k === 'e' && !B.over) {
+      B.over = d.w; var by = B.by, xp = 0; (d.xp || []).slice(0, 16).forEach(function (q) { xp += Math.round((+q[0] || 0) * clamp(1 - 0.25 * Math.max(0, S.lvl - (+q[1] || 1) - 1), 0.1, 1)); }); xp = Math.min(xp, 2000);
+      setTimeout(function () {
+        if (!B || !B.replica) return; if (d.w !== 'win') return leaveFight('They\'ll be back on their feet in town.');
+        S.xp += xp; var up = 0; while (S.xp >= S.lvl * 40) { S.xp -= S.lvl * 40; S.lvl++; up++; }
+        overlay('<h1>Victory!</h1><p>You helped ' + esc(by) + ' win.<br>+' + xp + ' experience</p><button class="go" id="ovGo">Continue</button>'); $('#ovGo').onclick = function () { leaveFight(''); if (up) allMembers().forEach(maxes); levelUp(up, function () { overlay(''); S.mode = 'world'; controls(); hud(); save(); }); };
+      }, 900);
+    }
+  }
+  function leaveFight(msg) { if (!B || !B.replica) return; liveSend({ a: 'q' }); overlay(''); endRoster(); B = null; S.lead = 0; S.mode = 'world'; view(null); controls(); hud(); if (msg) toast(msg); }
+  function sendPresses() {
+    var me = B.ents[0]; if (now - LIVE.inAt < 0.1 && !LIVE.ev.length) return; LIVE.inAt = now; var t = B.target && !B.target.down ? B.target.i : -1, j = JSON.stringify([r1(IN.x), r1(IN.y), IN.atk, t]);
+    if (!LIVE.ev.length && j === LIVE.was && now - (LIVE.beat || 0) < 1) return; LIVE.was = j; LIVE.beat = now;
+    liveSend({ a: 'r', d: { k: 'i', x: r1(IN.x), y: r1(IN.y), a: IN.atk || S.autoplay ? 1 : 0, g: t, p: me.down ? [] : LIVE.ev.splice(0) } }); LIVE.ev = [];
+    if (now - B.heard > 12) leaveFight('You lost touch with that fight.');
+  }
+  function stepReplica(dt) {
+    B.t += dt; if (B.hold2) return;
+    B.ents.forEach(function (e) { e.t += dt; if (e.tx !== undefined) { var k = Math.min(1, dt * 14); e.x += (e.tx - e.x) * k; e.y += (e.ty - e.y) * k; } if (e.wind) e.wind.t = Math.min(e.wind.total, e.wind.t + dt); if (e.hop) e.hop.t += dt; ['flash', 'guard', 'post', 'inv'].forEach(function (q) { e[q] = Math.max(0, (e[q] || 0) - dt); }); Object.keys(e.cd).forEach(function (q) { e.cd[q] = Math.max(0, e.cd[q] - dt); }); });
+    B.shots.forEach(function (s) { s.x += s.vx * dt; s.y += s.vy * dt; }); B.zones.forEach(function (z) { z.t -= dt; });
+    B.fx = B.fx.filter(function (p) { p.t += dt; if (p.vx) { p.x += p.vx * dt; p.y += p.vy * dt; } return p.t < p.life; }); B.nums = B.nums.filter(function (n) { n.t += dt; n.y -= dt * 22; return n.t < 0.9; });
+  }
+  document.addEventListener('visibilitychange', function () { clearTimeout(LIVE.hid); if (document.hidden) LIVE.hid = setTimeout(function () { if (document.hidden && LIVE.ws) { liveClose(); LIVE.next = now + 1; } }, 60000); });
+
   var last = 0;
   function frame(ts) {
     var dt = Math.min(0.05, last ? (ts - last) / 1000 : 0); last = ts; now += dt;
     readInput();
     if ((S.mode === 'world' || S.mode === 'battle') && S.p) S.time = (S.time || 0) + dt;
     if (S.mode === 'world' && S.p) { stepMap(dt); giftTick(); }
+    liveTick(dt);
     if (S.mode !== 'battle' && S.map && S.p && S.party.length) stepCam(dt);
+    else if (S.mode === 'battle' && B && B.replica) stepReplica(dt);
     else if (S.mode === 'battle' && B && !B.hold) stepBattle(dt);
     if (TITLE && S.mode === 'title') drawTitle(dt);
     S.shake = Math.max(0, S.shake - dt);
@@ -5146,7 +5354,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     hudT -= dt; if (hudT <= 0 && S.mode === 'battle') { hudT = 0.12; hud(); cdButtons(); }
     requestAnimationFrame(frame);
   }
-  window.ADV = { guide: guideScreen, cleanHero: cleanHero, takeGift: takeGift, skills: skillsScreen, stats: statScreen, tuneComp: tuneComp, makeHero: function (b) { makeHero(b); }, SKUI: SKUI, levelUp: levelUp, gearOf: gearOf, readiness: readiness, wear: wear, give: give, shop: shopScreen, S: S, B: function () { return B; }, start: startBattle, choose: choose, enter: enter, saveHere: saveHere, menu: menuScreen, party: partyScreen, PARTY: PARTY, roster: roster, inbox: inbox, sheet: sheetScreen, loadSave: loadSave, save: save, snapshot: snapshot, resume: resume, CLOUD: CLOUD, MAPS: MAPS, act: act, free: free, solid: solidCh, CV: CV, N: N, pick: pick, rest: rest, talkTo: talkTo, litCount: litCount, knock: knock, lamp: lampV };
+  window.ADV = { LIVE: LIVE, IN: IN, jumpIn: jumpIn, peer: peerScreen, guide: guideScreen, cleanHero: cleanHero, takeGift: takeGift, skills: skillsScreen, stats: statScreen, tuneComp: tuneComp, makeHero: function (b) { makeHero(b); }, SKUI: SKUI, levelUp: levelUp, gearOf: gearOf, readiness: readiness, wear: wear, give: give, shop: shopScreen, S: S, B: function () { return B; }, start: startBattle, choose: choose, enter: enter, saveHere: saveHere, menu: menuScreen, party: partyScreen, PARTY: PARTY, roster: roster, inbox: inbox, sheet: sheetScreen, loadSave: loadSave, save: save, snapshot: snapshot, resume: resume, CLOUD: CLOUD, MAPS: MAPS, act: act, free: free, solid: solidCh, CV: CV, N: N, pick: pick, rest: rest, talkTo: talkTo, litCount: litCount, knock: knock, lamp: lampV };
   window.addEventListener('keydown', function (e) { if (S.talk && S.talk.ask && /^[1-9]$/.test(e.key)) { pick(+e.key - 1); e.preventDefault(); } });   // for testing
   ATL.onload = function () {
     defineMaps();
