@@ -75,6 +75,13 @@
   .sheet .chips.snds { display: grid; grid-template-columns: repeat(4, 1fr); } .sheet .chips.snds .chip { min-width: 0; padding: 10px 2px; text-align: center; }
   .ov.title .tnew { position: relative; margin-top: 14px !important; padding: 8px 14px; font-size: 14px; }
   #hint { position: absolute; left: 8px; right: 8px; bottom: 6px; text-align: center; font-size: 12px; color: #b8c6d2; pointer-events: none; }
+  #jrB { position: absolute; right: 10px; top: 54px; z-index: 5; display: flex; align-items: center; height: 44px; padding: 0; border: 2px solid #ffd54a; border-radius: 22px; background: rgba(24,32,58,.95); color: #fff; font: 700 13px/1.2 system-ui, sans-serif; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.5); animation: jin .35s ease-out; }
+  #jrB i { position: relative; font-style: normal; font-size: 21px; width: 40px; text-align: center; } #jrB i::after { content: ''; position: absolute; right: 3px; top: -5px; width: 11px; height: 11px; border-radius: 50%; background: #ff5a4a; }
+  #jrB span { max-width: 210px; padding-right: 14px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #jrB span small { display: block; font-size: 11px; font-weight: 600; color: #ffe08a; } #jrB.small span { display: none; }
+  .talk #jrB { display: none; } @keyframes jin { from { transform: translateX(60px) scale(.7); opacity: 0; } 70% { transform: translateX(-4px) scale(1.05); } }
+  .qst { border: 1px solid rgba(160,190,255,.35); border-radius: 9px; padding: 9px 11px; background: rgba(10,18,52,.45); } .qst h3 { margin: 0 0 3px; font-size: 16px; display: flex; gap: 8px; align-items: center; } .qst h3 em { font: 700 10px/1 system-ui, sans-serif; background: #ff5a4a; color: #fff; border-radius: 4px; padding: 3px 5px; }
+  .qst p { max-width: none; font-size: 14px; color: #fff; } .qst .wh { font-size: 13px; color: #ffe08a; margin-top: 3px; } .qst ul { list-style: none; margin: 7px 0 0; padding: 0; font-size: 13px; color: #c9d5ec; } .qst li { padding: 1px 0 1px 20px; position: relative; } .qst li::before { content: '▫️'; position: absolute; left: 0; } .qst li.ok { opacity: .65; } .qst li.ok::before { content: '✅'; } .qst li.on { color: #fff; font-weight: 700; } .qst li.on::before { content: '▶'; color: #ffd54a; left: 3px; }
+  .qdone { font-size: 13px; color: #c9d5ec; } .qdone div { padding: 2px 0; } .qdone b { color: #fff; }
   #toasts { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; z-index: 5; width: 92%; }
   .toast { background: rgba(12,18,24,.92); border: 1px solid #3a4b5a; padding: 6px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; text-align: center; animation: tin .2s ease; }
   @keyframes tin { from { transform: translateY(-6px); opacity: 0; } }
@@ -159,12 +166,12 @@
     .b { background: rgba(40,60,78,.8); }
     .b.big { background: rgba(190,70,60,.85); }
     #hint { display: none; }
-    #toasts { top: 46px; }
+    #toasts { top: 46px; } #jrB { top: 62px; }
   }
   /* On a computer: the picture fills the window, with the keys shown on the buttons */
   .desk #hud { position: absolute; left: 0; right: 0; top: 0; z-index: 4; background: linear-gradient(rgba(10,16,22,.82), rgba(10,16,22,.35)); border: 0; padding: 8px 12px; }
   .desk .pc { flex: 0 1 240px; background: rgba(34,48,60,.9); } .desk .info { margin-left: auto; font-size: 13px; }
-  .desk #stage { position: absolute; inset: 0; } .desk #cv { cursor: pointer; } .desk #toasts { top: 78px; }
+  .desk #stage { position: absolute; inset: 0; } .desk #cv { cursor: pointer; } .desk #toasts { top: 78px; } .desk #jrB { top: 84px; right: 16px; } .desk #jrB:hover { background: #33407a; }
   .desk #ctl { position: absolute; inset: auto 0 0 0; min-height: 0; padding: 10px 16px 14px; justify-content: center; pointer-events: none; }
   .desk.talk #ctl, .desk .joy { display: none; }
   .desk .btns { display: flex; gap: 8px; pointer-events: auto; align-items: flex-end; }
@@ -186,7 +193,7 @@
 <body>
 <div id="app">
   <div id="hud"></div>
-  <div id="stage"><canvas id="cv"></canvas><div id="toasts"></div><div id="say" class="hide"></div><div id="ovl"></div></div>
+  <div id="stage"><canvas id="cv"></canvas><div id="toasts"></div><button id="jrB" class="hide" aria-label="Open your journal"><i>📖</i><span></span></button><div id="say" class="hide"></div><div id="ovl"></div></div>
   <div id="ctl">
     <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
     <div class="btns" id="btns">
@@ -2826,6 +2833,66 @@ var TQSound = (function () {
   return { SONGS: SONGS, FX: FX, set: set, volume: volume, music: music, play: play, wake: wake, song: song, effect: effect, songLen: songLen, bars: bars, chord: chord, midi: midi, now: function () { return { on: on, state: ctx && ctx.state, want: want, cur: cur && cur.id, ready: Object.keys(fx).length, songs: order.slice() }; } };
 })();
 </script>
+<script id="tqjournal">/* Emberfall's quest journal. It works out where the player is from the story's own flags, so it's right for any save,
+ * including ones from before there was a journal. It says who to see, where and when; never which answer to pick.
+ *   TQJournal.quests(flags, partySize) -> [{ id, name, side, done, stage, now, where, steps: [[done, text]] }], started ones only.
+ * stage changes whenever there's something new to tell. Ids are kept in saves (flags.jr): only ever add. */
+(function (root) {
+  'use strict';
+  var REST = '🛏️ The inn on the middle street, or Mack\'s fireplace';
+  var FOLK = {
+    june: { name: 'June\'s garden', where: '📍 Middle street, next to the inn', hint: 'June is ready to talk more. Ask about what she wants, not what\'s quick or easy.', go: 'June has made up her mind. Go see her in the garden.', rest: 'June planted something. Rest until morning.', done: 'There\'s a candle in June\'s window.' },
+    theo: { name: 'Theo\'s fourteen beginnings', where: '📍 Up the stairs, green roof', hint: 'Theo has trouble finishing things. Maybe it doesn\'t have to be good.', busy: 'Theo is hammering at something. Rest, and see him tomorrow.', go: 'Theo has finished something. Go take a look.', rest: 'The birdhouse is up. Rest until morning.', done: 'Theo\'s window is lit. So is his sense of humor.' },
+    ruth: { name: 'Ruth\'s little book', where: '📍 Up the stairs and over the bridge, blue roof', hint: 'Ruth is hard on herself. Would she be this hard on a student?', go: 'Ruth wants to show you her book. You don\'t have to fix anything.', rest: 'Ruth wrote something new. Rest until morning.', done: 'Ruth\'s window is lit: small, steady, exact.' },
+    sam: { name: 'Sam\'s porch', where: '📍 By the river, next door to Mack', hint: 'Sam has a real question for you. An honest answer is enough.', busy: 'Sam is coming around. He\'s waiting to see if the street does too. Help June and Ruth.', go: 'Sam has some news. Go see him.', rest: 'Sam said more than usual. Rest until morning.', done: 'Sam\'s window is lit.' }
+  }, IDS = ['june', 'theo', 'ruth', 'sam'];
+  function quests(F, party) {
+    F = F || {}; var n = F.n || {}, day = F.day || 1, out = [], N = function (id) { return n[id] || {}; }, count = function (k) { return IDS.filter(function (id) { return N(id)[k]; }).length; };
+    var met = count('met'), lit = count('lit'), waiting = count('pending'), mack = N('mack');
+    // the town
+    var S1 = [[!!(F.dimmed || met || mack.met), 'Follow the road east to Emberfall'], [!!mack.met, 'Find out who lives behind the one lit window'], [met === 4, 'Meet the neighbors (' + met + ' of 4)'], [lit >= 3, 'Help three neighbors light their windows (' + Math.min(3, lit) + ' of 3)'], [!!F.road, 'Talk to Mack about the road east']];
+    var at = F.road ? 5 : lit >= 3 ? 4 : S1.map(function (s) { return s[0]; }).indexOf(false), T1 = [
+      ['road', 'Keep to the road. You can rest at the campfire first if you like.', ''],
+      ['mack', 'The whole town is dark except one window. Go say hello.', '📍 Down the stairs by the river, green roof'],
+      ['meet', 'Say hello to everyone on the street. Once is enough for now.', '📍 June: middle street. Theo and Ruth: up the stairs. Sam: by the river'],
+      lit + waiting >= 3 ? ['rest', 'You\'ve done what you can for today. Rest until morning and see who\'s lit.', REST] : ['help', 'Nobody opens up on the first visit. Go back and see each neighbor again. Their pages are below.', ''],
+      ['mack2', 'The street is waking up. Mack will want to talk. If he has something else on his mind first, talk to him again.', '📍 Down the stairs by the river, green roof'], ['done', 'The lanterns along the road east are lit.', '']][at];
+    out.push({ id: 'town', name: 'A town gone dark', done: !!F.road, stage: T1[0], now: T1[1], where: T1[2], steps: S1 });
+    // the coast
+    if (F.road || F.ines || F.knot) {
+      var S2 = [[!!F.ines, 'Take the road east to Saltmere and ask about the ships'], [!!F.knot, 'Beat the stone golem in Hollow Cave'], [!!F.sailed, 'Tell Captain Ines the wind is back']], T2 = F.sailed ? ['done', 'The ships can sail. To be continued.', ''] : !F.ines && !F.knot ? ['coast', 'Leave town by the right end of the middle street and follow the road to the sea. There are enemies out there now, so save often.', '📍 Captain Ines, on the long pier'] :
+        !F.knot ? ['cave', 'It hits hard. Aim for level 5, better gear from the shops and 3 healing items, and bring someone with you.', '📍 North of the road, past the waterfall'] : ['tell', 'The wind is moving again. Someone will want to hear it.', '📍 Captain Ines, on the long pier in Saltmere'];
+      out.push({ id: 'coast', name: 'The still winds', done: !!F.sailed, stage: T2[0], now: T2[1], where: T2[2], steps: S2 });
+    }
+    // each neighbor
+    IDS.forEach(function (id) {
+      var q = N(id), P = FOLK[id], t; if (!q.met) return;
+      var again = day > q.metDay || (F.metN || 0) > q.metAt;
+      if (q.lit) t = ['done', P.done, ''];
+      else if (q.turned) t = ['rest', P.rest, REST];
+      else if (q.ready) t = (id === 'theo' ? day <= q.readyDay : id === 'sam' ? !(N('june').lit && N('ruth').turned) : false) ? ['busy', P.busy, id === 'theo' ? REST : ''] : ['go', P.go, P.where];
+      else if (q.tried === day) t = ['tried', 'That wasn\'t quite it. No harm done. Rest, and try again tomorrow.', REST];
+      else if (again) t = ['talk', P.hint, P.where];
+      else t = ['wait', 'One hello is enough for now. Meet someone else or rest until morning, then go back.', ''];
+      out.push({ id: id, name: P.name, side: true, done: !!q.lit, stage: t[0], now: t[1], where: t[2], steps: [] });
+    });
+    // for whoever wants them
+    if (mack.met) { var co = !!F.company || party > 1; out.push({ id: 'company', name: 'Company for the road', side: true, done: co, stage: co ? 'done' : 'ask', now: co ? 'You\'re not walking alone.' : 'A few travelers are stuck at the inn. Ask the innkeeper about them. Two can come along.', where: co ? '' : '📍 The inn, on the middle street', steps: [] }); }
+    var h = N('quiet'); if (h.knocks) out.push({ id: 'quiet', name: 'The quiet house', side: true, done: !!h.open, stage: h.open ? 'done' : h.lantern ? 'lantern' : 'knock', now: h.open ? 'The door\'s open. The kettle\'s on.' : h.lantern ? 'You left a lantern on the step. You can stop by once a day.' : 'Nobody\'s come to the door. This one isn\'t yours to fix. You can stop by once a day.', where: h.open ? '' : '📍 The far end of the middle street', steps: [] });
+    return out;
+  }
+  /** What's new since the journal last looked: marks it in F.jr ({ id: [stage, read] }) and says so, most important first. */
+  function news(F, party) {
+    var was = F.jr, jr = F.jr = was || {}, out = [];
+    quests(F, party).forEach(function (q) { var o = jr[q.id]; if (o && o[0] === q.stage) return; jr[q.id] = [q.stage, 0]; out.push({ id: q.id, name: q.name, kind: q.done ? 'done' : o ? 'moved' : 'new', side: !!q.side }); });
+    return out.sort(function (a, b) { var r = { 'new': 0, done: 1, moved: 2 }; return r[a.kind] - r[b.kind] || a.side - b.side; });
+  }
+  function unread(F) { var jr = F && F.jr || {}; return Object.keys(jr).filter(function (k) { return !jr[k][1]; }); }
+  function read(F) { Object.keys(F.jr || {}).forEach(function (k) { F.jr[k][1] = 1; }); }
+  root.TQJournal = { quests: quests, news: news, unread: unread, read: read };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.TQJournal;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
 <script id="tqnames">// Theraquest: the names a client can pick for their character, a first and a last from two lists (nothing is typed).
 // Used by the game, and by the check-in server through checkin/GameCatalog.js (built from this file), which keeps no others.
 // Only add names. Taking one out would make everyone who has it choose again.
@@ -3310,7 +3377,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
         return ['Mack: Well. You\'re either lost or you\'re the new keeper. Sit a minute either way. Tea\'s mostly hot.', { ask: [
           { t: '"Why is it dark here?"', go: ['Mack: Been asking myself that. Started... oh, a year back? Maybe more. One house at a time. Folks didn\'t notice at first. You never do, with a thing like that.', 'Mack: It\'s like a pond going still. One day you look and there\'s no ripple left anywhere.'] },
           { t: '"Why is your window the only one lit?"', go: ['Mack: Somebody\'s gotta be able to see the road. (beat) That\'s the whole reason. Ain\'t deeper than that. Most keeping ain\'t.'] },
-          { t: '"I\'m just passing through."', go: ['Mack: Mm. Road goes through, sure enough. (he pours tea anyway) Funny thing about this town, though. Folks pass through slower than they plan to.'] }] }, teachCall];
+          { t: '"I\'m just passing through."', go: ['Mack: Mm. Road goes through, sure enough. (he pours tea anyway) Funny thing about this town, though. Folks pass through slower than they plan to.'] }] }, teachCall, teachJournal];
       }
       if (!n.second && (N('june').met || N('theo').met)) {
         tire(); n.second = true;
@@ -3453,12 +3520,13 @@ if (typeof module !== 'undefined') module.exports = TQSave;
         { ask: [{ t: '(Take a room. Rest until morning.)', go: function () { return rest(); } }, { t: '(Ask about travelers.)', go: function () { return travelers(); } }, { t: '(Not now.)', go: [] }] }];
     },
     ines: function () {
+      S.flags.ines = true;
       return S.flags.knot ? ['Captain Ines: The winds are loose again! That was you?', 'Captain Ines: When you\'re ready, we sail.', function () { finish(); }]
         : ['Captain Ines: No ship has left Saltmere in weeks. The sea winds have gone wrong.', 'Captain Ines: It started when a stone golem woke up in Hollow Cave, up north past the waterfall. It\'s been blocking the wind tunnels ever since.'];
     },
     dov: function () { return [S.flags.knot ? 'Dov: The fish are biting again. Wind\'s back where it belongs.' : 'Dov: Fish aren\'t biting either. Wind\'s all wrong.']; }
   };
-  function talkTo(id) { say(TALK[id] ? TALK[id]() : ['...'], save); }
+  function talkTo(id) { var knew = N(id).met, l = TALK[id] ? TALK[id]() : ['...']; if (id === 'mack' && knew && !S.flags.jrTold) l = l.concat(teachJournal); say(l, save); }
 
   // The house that won't open. The player can do almost nothing for it. That is the point.
   function knock() {
@@ -3501,6 +3569,17 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     return ['Mack: One more thing, since you\'re the new keeper. Old keepers had a trick for the long roads.',
       'Mack: Hold your lantern up and think of another keeper. If they\'re willing, their light answers, wherever they are. They\'ll walk into a fight beside you.',
       'Mack: Nobody relights alone. Goes for keepers too.', '(You can call on other keepers now. Open 👥 Party to ask one.)', function () { save(); }];
+  }
+  // ...and the journal (journal.js). People who met him before there was one hear it the next time they talk.
+  function teachJournal() {
+    if (S.flags.jrTold) return [];
+    S.flags.jrTold = true;
+    return ['Mack: And use that journal in your coat. Every keeper carries one. You\'d be surprised what slips your mind between one door and the next.',
+      'Mack: It keeps track of who you\'ve met, who\'s ready to see you again, and where they live.',
+      '(When a quest starts or moves along, a small 📖 pops up in the corner. ' + (DESK.on ? 'Click it, or press J,' : 'Tap it') + ' to see what\'s new. Your journal is always in the ☰ Menu too.)', { ask: [
+        { t: '"What if I get stuck?"', go: ['Mack: Then open it. It won\'t tell you what to say to folks. Nobody can. But it\'ll tell you whose door to knock on, and when to quit for the night and get some sleep.'] },
+        { t: '"What should I do first?"', go: ['Mack: Meet the neighbors. June\'s on the middle street. Theo and Ruth are up the stairs. Sam\'s right next door to me.', 'Mack: Then go back and see them again. Anybody can say hello once.'] },
+        { t: '"Got it."', go: ['Mack: (nods) Good. Write small. It\'s a long road.'] }] }, function () { save(); }];
   }
   // Bram, Wren and Sol are staying at the inn, looking for company on the road.
   function travelers() {
@@ -4775,7 +4854,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     else toast('Couldn\'t get away!');
   }
   function finish() {
-    S.mode = 'done'; controls(); save();
+    S.mode = 'done'; S.flags.sailed = true; controls(); save();
     overlay('<h1>To be continued… 🎉</h1><p>You helped Emberfall find its light, and toppled the Stone Golem, as a <b>' + CLASSES[S.party[0].cls].name + '</b>: ' + S.wins + ' battles won, level ' + S.lvl + ', 🪙 ' + S.gold + '.</p>' +
       '<p>The ships of Saltmere are ready to sail. The next part of Emberfall is coming.</p>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="go" id="ovKeep">Keep exploring</button>' +
@@ -4951,8 +5030,8 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     $('#ctl').classList.toggle('hide', S.mode === 'select' || S.mode === 'title' || S.mode === 'done');
     $$('#btns .b[data-a]').forEach(function (b) { b.classList.toggle('hide', !battle); });
     $('#menuB').classList.toggle('hide', S.mode !== 'world'); $('#menuB').classList.toggle('dot', !!(PARTY.inbox && PARTY.inbox.asks && PARTY.inbox.asks.length && S.flags && S.flags.summon) || S.mode === 'world' && toSpend());
-    actButton();
-var desk = DESK.on;
+    actButton(); journalIcon();
+    var desk = DESK.on;
     $('#hint').textContent = battle ? (desk ? 'Click an enemy to attack it. WASD to move. Tab: next enemy.' + (S.party.length + (S.friends || []).length > 1 ? ' F: control someone else.' : '') : 'Tap an enemy to target it. Tap a card at the top to switch who you control.')
       : S.mode === 'world' ? (desk ? 'WASD, arrow keys or click to walk. E to talk. M for the menu.' : 'Move with the stick. 💬 by people, doors and signs. ☰ Menu to save anywhere.') : '';
     if (!C) return;
@@ -5008,7 +5087,7 @@ var desk = DESK.on;
   ['pointerdown', 'pointermove'].forEach(function (t) { window.addEventListener(t, function (e) { if (e.pointerType === 'touch' || e.pointerType === 'mouse') using(e.pointerType); }, true); });
   window.addEventListener('resize', deskMode);
   var KEYMAP = { j: 'atk', '1': 's0', k: 's0', '2': 's1', l: 's1', ' ': 'dodge', q: 'item', h: 'item', r: 'run', e: 'act', enter: 'act' };
-  var MENUKEYS = { i: 'items', g: 'equip', k: 'skills', c: 'status', p: 'party' }, ARROWS = { arrowup: [0, -1], arrowdown: [0, 1], arrowleft: [-1, 0], arrowright: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
+  var MENUKEYS = { j: 'journal', i: 'items', g: 'equip', k: 'skills', c: 'status', p: 'party' }, ARROWS = { arrowup: [0, -1], arrowdown: [0, 1], arrowleft: [-1, 0], arrowright: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
   function shown(el) { return !el.disabled && el.offsetParent !== null; }
   /** Moves the highlight to the nearest button that way. */
   function stepFocus(box, d) {
@@ -5038,7 +5117,7 @@ var desk = DESK.on;
       if (k.length === 1 || /^(arrow|enter)/.test(k)) e.preventDefault(); return;
     }
     IN.keys[k] = true;
-    if (S.mode === 'world' && !e.repeat) { if (k === 'm' || k === 'escape') { menuScreen(); return e.preventDefault(); } if (MENUKEYS[k]) { menuScreen(); var mb = $('[data-cmd="' + MENUKEYS[k] + '"]'); if (mb) mb.click(); return e.preventDefault(); } }
+    if (S.mode === 'world' && !e.repeat) { if (k === 'm' || k === 'escape') { menuScreen(); return e.preventDefault(); } if (k === 'j') { openJournal(); return e.preventDefault(); } if (MENUKEYS[k]) { menuScreen(); var mb = $('[data-cmd="' + MENUKEYS[k] + '"]'); if (mb) mb.click(); return e.preventDefault(); } }
     if (S.mode === 'battle' && B) {
       if (k === 'tab') { var fs = foes(); if (fs.length) B.target = fs[(fs.indexOf(B.target) + 1) % fs.length]; return e.preventDefault(); }
       if (k === 'f' && !e.repeat) { nextAlly(); return e.preventDefault(); }
@@ -5084,7 +5163,7 @@ var desk = DESK.on;
   ['pointerup', 'pointercancel'].forEach(function (t) { window.addEventListener(t, function (e) { if (e.pointerType !== 'mouse') return; IN.atk = false; if (IN.go) { IN.go.down = 0; if (IN.go.held) IN.go = null; } }); });
   function keysScreen() {
     var r = function (k, t) { return '<b>' + k + '</b><span>' + t + '</span>'; };
-    win1('⌨️ Controls', '<div class="keys"><h2>Out and about</h2>' + r('W A S D', 'Walk (or the arrow keys)') + r('Click', 'Walk there, or talk to someone') + r('E', 'Talk, open, read on (or Enter)') + r('M or Esc', 'Menu') + r('I G K C P', 'Items, Equip, Skills, Status, Party') +
+    win1('⌨️ Controls', '<div class="keys"><h2>Out and about</h2>' + r('W A S D', 'Walk (or the arrow keys)') + r('Click', 'Walk there, or talk to someone') + r('E', 'Talk, open, read on (or Enter)') + r('M or Esc', 'Menu') + r('J', 'Journal: what to do next') + r('I G K C P', 'Items, Equip, Skills, Status, Party') +
       '<h2>In a fight</h2>' + r('Click or J', 'Attack. Click an enemy to pick it, hold to keep going') + r('1 and 2', 'Your skills (right-click is the first one)') + r('Space', 'Guard, roll or blink') + r('Q', 'Bag') + r('Tab', 'Next enemy') + r('F', 'Control someone else in your party') + r('R', 'Run away') +
       '<h2>In menus</h2>' + r('Arrows', 'Move the highlight') + r('Enter', 'Pick') + r('Esc', 'Back') + '</div>');
   }
@@ -5295,25 +5374,49 @@ var desk = DESK.on;
     if (S.talk || !(S.mode === 'world' || MENU.open)) return;
     MENU.open = true; S.mode = 'sheet'; controls();
     var F = S.flags || {}, asks = PARTY.inbox && PARTY.inbox.asks && PARTY.inbox.asks.length && F.summon;
-    var cmds = [['items', '🎒', 'Items'], ['equip', '🗡️', 'Equip'], ['skills', '✨', 'Skills'], ['status', '📜', 'Status'], ['party', '👥', 'Party']].concat(S.guide ? [['guide', '🌟', 'Guide']] : [], [['sound', TQSound.set.m || TQSound.set.s ? '🔊' : '🔇', 'Sound']].concat(DESK.on ? [['keys', '⌨️', 'Controls']] : [], [['save', '💾', 'Save'], ['quit', '🚪', inFrame() ? 'Quit' : 'Title']]));
+    var cmds = [['journal', '📖', 'Journal'], ['items', '🎒', 'Items'], ['equip', '🗡️', 'Equip'], ['skills', '✨', 'Skills'], ['status', '📜', 'Status'], ['party', '👥', 'Party']].concat(S.guide ? [['guide', '🌟', 'Guide']] : [], [['sound', TQSound.set.m || TQSound.set.s ? '🔊' : '🔇', 'Sound']].concat(DESK.on ? [['keys', '⌨️', 'Controls']] : [], [['save', '💾', 'Save'], ['quit', '🚪', inFrame() ? 'Quit' : 'Title']]));
     var members = S.party.concat(S.friends || []);
     overlay('<div class="menu">' +
       '<div class="win mparty">' + members.map(function (m, i) {
         var C = CLASSES[m.cls]; return '<div class="mrow" data-i="' + i + '"><span class="mface"></span><div class="minfo"><div class="mname">' + esc(m.name) + (m.friend ? ' <small>called</small>' : '') + '</div><div class="mcls">' + esc(C.name) + '</div></div>' +
           '<div class="mlv">Lv <b>' + lvOf(m) + '</b></div><div class="mstat"><span>HP</span><b>' + Math.round(m.hp) + '<small>/' + m.max + '</small></b>' + bar(m.hp, m.max, 'hp') + '<span>MP</span><b>' + Math.round(m.mp) + '<small>/' + m.mpMax + '</small></b>' + bar(m.mp, m.mpMax, 'mp') + '</div></div>';
       }).join('') + '</div>' +
-      '<div class="win mcmd">' + cmds.map(function (c, i) { return '<button class="mcmdb" data-cmd="' + c[0] + '">' + c[1] + ' ' + c[2] + (c[0] === 'party' && asks || c[0] === 'skills' && toSpend() ? ' <i class="mdot"></i>' : '') + '</button>'; }).join('') + '</div>' +
+      '<div class="win mcmd">' + cmds.map(function (c, i) { return '<button class="mcmdb" data-cmd="' + c[0] + '">' + c[1] + ' ' + c[2] + (c[0] === 'party' && asks || c[0] === 'skills' && toSpend() || c[0] === 'journal' && TQJournal.unread(S.flags).length ? ' <i class="mdot"></i>' : '') + '</button>'; }).join('') + '</div>' +
       '<div class="win minfo2"><div><small>Gold</small><b>' + S.gold + '</b></div><div><small>Time</small><b>' + hms(S.time) + '</b></div><div><small>Day</small><b>' + day() + '</b></div><div class="mwhere"><small>Location</small><b>' + esc(placeName()) + '</b></div></div>' +
       '</div>');
     $$('.mrow').forEach(function (r) { r.querySelector('.mface').appendChild(face(members[+r.dataset.i])); });
     var bs = $$('.mcmdb'); (bs[MENU.at] || bs[0]).focus();
     bs.forEach(function (b, i) { b.onclick = function () { MENU.at = i; var c = b.dataset.cmd;
-      if (c === 'items') itemsScreen(); else if (c === 'equip') equipScreen(); else if (c === 'skills') skillsScreen(); else if (c === 'status') sheetScreen(); else if (c === 'party') partyScreen(); else if (c === 'guide') guideScreen();
+      if (c === 'journal') journalScreen(); else if (c === 'items') itemsScreen(); else if (c === 'equip') equipScreen(); else if (c === 'skills') skillsScreen(); else if (c === 'status') sheetScreen(); else if (c === 'party') partyScreen(); else if (c === 'guide') guideScreen();
       else if (c === 'sound') soundScreen(); else if (c === 'keys') keysScreen(); else if (c === 'save') { save(true); snd('save'); win1('💾 Save', '<p>Saved. Pick <b>Continue</b> on the title screen to come back right here.</p>'); }
       else if (c === 'quit') win1(inFrame() ? '🚪 Quit' : '🚪 Title', '<p>' + (inFrame() ? (S.direct ? 'Close the game?' : 'Head back to your yard?') : 'Back to the title screen?') + ' Your game is saved first.</p><button class="go alt" id="mQuit">Yes</button>', function () { $('#mQuit').onclick = function () { save(); MENU.open = false; if (inFrame()) window.parent.postMessage({ rdAdv: 'close' }, '*'); else titleScreen(); }; });
     }; });
     $('#ovl').onclick = function (ev) { if (ev.target === $('#ovl') || ev.target.classList.contains('menu')) closeMenu(); };
   }
+  // ── The quest journal (journal.js works out what's in it) ──
+  var JR = { at: 0, big: 0 };
+  function journalIcon() { $('#jrB').classList.toggle('hide', S.mode !== 'world' || !S.flags || !TQJournal.unread(S.flags).length); }
+  function journalTick() {      // on the map, a couple of times a second: has anything moved along?
+    if (S.talk || S.mode !== 'world' || !S.flags) return; if (JR.big && now > JR.big) { JR.big = 0; $('#jrB').classList.add('small'); }
+    if (now < JR.at) return; JR.at = now + 0.4; if (S.party.length > 1) S.flags.company = true;
+    var first = !S.flags.jr, l = TQJournal.news(S.flags, S.party.length); if (l.length) {
+      var b = $('#jrB'), q = l[0], many = first && l.length > 1; b.classList.add('hide'); void b.offsetWidth;
+      $('span', b).innerHTML = '<small>' + (many ? 'Journal' : { 'new': 'New quest', moved: 'Quest updated', done: 'Quest complete' }[q.kind]) + '</small>' + (many ? 'See what to do next' : esc(q.name)); b.classList.remove('small'); JR.big = now + 6; snd('learn', 0.7);
+    }
+    journalIcon();
+  }
+  function openJournal() { if (S.mode !== 'world' || S.talk) return; menuScreen(); journalScreen(true); }
+  function journalScreen(straight) {
+    var fresh = TQJournal.unread(S.flags), l = TQJournal.quests(S.flags, S.party.length), on = l.filter(function (q) { return !q.done; }), done = l.filter(function (q) { return q.done; });
+    var card = function (q) { var cur = q.steps.map(function (s) { return s[0]; }).indexOf(false); return '<div class="qst"><h3>' + esc(q.name) + (fresh.indexOf(q.id) >= 0 ? ' <em>NEW</em>' : '') + '</h3><p>' + esc(q.now) + '</p>' + (q.where ? '<div class="wh">' + esc(q.where) + '</div>' : '') +
+      (q.steps.length ? '<ul>' + q.steps.map(function (s, i) { return '<li class="' + (s[0] ? 'ok' : i === cur ? 'on' : '') + '">' + esc(s[1]) + '</li>'; }).join('') + '</ul>' : '') + '</div>'; };
+    var main = on.filter(function (q) { return !q.side; }), side = on.filter(function (q) { return q.side; });
+    win1('📖 Journal', '<div class="sheet">' + main.map(card).join('') + (side.length ? '<div class="sec"><b>Around town</b></div>' + side.map(card).join('') : '') +
+      (done.length ? '<div class="sec"><b>Finished</b></div><div class="qdone">' + done.map(function (q) { return '<div>✅ <b>' + esc(q.name) + '</b>' + (fresh.indexOf(q.id) >= 0 ? ' · ' + esc(q.now) : '') + '</div>'; }).join('') + '</div>' : '') + '</div>');
+    if (straight) $('#ovGo').onclick = closeMenu;
+    TQJournal.read(S.flags); journalIcon(); $('#ovl').scrollTop = 0;
+  }
+  $('#jrB').addEventListener('click', function () { snd('page'); openJournal(); });
   // ── Music and sounds (sound.js has the songs and effects) ──
   function snd(id, vol) { TQSound.play(id, vol); }
   var FXSND = { x_hit: 'hit', x_crit: 'crit', x_steel: 'ouch', x_bolthit: 'boom', x_heal: 'heal', x_shield: 'shield', x_blink: 'blink', x_rally: 'rally', x_snare: 'snare', x_stun: 'stun', x_wave: 'wave', x_puff: 'roll' };
@@ -5646,7 +5749,7 @@ var desk = DESK.on;
     var dt = Math.min(0.05, last ? (ts - last) / 1000 : 0); last = ts; now += dt;
     readInput();
     if ((S.mode === 'world' || S.mode === 'battle') && S.p) S.time = (S.time || 0) + dt;
-    if (S.mode === 'world' && S.p) { stepMap(dt); giftTick(); }
+    if (S.mode === 'world' && S.p) { stepMap(dt); giftTick(); journalTick(); }
     liveTick(dt); TQSound.music(songNow());
     if (S.mode !== 'battle' && S.map && S.p && S.party.length) stepCam(dt);
     else if (S.mode === 'battle' && B && B.replica) stepReplica(dt);

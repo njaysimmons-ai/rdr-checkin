@@ -141,7 +141,7 @@ document.addEventListener('load', function (e) {
 function draw() { draw0(); arm(); }
 function draw0() {
   var H = St.home, h = '<h1>' + esc(SITE_NAME ? SITE_NAME + ' Client Hub' : 'Client Hub') + '</h1>';
-  if (PLAY && SITE) { $('#app').innerHTML = playCard(); $('#playAgain').onclick = openGame; $('#playOff').onclick = function () { PLAY = ''; try { sessionStorage.removeItem('ci-play|' + SITE); } catch (e) { /* fine */ } St = fresh(); draw(); load(); }; return; }
+  if (PLAY && SITE) { $('#app').innerHTML = playCard(); $('#playAgain').onclick = openGame; $('#playOff').onclick = function () { var mine = PLAY; PLAY = ''; try { sessionStorage.removeItem('ci-play|' + SITE); } catch (e) { /* fine */ } St = fresh('', true); St.code = mine; REMEMBER = false; draw(); load(); }; return; }      // their own code filled in, and not remembered over a client's
   if (!SITE) h += '<div class="card"><div class="muted small">Which location are you at?</div>' + SITES.map(function (s) {
     return '<a class="btn primary big" style="text-decoration:none" target="_top" href="' + esc(s.url) + '">📍 ' + esc(s.name) + '</a>';
   }).join('') + '<div class="small muted">Tip: bookmark the next page, or add it to your home screen.</div></div>';
