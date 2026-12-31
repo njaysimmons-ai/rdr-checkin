@@ -108,6 +108,7 @@
     '@keyframes gbob{50%{margin-top:5px}}.g-hint{color:#b9c7d1;font-size:14px;margin:8px 2px}.g-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}' +
     '.g-card{background:#26363f;border-radius:12px;padding:12px;margin:10px 0}.g-load{text-align:center;padding:60px 20px}.g-bar{height:10px;background:#2f4757;border-radius:6px;overflow:hidden;margin:16px auto;max-width:320px}' +
     '.g-bar i{display:block;height:100%;width:30%;background:#ffd54a;animation:gload 1.4s ease-in-out infinite}@keyframes gload{0%{margin-left:-30%}100%{margin-left:100%}}' +
+    '.g-em{position:absolute;transform:translate(-50%,-100%);font-size:22px;line-height:1;background:rgba(255,255,255,.92);border-radius:12px;padding:3px 6px;pointer-events:none}' +
     '.g-av{display:flex;justify-content:center;align-items:flex-end;min-height:190px;background:radial-gradient(#3b5566,#26363f);border-radius:12px}.g-av img{image-rendering:pixelated;height:180px}' +
     '.g-tabs{display:flex;gap:6px;margin:10px 0;overflow:auto}.g-tabs .g-b{flex:none}.g-tabs .on{background:#ffd54a;color:#4a3500}' +
     '.g-set{display:flex;align-items:center;gap:8px;margin:8px 0}.g-set .n{width:92px;flex:none;font-size:14px;color:#b9c7d1}.g-set .v{flex:1;text-align:center;font-weight:600}' +
@@ -117,6 +118,7 @@
     '.g-it.on{border-color:#ffd54a}.g-it img{height:44px;max-width:80px;image-rendering:pixelated;display:block;margin:0 auto 4px;object-fit:contain}.g-it .pr{color:#ffd54a;font-weight:700}.g-it .ok{color:#8fe3a8;font-weight:700}' +
     '.g-mail{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #34474f}.g-mail b{color:#ffd54a;white-space:nowrap}' +
     '.g-fish{text-align:center;padding:6px}.g-fish .big{font-size:40px}.g-bite{animation:gbite .25s ease-in-out infinite alternate}@keyframes gbite{to{transform:scale(1.12)}}' +
+    '.g-advfs .g-adv{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:2147483000}.g-advfs body{overflow:hidden}' +
     '.g-story{width:100%;height:calc(100vh - 64px);height:calc(100dvh - 64px);border:0;display:block;background:#000}.g-wrap.story .g-main{max-width:none;padding:0}' +
     '.cutscene{position:fixed;inset:0;z-index:95;background:rgba(10,14,20,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}' +
     '.cutscene .btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 14px;background:#e9eef2;color:#1d2430;cursor:pointer}.cutscene .btn.primary{background:#3a8f5c;color:#fff}.cutscene .row{display:flex}.cutscene .small{font-size:13px}' +
@@ -136,16 +138,17 @@
     window.RDApp.route = route;
     loading('Opening your game…');
     return O.call('ciGame', O.site, O.code).then(function (g) {
-      S.game = g; g.mail = g.mail || []; g.visited = g.visited || []; g.stats = g.stats || { fish: {}, best: 0 }; g.week = g.week || {};
+      S.game = g; S.gameAt = Date.now(); g.mail = g.mail || []; g.visited = g.visited || []; g.stats = g.stats || { fish: {}, best: 0 }; g.week = g.week || {};
       gold(g.gold);
       return G.dollReady();
     }).then(function () {
       if (!S.game.avatar) { S.draft = copy(G.defaultAvatar); editor(true); }
       else go('office', 'start');
+      var ib = S.game.advInbox; if (ib && ib.asks && ib.asks.length) setTimeout(function () { toast('⚔️ A keeper asked to call on your Theraquest character. Open Theraquest to answer.'); }, 2500);
     }).catch(function (e) { fail(e.message); });
   }
   function stop() {
-    cancelAnimationFrame(S && S.raf); window.removeEventListener('message', onStoryMsg); window.removeEventListener('message', onAdvMsg);
+    fsOff(); cancelAnimationFrame(S && S.raf); window.removeEventListener('message', onStoryMsg); window.removeEventListener('message', onAdvMsg);
     var cs = document.querySelector('.cutscene.brawl'); if (cs) cs.remove();
     if (O && O.root) { O.root.innerHTML = ''; O.root.className = ''; }
   }
@@ -163,7 +166,7 @@
   function page(title, body, extra) {
     cancelAnimationFrame(S.raf); window.removeEventListener('message', onStoryMsg); window.removeEventListener('message', onAdvMsg);
     S.folk = []; S.busy = false; if (S.fish) { S.fish.timers.forEach(clearTimeout); S.fish = null; }
-    O.root.className = 'g-wrap';
+    O.root.className = 'g-wrap'; fsOff();
     O.root.innerHTML = top(title, extra) + '<div class="g-main">' + body + '</div>';
     $$('[data-g="close"]').forEach(function (b) { b.onclick = function () { stop(); if (O.onClose) O.onClose(); }; });
   }
@@ -289,7 +292,7 @@
       { x: MAILBOX.x - 22, y: MAILBOX.y + 4, ch: '📬', label: 'Your mailbox: rewards to collect', at: [MAILBOX.x, MAILBOX.y + 14], act: 'mail', mail: true },
       { x: 16, y: STORY.y - 14, ch: '🎬', label: 'The story path: this week\'s story', at: [STORY.x - 6, STORY.y], to: 'story' },
       { x: TOWN_PATH.x, y: 176, ch: '⬇', label: 'Down the path to town', at: [TOWN_PATH.x, 196], to: 'plaza' },
-      { x: QUEST.x - 12, y: QUEST.y + 16, ch: '⚔️', label: 'Theraquest: the adventure, out the right side (after you check in)', at: [QUEST.x + 6, QUEST.y], act: 'adventure' }];
+      { x: QUEST.x - 12, y: QUEST.y + 16, ch: '⚔️', label: 'Theraquest: the adventure, out the right side', at: [QUEST.x + 6, QUEST.y], act: 'adventure' }];
     if (!cfg.speed) cfg.speed = 70;
     // Town and indoor-town places: people a quarter bigger than the staff game draws them (on a phone they looked tiny
     // beside Stress Street's), and the camera in closer, following you (the staff game's townFit, closer still upright).
@@ -450,14 +453,16 @@
         : 'Tap to walk. Tap the green signs to go places' + (cfg.marks.some(function (m) { return m.act === 'fish'; }) ? ' or fish 🎣' : '') + '.';
       page(title, '<div class="g-scene"><div class="g-left" style="--ar:' + (cfg.vw / cfg.vh).toFixed(4) + '"><div class="g-stage' + (cfg.art ? ' town' : '') + '" id="gStage" style="aspect-ratio:' + cfg.vw + '/' + cfg.vh + '">' +
         '<div class="g-in" id="gIn" style="width:' + pct(W, cfg.vw) + ';height:' + pct(H, cfg.vh) + '"><img class="bg" src="' + r[0] + '" alt="">' + fr +
-        '<img class="g-actor" id="gPet" alt="" style="display:none"><img class="g-actor" id="gMe" alt="">' + cfg.marks.map(function (m, i) { return markHtml(m, i, W, H); }).join('') + '</div></div>' +
+        '<img class="g-actor" id="gPet" alt="" style="display:none"><img class="g-actor" id="gMe" alt=""><span class="g-em" id="gMeEm" style="display:none"></span>' + cfg.marks.map(function (m, i) { return markHtml(m, i, W, H); }).join('') + '</div></div>' +
         '<div class="g-hint">' + esc(hint) + '</div></div><div class="g-right">' +
         '<div class="g-row"><button class="g-b" data-g="me">👤 My character</button>' + (scene === 'room' || scene === 'yard' ? '<button class="g-b y" data-g="deco">✏️ Decorate</button>' : '') +
         (scene === 'yard' ? '<button class="g-b" data-g="mail">📬 Mailbox</button>' : '') +
         (cfg.marks.some(function (m) { return m.act === 'fish'; }) ? '<button class="g-b" data-g="journal">🐟 My fish</button>' : '') +
+        (cfg.folk ? '<button class="g-b" data-g="emote">😊 Emote</button>' : '') +
         '<button class="g-b" data-g="earn">🪙 How to earn gold</button></div><div id="gPanel"></div></div></div>');
       $$('[data-g="me"]').forEach(function (b) { b.onclick = function () { S.draft = copy(S.game.avatar); editor(false); }; });
       $$('[data-g="earn"]').forEach(function (b) { b.onclick = earnInfo; });
+      $$('[data-g="emote"]').forEach(function (b) { b.onclick = emotePanel; });
       $$('[data-g="mail"]').forEach(function (b) { b.onclick = mailPanel; });
       $$('[data-g="journal"]').forEach(function (b) { b.onclick = journal; });
       $$('[data-g="deco"]').forEach(function (b) { b.onclick = function () { if (scene === 'room') roomDeco(); else yardDeco(); }; });
@@ -530,6 +535,7 @@
         }
       }
       S.folk.forEach(function (w) { folkStep(w, cfg, dt); });
+      if ($('#gMeEm') && $('#gMeEm').style.display !== 'none') emoteAt($('#gMeEm'), cfg, P.x, P.y);
       place();
       S.raf = requestAnimationFrame(tick);
     }
@@ -552,6 +558,26 @@
   }
 
   // ── Everyone else in town: other clients' characters (no names, nothing to tap), walking about ──
+  // A fixed set of emotes, no words. The one a client picks shows over their character here, and now and then over it in
+  // other clients' towns.
+  var EMOTES = { wave: '👋', cheer: '🙌', thumbs: '👍', heart: '💛', laugh: '😄', strong: '💪', star: '⭐', clap: '👏' };
+  function emotePanel() {
+    var on = (S.game.stats || {}).emote;
+    panel('<div class="g-card"><b>😊 Emotes</b><div class="g-row">' + Object.keys(EMOTES).map(function (k) { return '<button class="g-b' + (on === k ? ' y' : '') + '" data-em="' + k + '" aria-label="' + k + '" style="font-size:22px">' + EMOTES[k] + '</button>'; }).join('') +
+      '</div><div class="g-hint">It shows over your character. Other clients may see your last one over your character in their town, with no name.</div></div>');
+    $$('[data-em]').forEach(function (b) {
+      b.onclick = function () {
+        var k = b.dataset.em, el = $('#gMeEm'), was = (S.game.stats || {}).emote; if (!el) return;
+        el.textContent = EMOTES[k]; el.style.display = ''; clearTimeout(S.emT); S.emT = setTimeout(function () { el.style.display = 'none'; }, 4000);
+        $$('[data-em]').forEach(function (x) { x.classList.toggle('y', x === b); });
+        if (k !== was) { (S.game.stats = S.game.stats || {}).emote = k; save({ emote: k }).catch(function () { /* it still showed here */ }); }
+      };
+    });
+  }
+  function emoteAt(el, cfg, x, y) {
+    var k = (cfg.avs || 1) * depthAt(cfg, y), st = el.style;
+    st.left = pct(x, cfg.w); st.top = pct(y - G.AV.scene[1] * k + 6 * k, cfg.h); st.zIndex = Math.round(y) + 1;
+  }
   function randomAvatar() {
     var B = cat().base, a = copy(G.defaultAvatar);
     ['body', 'eyes', 'hair', 'top', 'bottom', 'shoes'].forEach(function (k) { if (B[k] && B[k].length) a[k] = pick(B[k]); });
@@ -574,6 +600,7 @@
         var im = document.createElement('img'); im.className = 'g-folk'; im.alt = ''; im.src = f.stand; $('#gIn').appendChild(im);
         var pi = null; if (f.pet) { pi = document.createElement('img'); pi.className = 'g-folk'; pi.alt = ''; pi.src = f.pet; $('#gIn').appendChild(pi); }
         var w = { el: im, petEl: pi, f: f, x: p[0], y: p[1], path: [], wait: Math.random() * 3, t: 0, px: p[0] - 12, py: p[1] };
+        if (EMOTES[a.emote]) { w.em = document.createElement('span'); w.em.className = 'g-em'; w.em.textContent = EMOTES[a.emote]; w.em.style.display = 'none'; $('#gIn').appendChild(w.em); w.emT = 2 + Math.random() * 8; }
         S.folk.push(w); folkPlace(w, cfg);
       });
     });
@@ -586,6 +613,7 @@
     return null;
   }
   function folkStep(w, cfg, dt) {
+    if (w.em) { w.emT -= dt; if (w.emT < -3.5) w.emT = 8 + Math.random() * 14; w.em.style.display = w.emT < 0 ? '' : 'none'; if (w.emT < 0) emoteAt(w.em, cfg, w.x, w.y); }
     if (w.wait > 0) {
       w.wait -= dt;
       if (w.wait <= 0) { var p = spot(cfg), path = p && Math.abs(p[0] - w.x) < 220 && findPath(cfg, w, { x: p[0], y: p[1] }); if (path) w.path = path; else w.wait = 1; }
@@ -623,7 +651,7 @@
   function earnInfo() {
     var G2 = S.game.game || { visit: 10, fish: 5, brawl: 25, scene: 20 };
     panel('<div class="g-card"><b>Earn gold</b><br>' + (S.game.earn || []).map(function (e) {
-      return '🪙 ' + e.gold + ' for ' + esc(e.label) + (e.per === 'half' ? ' (each group, once a day)' : e.per === 'week' ? ' (once a week)' : ' (once a day)');
+      return '🪙 ' + e.gold + ' for ' + esc(e.label) + (e.note ? ' (' + esc(e.note) + ')' : e.per === 'half' ? ' (each group, once a day)' : e.per === 'week' ? ' (once a week)' : ' (once a day)');
     }).join('<br>') + '<br>🪙 ' + G2.scene + ' for playing the week\'s story (the 🎬 path on the left of your yard)<br>🪙 ' + G2.brawl + ' for clearing Stress Street at the arcade (once a week)' +
       '<br>🪙 ' + G2.visit + ' the first time you visit each place<br>🪙 ' + G2.fish + ' for each new kind of fish you catch' +
       '<div class="g-hint">It all waits in your 📬 mailbox in front of your house: collect it there. Spend it on clothes and pets in town, and things for your room and yard.</div></div>');
@@ -769,28 +797,51 @@
     };
   }
 
-  // ── Theraquest: the adventure (game/adventure.html, in a frame). Opens only once the client has checked in today. ──
+  // ── Theraquest: the adventure (game/adventure.html, in a frame). During program hours it opens only once the client has checked in. ──
+  /** During program hours it needs a check-in first; the clock runs on from when the game loaded. */
+  function advOpen() {
+    var a = S.game.advDay; if (!a) return !!S.game.adventure;
+    var t = a.now + (Date.now() - S.gameAt) / 60000;
+    return a.checked || !a.group || t < a.from || t >= a.to;
+  }
   function adventurePanel() {
-    if (!S.game.adventure) {
-      return panel('<div class="g-card"><b>⚔️ Theraquest</b><div class="g-hint">🔒 This one opens after you check in to group today. ' +
-        'Check in from the hub, then come back and head out the right side of your yard.</div><div class="g-row"><button class="g-b" id="gAdvX">OK</button></div></div>'), $('#gAdvX').onclick = function () { panel(''); };
+    if (!advOpen()) {
+      return panel('<div class="g-card"><b>⚔️ Theraquest</b><div class="g-hint">🔒 From 8:00 am to 3:30 pm on group days, this opens after you check in. ' +
+        'Check in from the hub, then come back and head out the right side of your yard. After 3:30 it\'s open to everyone.</div><div class="g-row"><button class="g-b" id="gAdvX">OK</button></div></div>'), $('#gAdvX').onclick = function () { panel(''); };
     }
-    panel('<div class="g-card"><b>⚔️ Theraquest</b><div class="g-hint">Pick a class (Guardian, Ranger or Mender) and set out from Brookhollow with two companions. ' +
-      'Help Crossmere, open its gate, and explore the world past it. Worries and doubts roam there: walk into one to fight, in real time. When a red shape shows on the ground, get out of it! Your progress saves at inns.</div>' +
+    panel('<div class="g-card"><b>⚔️ Theraquest</b><div class="g-hint">Make your own character, like a tabletop character sheet, and set out with a lantern. ' +
+      'East of the bridge, the town of Emberfall has gone dark. Find companions on the way, and learn to call on other keepers so their characters can fight beside you. Save anywhere with 💾.</div>' +
       '<div class="g-row"><button class="g-b p" id="gAdv">▶ Play</button></div></div>');
     $('#gAdv').onclick = playAdventure;
   }
   function onAdvMsg(e) {
     var fr = $('#gAdvF'); if (!fr || e.source !== fr.contentWindow || !e.data) return;
-    if (e.data.rdAdv === 'ready') fr.contentWindow.postMessage({ rdAdv: 'start', name: S.game.first, code: O.code }, '*');   // the code: each client's own save on this phone
+    var to = function (m) { if (fr.contentWindow) fr.contentWindow.postMessage(m, '*'); };
+    if (e.data.rdAdv === 'ready') to({ rdAdv: 'start', name: S.game.first, code: O.code, inbox: S.game.advInbox || null });   // the code: each client's own save on this phone
     if (e.data.rdAdv === 'close') go('yard', 'adventure');
+    // Their character sheet (for friends who have their party code), and a friend's character joining them.
+    if (e.data.rdAdv === 'hero' && e.data.hero) O.call('ciGameSave', { site: O.site, code: O.code, hero: e.data.hero }).then(function () { to({ rdAdv: 'heroSaved' }); }, function () { /* next save */ });
+    // Calling on other keepers: the adventure asks, the script answers (other characters only, never a code or a name)
+    if (e.data.rdAdv === 'api' && e.data.adv) O.call('ciGameSave', { site: O.site, code: O.code, adv: e.data.adv })
+      .then(function (r) { if (r.adv && r.adv.inbox) S.game.advInbox = r.adv.inbox; to({ rdAdv: 'apiR', id: e.data.id, r: r.adv || {} }); }, function (er) { to({ rdAdv: 'apiR', id: e.data.id, error: er.message }); });
+  }
+  // Theraquest fills the phone: the frame covers the whole screen, and full screen is asked for (Play is a tap, so the
+  // browser allows it; where it can't, like an iPhone, the frame still covers everything). The game's menu has Quit.
+  function fsOff() {
+    var d = document; try { if (d.fullscreenElement) d.exitFullscreen(); else if (d.webkitFullscreenElement) d.webkitExitFullscreen(); } catch (e) { /* fine */ }
+    d.documentElement.classList.remove('g-advfs');
+  }
+  function fsOn(el) {
+    document.documentElement.classList.add('g-advfs');
+    try { var f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) { var r = f.call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(function () { /* covered anyway */ }); } } catch (e) { /* covered anyway */ }
   }
   function playAdventure() {
-    page('⚔️ Theraquest', '<iframe class="g-story" id="gAdvF" title="Theraquest" src="' + O.base + 'adventure.html"></iframe>', '<button class="g-b" id="gHome" aria-label="Back to my yard">⬅ Yard</button>');
+    page('⚔️ Theraquest', '<iframe class="g-story g-adv" id="gAdvF" title="Theraquest" allow="fullscreen" src="' + O.base + 'adventure.html"></iframe>', '<button class="g-b" id="gHome" aria-label="Back to my yard">⬅ Yard</button>');
     S.screen = 'adventure';
     O.root.className = 'g-wrap story';
     $('#gHome').onclick = function () { go('yard', 'adventure'); };
     window.addEventListener('message', onAdvMsg);
+    fsOn(O.root);
   }
 
   // ── The week's story: the path on the left of the yard. A cutscene (game/scenes) played in a frame. ──
