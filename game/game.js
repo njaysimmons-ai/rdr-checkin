@@ -142,9 +142,10 @@
       gold(g.gold);
       return G.dollReady();
     }).then(function () {
+      if (O.direct === 'adventure') return playAdventure();      // staff, straight from their chart
       if (!S.game.avatar) { S.draft = copy(G.defaultAvatar); editor(true); }
       else go('office', 'start');
-      var ib = S.game.advInbox; if (ib && ib.asks && ib.asks.length) setTimeout(function () { toast('⚔️ A keeper asked to call on your Theraquest character. Open Theraquest to answer.'); }, 2500);
+      var ib = S.game.advInbox; if (ib && ib.asks && ib.asks.length) setTimeout(function () { toast('⚔️ A keeper asked to call on your Emberfall character. Open Emberfall to answer.'); }, 2500);
     }).catch(function (e) { fail(e.message); });
   }
   function stop() {
@@ -292,7 +293,7 @@
       { x: MAILBOX.x - 22, y: MAILBOX.y + 4, ch: '📬', label: 'Your mailbox: rewards to collect', at: [MAILBOX.x, MAILBOX.y + 14], act: 'mail', mail: true },
       { x: 16, y: STORY.y - 14, ch: '🎬', label: 'The story path: this week\'s story', at: [STORY.x - 6, STORY.y], to: 'story' },
       { x: TOWN_PATH.x, y: 176, ch: '⬇', label: 'Down the path to town', at: [TOWN_PATH.x, 196], to: 'plaza' },
-      { x: QUEST.x - 12, y: QUEST.y + 16, ch: '⚔️', label: 'Theraquest: the adventure, out the right side', at: [QUEST.x + 6, QUEST.y], act: 'adventure' }];
+      { x: QUEST.x - 12, y: QUEST.y + 16, ch: '⚔️', label: 'Emberfall: the adventure, out the right side', at: [QUEST.x + 6, QUEST.y], act: 'adventure' }];
     if (!cfg.speed) cfg.speed = 70;
     // Town and indoor-town places: people a quarter bigger than the staff game draws them (on a phone they looked tiny
     // beside Stress Street's), and the camera in closer, following you (the staff game's townFit, closer still upright).
@@ -446,7 +447,7 @@
       if (r[4]) { var ks = (PLACES[scene].avs || 1) * 1.35, kw = G.AV.scene[0] * ks, kh = G.AV.scene[1] * ks; fr += layer(r[4], 256 - kw / 2, 214 - kh, kw, kh, 214, W, H); }
       var title = scene === 'office' ? therapistOffice() : scene === 'yard' ? g.first + '\'s yard' : scene === 'room' ? g.first + '\'s room' : cfg.title;
       var hint = scene === 'office' ? 'Tap the floor to walk. The green arrow by the door goes out to your house and yard.'
-        : scene === 'yard' ? 'Tap to walk. 📬 Collect rewards at your mailbox. Paths: 🎬 left to this week\'s story, ⚔️ right to Theraquest, ⬇ down to town, ⬆ up to ' + therapistOffice().replace(/^Your/, 'your') + '.'
+        : scene === 'yard' ? 'Tap to walk. 📬 Collect rewards at your mailbox. Paths: 🎬 left to this week\'s story, ⚔️ right to Emberfall, ⬇ down to town, ⬆ up to ' + therapistOffice().replace(/^Your/, 'your') + '.'
         : scene === 'room' ? 'Your own room. Tap ✏️ Decorate to change it; the arrow goes back outside.'
         : cfg.keeper ? 'Tap the ' + (cfg.keeper === 'pets' ? '🐾' : '👕') + ' sign by ' + KEEPERS[cfg.keeper].name + ' at the counter to shop.'
         : scene === 'arcade' ? 'Tap the 🕹️ cabinet to play Stress Street. Clear it once a week for gold.'
@@ -806,20 +807,20 @@
   }
   function adventurePanel() {
     if (!advOpen()) {
-      return panel('<div class="g-card"><b>⚔️ Theraquest</b><div class="g-hint">🔒 From 8:00 am to 3:30 pm on group days, this opens after you check in. ' +
+      return panel('<div class="g-card"><b>⚔️ Emberfall</b><div class="g-hint">🔒 From 8:00 am to 3:30 pm on group days, this opens after you check in. ' +
         'Check in from the hub, then come back and head out the right side of your yard. After 3:30 it\'s open to everyone.</div><div class="g-row"><button class="g-b" id="gAdvX">OK</button></div></div>'), $('#gAdvX').onclick = function () { panel(''); };
     }
-    panel('<div class="g-card"><b>⚔️ Theraquest</b><div class="g-hint">Make your own character, like a tabletop character sheet, and set out with a lantern. ' +
-      'East of the bridge, the town of Emberfall has gone dark. Find companions on the way, and learn to call on other keepers so their characters can fight beside you. Save anywhere with 💾.</div>' +
+    panel('<div class="g-card"><b>⚔️ Emberfall</b><div class="g-hint">Make your own character, like a tabletop character sheet, and set out with a lantern. ' +
+      'East of the bridge, a whole town has gone dark. Find companions on the way, and learn to call on other keepers so their characters can fight beside you. Save anywhere with 💾.</div>' +
       '<div class="g-row"><button class="g-b p" id="gAdv">▶ Play</button></div></div>');
     $('#gAdv').onclick = playAdventure;
   }
   function onAdvMsg(e) {
     var fr = $('#gAdvF'); if (!fr || e.source !== fr.contentWindow || !e.data) return;
     var to = function (m) { if (fr.contentWindow) fr.contentWindow.postMessage(m, '*'); };
-    if (e.data.rdAdv === 'ready') return advLoad(String(e.data.dev || ''), function (cloud) { to({ rdAdv: 'start', name: S.game.guide ? '' : S.game.first, guide: S.game.guide ? { avatar: S.game.avatar || null } : null, code: O.code, inbox: S.game.advInbox || null, cloud: cloud }); });
+    if (e.data.rdAdv === 'ready') return advLoad(String(e.data.dev || ''), function (cloud) { to({ rdAdv: 'start', name: S.game.guide ? '' : S.game.first, guide: S.game.guide ? { avatar: S.game.avatar || null } : null, staff: S.game.staff ? { avatar: S.game.avatar || null } : null, direct: !!O.direct, code: O.code, inbox: S.game.advInbox || null, cloud: cloud }); });
     if (e.data.rdAdv === 'save' && typeof e.data.save === 'string') return advKeep(e.data);
-    if (e.data.rdAdv === 'close') { advPush(); go('yard', 'adventure'); }
+    if (e.data.rdAdv === 'close') { advPush(); outOfAdventure(); }
     // Their character sheet (for friends who have their party code), and a friend's character joining them.
     if (e.data.rdAdv === 'hero' && e.data.hero) O.call('ciGameSave', { site: O.site, code: O.code, hero: e.data.hero }).then(function () { to({ rdAdv: 'heroSaved' }); }, function () { /* next save */ });
     // Calling on other keepers: the adventure asks, the script answers (other characters only, never a code or a name)
@@ -834,6 +835,7 @@
   }
   function fsOn(el) {
     document.documentElement.classList.add('g-advfs');
+    if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) return;      // a computer: it fills the window already
     try { var f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) { var r = f.call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(function () { /* covered anyway */ }); } } catch (e) { /* covered anyway */ }
   }
   // Theraquest's save: each one the adventure makes comes here and goes up to our side, at most every 45 seconds (right
@@ -872,12 +874,13 @@
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden) setTimeout(function () { advPush(true); }, 50); });      // (the adventure saves first)
   window.addEventListener('pagehide', function () { advPush(true); });
-  function leaveAdventure() { advTell({ rdAdv: 'leave' }); setTimeout(function () { advPush(); go('yard', 'adventure'); }, 80); }
+  function outOfAdventure() { if (!O.direct) return go('yard', 'adventure'); stop(); if (O.onClose) O.onClose(); }
+  function leaveAdventure() { advTell({ rdAdv: 'leave' }); setTimeout(function () { advPush(); outOfAdventure(); }, 80); }
   function playAdventure() {
-    page('⚔️ Theraquest', '<iframe class="g-story g-adv" id="gAdvF" title="Theraquest" allow="fullscreen" src="' + O.base + 'adventure.html"></iframe>', '<button class="g-b" id="gHome" aria-label="Back to my yard">⬅ Yard</button>');
+    page('⚔️ Emberfall', '<iframe class="g-story g-adv" id="gAdvF" title="Emberfall" allow="fullscreen" src="' + O.base + 'adventure.html"></iframe>', O.direct ? '<button class="g-b" id="gHome">✕ Close</button>' : '<button class="g-b" id="gHome" aria-label="Back to my yard">⬅ Yard</button>');
     S.screen = 'adventure';
     O.root.className = 'g-wrap story';
-    $('#gHome').onclick = leaveAdventure;
+    $('#gHome').onclick = leaveAdventure; $('#gAdvF').onload = function () { try { this.contentWindow.focus(); } catch (e) { /* fine */ } };      // so the keyboard works straight away
     window.addEventListener('message', onAdvMsg);
     fsOn(O.root);
   }

@@ -130,12 +130,18 @@ window.addEventListener('popstate', function () {
   arm();
 });
 var idle = null;
-function poke() { clearTimeout(idle); if (St.step !== 'code') idle = setTimeout(function () { closeGame(); St = fresh('', true); draw(); }, 5 * 60 * 1000); }   // a shared tablet: back to the start
-document.addEventListener('click', poke); document.addEventListener('input', poke);
+function poke() { clearTimeout(idle); if (St.step !== 'code' && !PLAY) idle = setTimeout(function () { closeGame(); St = fresh('', true); draw(); }, 5 * 60 * 1000); }   // a shared tablet: back to the start
+['click', 'input', 'keydown', 'pointerdown'].forEach(function (t) { document.addEventListener(t, poke, true); });
+// Playing counts as being here: taps and keys inside the game's own frames never reach this page by themselves.
+document.addEventListener('load', function (e) {
+  if (!e.target || e.target.tagName !== 'IFRAME') return;
+  try { var w = e.target.contentWindow, last = 0; ['pointerdown', 'keydown'].forEach(function (t) { w.addEventListener(t, function () { if (Date.now() - last > 5000) { last = Date.now(); poke(); } }, true); }); } catch (x) { /* another site's frame */ }
+}, true);
 
 function draw() { draw0(); arm(); }
 function draw0() {
   var H = St.home, h = '<h1>' + esc(SITE_NAME ? SITE_NAME + ' Client Hub' : 'Client Hub') + '</h1>';
+  if (PLAY && SITE) { $('#app').innerHTML = playCard(); $('#playAgain').onclick = openGame; $('#playOff').onclick = function () { PLAY = ''; try { sessionStorage.removeItem('ci-play|' + SITE); } catch (e) { /* fine */ } St = fresh(); draw(); load(); }; return; }
   if (!SITE) h += '<div class="card"><div class="muted small">Which location are you at?</div>' + SITES.map(function (s) {
     return '<a class="btn primary big" style="text-decoration:none" target="_top" href="' + esc(s.url) + '">📍 ' + esc(s.name) + '</a>';
   }).join('') + '<div class="small muted">Tip: bookmark the next page, or add it to your home screen.</div></div>';
@@ -164,6 +170,19 @@ var LINK_CODE = (function () {
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* fine */ }   // off the address bar
   return m[1].toUpperCase();
 })();
+// Staff opening Emberfall from their chart (#play=CODE): straight into the game as themselves. Kept for this tab only (a
+// refresh still works), and never remembered on the device, so a client's own code there isn't touched.
+var PLAY = (function () {
+  var m = /[#&]play=([A-Za-z0-9]{6,10})/.exec(location.hash || ''), k = 'ci-play|' + SITE;
+  try {
+    if (m) { sessionStorage.setItem(k, m[1].toUpperCase()); history.replaceState(null, '', location.pathname + location.search); }
+    else if (LINK_CODE) sessionStorage.removeItem(k);
+    return m ? m[1].toUpperCase() : sessionStorage.getItem(k) || '';
+  } catch (e) { return m ? m[1].toUpperCase() : ''; }
+})();
+function playCard() {
+  return '<div class="card"><h2 style="margin-top:0">Emberfall</h2><div class="small muted">Your game is saved. You can close this tab.</div><button class="btn game big" id="playAgain">▶ Play again</button><button class="btn" id="playOff">Go to the Client Hub</button></div>';
+}
 function knownCode() { var m = memGet(); return LINK_CODE || (m ? m.code : ''); }
 
 function homeStep() {
@@ -525,7 +544,7 @@ function openGame() {
   $('#gStop').onclick = closeGame;
   loadGame(function (p) { var b = $('#gPct'), t = $('#gPctT'); if (b) b.style.width = Math.min(100, p) + '%'; if (t) t.textContent = Math.min(100, p) + '%'; }).then(function () {
     if (!GAME.open) return;
-    window.RDGame.start({ root: root, site: SITE, code: St.code, base: gameBase(), call: function (fn, a, b, bg) { return call(fn, a, b, bg); }, toast: function (m) { toast(m); },
+    window.RDGame.start({ root: root, site: SITE, code: PLAY || St.code, direct: PLAY ? 'adventure' : '', base: gameBase(), call: function (fn, a, b, bg) { return call(fn, a, b, bg); }, toast: function (m) { toast(m); },
       onGold: function (n) { if (St.info) St.info.gold = n; }, onClose: closeGame });
   }).catch(function (e) {
     if (!GAME.open) return;
@@ -549,7 +568,8 @@ function load() {
 // the slip's code (LINK_CODE) could be read, so a phone that remembers its client showed an empty code box.
 St = fresh();
 draw();
-if (SITE) load();
+if (SITE && PLAY) { document.title = 'Emberfall'; openGame(); }
+else if (SITE) load();
 </script>
 </body>
 </html>

@@ -4307,6 +4307,10 @@ window.RDApp = window.RDApp || {
     };
   })();
   var P = { open: !!store('open'), tab: store('tab') || 'office', wide: !!store('wide'), full: false, map: 'plaza', thread: null, officeMode: 'home', visit: null };
+  function gameBtnHtml() {
+    return C.st && C.st.game ? '<button class="btn" id="cmEmber" style="display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:11px 14px;border-radius:12px;border:2px solid #c9952b;background:linear-gradient(100deg,#2b2350,#6a3a3f 62%,#c4702c);color:#fff6d8;text-align:left">' +
+      '<span style="font-size:22px">\u{1F3EE}</span><span style="flex:1"><b style="font:800 18px Georgia,serif;letter-spacing:.5px">Emberfall</b><br><span style="font-size:12px;opacity:.9">Play as yourself. Opens in a new tab.</span></span><span style="font-size:18px">▶</span></button>' : '';
+  }
   function todayCardHtml(inOffice) {
     if (!C.st || !C.st.today || !me().created) return '';
     var t = C.st.today, gold = pendingGold();
@@ -4338,7 +4342,7 @@ window.RDApp = window.RDApp || {
     if (C.error) return '<div class="banner bad">' + esc(C.error) + '</div><button class="btn" id="cmRetry">Try again</button>';
     if (!C.st) return '<div class="loading">Loading Community…</div>';
     if (!C.st.setUp) return setupNote();
-    var pre = P.tab === 'office' ? todayCardHtml(true) + startCardHtml() : (P.tab === 'lobby' ? todayCardHtml(false) : '');
+    var pre = P.tab === 'office' ? gameBtnHtml() + todayCardHtml(true) + startCardHtml() : (P.tab === 'lobby' ? todayCardHtml(false) : '');
     return pre + (VIEWS[P.tab] || VIEWS.office)();
   }
   var VIEWS = {}, AFTER = {};

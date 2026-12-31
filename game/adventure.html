@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Theraquest</title>
-<meta name="claude:search" content="Theraquest, a small pixel-art role-playing game. Walk east along the road into Emberfall, a town where the lights have gone out, and help its people relight their windows through conversations with choices. Then explore the world past it with real-time battles. Works with touch controls on phones.">
+<title>Emberfall</title>
+<meta name="claude:search" content="Emberfall, a small pixel-art role-playing game. Walk east along the road to a town where the lights have gone out, and help its people relight their windows through conversations with choices. Then explore the world past it with real-time battles. Works with touch controls on phones.">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: #10161d; color: #eef3f7; font: 15px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -71,6 +71,8 @@
   .sw { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #33475a; cursor: pointer; padding: 0; } .sw.on { border-color: #fff; box-shadow: 0 0 0 2px #ffd54a; }
   .sum { background: #16202a; border-radius: 9px; padding: 8px 10px; font-size: 14px; } .why { color: #ffd54a; font-size: 13px; text-align: center; }
   .go:disabled { opacity: .45; cursor: default; } #bGo { align-self: center; margin-top: 4px; }
+  .ov.title .tsnd { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); background: rgba(20,35,60,.55); font-size: 20px; line-height: 1; padding: 0; z-index: 2; }
+  .sheet .chips.snds { display: grid; grid-template-columns: repeat(4, 1fr); } .sheet .chips.snds .chip { min-width: 0; padding: 10px 2px; text-align: center; }
   .ov.title .tnew { position: relative; margin-top: 14px !important; padding: 8px 14px; font-size: 14px; }
   #hint { position: absolute; left: 8px; right: 8px; bottom: 6px; text-align: center; font-size: 12px; color: #b8c6d2; pointer-events: none; }
   #toasts { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; z-index: 5; width: 92%; }
@@ -159,6 +161,26 @@
     #hint { display: none; }
     #toasts { top: 46px; }
   }
+  /* On a computer: the picture fills the window, with the keys shown on the buttons */
+  .desk #hud { position: absolute; left: 0; right: 0; top: 0; z-index: 4; background: linear-gradient(rgba(10,16,22,.82), rgba(10,16,22,.35)); border: 0; padding: 8px 12px; }
+  .desk .pc { flex: 0 1 240px; background: rgba(34,48,60,.9); } .desk .info { margin-left: auto; font-size: 13px; }
+  .desk #stage { position: absolute; inset: 0; } .desk #cv { cursor: pointer; } .desk #toasts { top: 78px; }
+  .desk #ctl { position: absolute; inset: auto 0 0 0; min-height: 0; padding: 10px 16px 14px; justify-content: center; pointer-events: none; }
+  .desk.talk #ctl, .desk .joy { display: none; }
+  .desk .btns { display: flex; gap: 8px; pointer-events: auto; align-items: flex-end; }
+  .desk .b, .desk .b.small, .desk .b.big { width: 82px; height: 68px; border-radius: 12px; padding: 12px 2px 0; font-size: 11px; background: rgba(28,42,56,.92); } .desk .b .ic, .desk .b.big .ic { font-size: 21px; }
+  .desk .b.big { background: rgba(170,60,52,.94); } .desk .b.act { background: rgba(48,104,180,.95); width: 110px; } .desk .b.on { background: rgba(255,213,74,.95); }
+  .desk .b:hover { border-color: #ffd54a; }
+  .desk .b[data-k]::before { content: attr(data-k); position: absolute; left: 4px; top: 3px; font: 700 10px/14px system-ui, sans-serif; padding: 0 5px; border-radius: 4px; background: #f4ead0; color: #2a2130; z-index: 1; }
+  .desk #menuB { position: absolute; right: 16px; bottom: 14px; }
+  .desk #hint { left: 16px; right: auto; bottom: 16px; width: calc(50% - 300px); text-align: left; text-shadow: 0 1px 2px #000, 0 0 4px #000; color: #e6edf3; }
+  .desk #say { left: 50%; right: auto; transform: translateX(-50%); width: min(820px, calc(100% - 32px)); bottom: 22px; font-size: 17px; padding: 14px 18px 18px; }
+  .desk #say .chs { counter-reset: c; } .desk #say .chs button::before { counter-increment: c; content: counter(c); display: inline-block; min-width: 18px; margin-right: 8px; padding: 0 5px; border-radius: 4px; background: #f4ead0; color: #2a2130; font-size: 12px; text-align: center; }
+  .desk #say .chs button:hover { background: #33475a; }
+  .desk .tstart::after { content: 'or press Enter'; font: 600 13px system-ui, sans-serif; opacity: .95; }
+  .desk #ovl button:focus, .desk #ovl select:focus, .desk #say button:focus { outline: 3px solid #ffd54a; outline-offset: 2px; }
+  @media (max-width: 1000px) { .desk #hint { display: none; } }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; align-items: center; font-size: 14px; } .keys b { justify-self: start; white-space: nowrap; background: #f4ead0; color: #2a2130; border-radius: 5px; padding: 2px 8px; font-size: 13px; } .keys h2 { grid-column: 1 / -1; margin: 6px 0 0; font-size: 15px; color: #ffd54a; }
 </style>
 </head>
 <body>
@@ -168,17 +190,17 @@
   <div id="ctl">
     <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
     <div class="btns" id="btns">
-      <button class="b" data-a="s0"><span class="cd"></span><span class="ic"></span><span class="t"></span></button>
-      <button class="b" data-a="s1"><span class="cd"></span><span class="ic"></span><span class="t"></span></button>
-      <button class="b big" data-a="atk"><span class="cd"></span><span class="ic">⚔️</span><span class="t">Attack</span></button>
-      <button class="b" data-a="dodge"><span class="cd"></span><span class="ic"></span><span class="t"></span></button>
-      <button class="b" data-a="item"><span class="cd"></span><span class="ic">🎒</span><span class="t">Bag</span></button>
-      <button class="b small" data-a="run"><span class="cd"></span><span class="ic">🏃</span><span class="t">Run</span></button>
-      <button class="b small hide" id="menuB"><span class="ic">☰</span><span class="t">Menu</span></button>
+      <button class="b" data-a="s0" data-k="1"><span class="cd"></span><span class="ic"></span><span class="t"></span></button>
+      <button class="b" data-a="s1" data-k="2"><span class="cd"></span><span class="ic"></span><span class="t"></span></button>
+      <button class="b big" data-a="atk" data-k="Click"><span class="cd"></span><span class="ic">⚔️</span><span class="t">Attack</span></button>
+      <button class="b" data-a="dodge" data-k="Space"><span class="cd"></span><span class="ic"></span><span class="t"></span></button>
+      <button class="b" data-a="item" data-k="Q"><span class="cd"></span><span class="ic">🎒</span><span class="t">Bag</span></button>
+      <button class="b small" data-a="run" data-k="R"><span class="cd"></span><span class="ic">🏃</span><span class="t">Run</span></button>
+      <button class="b small hide" id="menuB" data-k="M"><span class="ic">☰</span><span class="t">Menu</span></button>
       <button class="b small hide" id="sheetB"><span class="ic">📜</span><span class="t">Sheet</span></button>
       <button class="b small hide" id="partyB"><span class="ic">👥</span><span class="t">Party</span></button>
       <button class="b small hide" id="saveB"><span class="ic">💾</span><span class="t">Save</span></button>
-      <button class="b big act hide" id="actB"><span class="ic">💬</span><span class="t">Talk</span></button>
+      <button class="b big act hide" id="actB" data-k="E"><span class="ic">💬</span><span class="t">Talk</span></button>
     </div>
     <div id="hint"></div>
   </div>
@@ -2621,6 +2643,189 @@ var TQSkills = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = TQSkills;
 </script>
+<script id="tqsound">// Theraquest: music and sound effects. All of it is original and played by the browser from the notes below; there are no
+// sound files. Each song is worked out once in the background into a short loop, so playing it costs a phone next to nothing.
+// How loud each is (0 to 3) stays on this phone, not in the save.
+var TQSound = (function () {
+  var RATE = 32000, KEY = 'tq-sound', LEVEL = [0, 0.35, 0.65, 1], AC = window.AudioContext || window.webkitAudioContext, OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+
+  // ── Songs: chords bar by bar, and a tune written as note:beats, one group a bar ──
+  var SONGS = {
+    title: { bpm: 80, bar: 4, tune: 'flute', feel: 'harp', chords: 'D A Bm G D A G A Bm F#m G D Em G A A',
+      notes: 'A4:1 D5:1 F#5:2 | E5:3 C#5:1 | D5:1 F#5:1 B5:2 | A5:1.5 G5:.5 D5:2 | F#5:1 A5:1 D6:2 | C#6:1 B5:1 A5:2 | B5:1 A5:1 G5:1 D5:1 | E5:4 | ' +
+        'B5:1.5 A5:.5 F#5:2 | A5:1.5 F#5:.5 C#5:2 | D5:1 E5:1 G5:1 B5:1 | A5:3 F#5:1 | G5:1 F#5:1 E5:1 B4:1 | D5:1 G5:1 B5:2 | A5:2 G5:1 E5:1 | E5:2 C#5:1 -:1' },
+    world: { bpm: 108, bar: 4, tune: 'flute', feel: 'walk', chords: 'G D Em C G D C D Em Bm C G Am C D D',
+      notes: 'D5:1 G5:1 B5:1.5 A5:.5 | A5:1 F#5:1 D5:2 | E5:1 G5:1 B5:1 G5:1 | E5:1.5 D5:.5 C5:1 E5:1 | D5:.5 G5:.5 B5:1 D6:2 | C6:.5 B5:.5 A5:1 F#5:2 | G5:1 E5:1 C5:1 E5:1 | F#5:2 A5:1 -:1 | ' +
+        'B5:1.5 A5:.5 G5:1 E5:1 | F#5:1.5 D5:.5 B4:2 | E5:1 G5:1 C6:1 B5:1 | B5:1 G5:1 D5:2 | C5:.5 E5:.5 A5:1 C6:1 A5:1 | G5:1 E5:1 G5:2 | A5:1 F#5:.5 G5:.5 A5:1 C6:1 | B5:.5 A5:.5 F#5:1 D5:1 -:1' },
+    ember: { bpm: 84, bar: 3, tune: 'bell', feel: 'sparse', chords: 'Am F C G Am F G C F C Dm Am F C G E',
+      notes: 'A4:1 C5:1 E5:1 | F5:2 E5:1 | E5:1 D5:.5 C5:.5 G4:1 | B4:2 D5:1 | C5:1 E5:1 A5:1 | A5:1.5 G5:.5 F5:1 | G5:1 D5:1 B4:1 | C5:3 | A5:2 F5:1 | G5:2 E5:1 | F5:1 E5:1 D5:1 | E5:2 C5:1 | C5:1 F5:1 A5:1 | G5:1.5 E5:.5 C5:1 | D5:1 B4:1 G4:1 | G#4:2 B4:1' },
+    salt: { bpm: 200, bar: 6, tune: 'reed', feel: 'jig', chords: 'F C Dm Bb F C Bb C Dm Am Bb F Gm F C F',
+      notes: 'C5:1 F5:1 A5:1 G5:2 F5:1 | E5:2 G5:1 C5:3 | D5:1 F5:1 A5:1 D6:2 C6:1 | Bb5:2 A5:1 F5:3 | A5:2 C6:1 A5:2 F5:1 | G5:2 E5:1 C5:2 E5:1 | D5:1 F5:1 Bb5:1 A5:1 G5:1 F5:1 | G5:5 -:1 | ' +
+        'A5:2 F5:1 D5:2 F5:1 | E5:2 A5:1 C6:3 | Bb5:2 F5:1 D5:2 F5:1 | A5:2 G5:1 F5:3 | G5:1 Bb5:1 D6:1 Bb5:2 G5:1 | C6:2 A5:1 F5:3 | E5:1 F5:1 G5:1 Bb5:2 G5:1 | F5:3 -:3' },
+    cave: { bpm: 60, bar: 4, tune: 'bell', feel: 'deep', chords: 'Dm Dm Bb Bb Gm Dm A A',
+      notes: 'A4:3 D5:1 | F5:2 E5:2 | D5:3 Bb4:1 | -:2 F4:2 | G4:2 Bb4:2 | A4:3 -:1 | C#5:2 E5:2 | A4:2 -:2' },
+    battle: { bpm: 144, bar: 4, tune: 'lead', feel: 'drive', chords: 'Em C D Em Em C D B G D Am Em C D B B',
+      notes: 'E5:.5 G5:.5 B5:1 A5:.5 G5:.5 F#5:1 | G5:1.5 E5:.5 C5:1 E5:1 | F#5:.5 G5:.5 A5:1 D5:1 F#5:1 | G5:.5 F#5:.5 E5:2 -:1 | E5:.5 G5:.5 B5:1 D6:1 B5:1 | C6:1.5 B5:.5 G5:1 E5:1 | A5:1 F#5:1 D5:.5 E5:.5 F#5:1 | D#5:1.5 F#5:.5 B5:2 | ' +
+        'B5:1 D6:1 B5:.5 A5:.5 G5:1 | A5:1.5 F#5:.5 D5:2 | C6:1 A5:1 E5:.5 A5:.5 C6:1 | B5:2 G5:1 E5:1 | E5:.5 G5:.5 C6:1 B5:.5 G5:.5 E5:1 | F#5:.5 A5:.5 D6:1 C6:.5 A5:.5 F#5:1 | B5:1 F#5:1 D#5:1 F#5:1 | B5:.5 A5:.5 F#5:1 D#5:1 -:1' },
+    boss: { bpm: 152, bar: 4, tune: 'lead', feel: 'heavy', chords: 'Cm Cm Ab Bb Cm Fm G G Ab Bb Cm Eb Fm Ab G G',
+      notes: 'C5:1.5 Eb5:.5 G5:2 | F5:.5 Eb5:.5 D5:1 C5:2 | Ab5:1.5 G5:.5 Eb5:1 C5:1 | D5:1 F5:1 Bb5:2 | G5:1 C6:1 Eb6:1 D6:.5 C6:.5 | C6:1 Ab5:1 F5:2 | B5:1 G5:1 D5:1 F5:1 | G5:3 -:1 | ' +
+        'Eb5:1 Ab5:1 C6:2 | D6:1 Bb5:1 F5:2 | Eb6:1.5 D6:.5 C6:1 G5:1 | Bb5:2 G5:1 Eb5:1 | F5:.5 G5:.5 Ab5:1 C6:1 F5:1 | Eb5:1 Ab5:1 G5:.5 F5:.5 Eb5:1 | D5:1 G5:1 B5:1 D6:1 | B5:1 G5:1 D5:1 -:1' }
+  };
+  SONGS.emberlit = Object.assign({}, SONGS.ember, { bpm: 96, tune: 'flute', feel: 'waltz' });      // once its windows are lit: the same tune, warmer
+
+  // ── Notes ──
+  var STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  function semi(n) { return STEP[n.charAt(0)] + (n.charAt(1) === '#' ? 1 : n.charAt(1) === 'b' ? -1 : 0); }
+  function midi(n) { return semi(n) + 12 * (+n.slice(-1) + 1); }
+  function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function chord(c) { var minor = /m$/.test(c), r = semi(c); return [r, r + (minor ? 3 : 4), r + 7]; }      // as half steps from C
+  function bars(s) { return s.notes.split('|').map(function (b) { return b.trim().split(/\s+/).map(function (x) { var q = x.split(':'); return { n: q[0], b: +q[1] }; }); }); }
+
+  // ── Instruments: each plays one note into a rendering ──
+  function player(c) {
+    var out = c.createGain(), wet = c.createGain(), echo = c.createConvolver(), hush = c.createBuffer(1, Math.round(c.sampleRate * 1.6), c.sampleRate), noise = c.createBuffer(1, c.sampleRate, c.sampleRate), i, d = hush.getChannelData(0), n = noise.getChannelData(0);
+    for (i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3); for (i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
+    echo.buffer = hush; wet.gain.value = 0.5; wet.connect(echo); echo.connect(out); out.connect(c.destination);
+    function amp(t, dur, v, a, r, send) { var g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setValueAtTime(v, Math.max(t + a, t + dur)); g.gain.linearRampToValueAtTime(0, Math.max(t + a, t + dur) + r); g.connect(out); if (send) { var w = c.createGain(); w.gain.value = send; g.connect(w); w.connect(wet); } return g; }
+    function fade(t, dur, v, send) { var g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0008, t + dur); g.connect(out); if (send) { var w = c.createGain(); w.gain.value = send; g.connect(w); w.connect(wet); } return g; }
+    function osc(type, f, t, end, to, tune) { var o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (tune) o.detune.value = tune; o.connect(to); o.start(t); o.stop(end); return o; }
+    function low(f, to, type, q) { var b = c.createBiquadFilter(); b.type = type || 'lowpass'; b.frequency.value = f; if (q) b.Q.value = q; b.connect(to); return b; }
+    function hiss(t, dur, to, off) { var s = c.createBufferSource(); s.buffer = noise; s.loop = true; s.connect(to); s.start(t, off || 0); s.stop(t + dur); return s; }
+    var P = {
+      flute: function (t, dur, f, v) { var g = amp(t, dur * 0.86, v * 0.5, 0.05, 0.14, 0.5), o = osc('triangle', f, t, t + dur + 0.2, g), l = c.createOscillator(), lg = c.createGain(); osc('sine', f * 2, t, t + dur + 0.2, low(3000, g)).detune.value = 3; l.frequency.value = 5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.005, t + Math.min(dur, 0.5)); l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur + 0.2); },
+      reed: function (t, dur, f, v) { var g = amp(t, dur * 0.8, v * 0.3, 0.025, 0.08, 0.35), b = low(1900, g); osc('square', f, t, t + dur + 0.15, b); osc('square', f, t, t + dur + 0.15, b, 9); },
+      lead: function (t, dur, f, v) { var g = amp(t, dur * 0.78, v * 0.26, 0.012, 0.07, 0.3), b = low(2400, g); osc('square', f, t, t + dur + 0.1, b); osc('sawtooth', f, t, t + dur + 0.1, b, 7); },
+      bell: function (t, dur, f, v) { var L = Math.max(1.2, dur * 1.3), g = fade(t, L, v * 0.5, 0.8), h = fade(t, L * 0.35, v * 0.12, 0.5); osc('sine', f, t, t + L, g); osc('sine', f * 3.01, t, t + L * 0.35, h); },
+      harp: function (t, dur, f, v) { var g = fade(t, 0.9, v * 0.4, 0.4); osc('triangle', f, t, t + 0.9, g); osc('sine', f * 2, t, t + 0.9, g, 4); },
+      pad: function (t, dur, f, v) { var g = amp(t, dur * 0.9, v * 0.12, Math.min(0.5, dur * 0.3), 0.5, 0.5), b = low(850, g); osc('sawtooth', f, t, t + dur + 0.5, b, -7); osc('sawtooth', f, t, t + dur + 0.5, b, 7); },
+      stab: function (t, dur, f, v) { var g = fade(t, 0.22, v * 0.2, 0.2), b = low(1500, g); osc('sawtooth', f, t, t + 0.22, b); },
+      bass: function (t, dur, f, v) { var g = amp(t, dur * 0.8, v * 0.55, 0.01, 0.06, 0); osc('triangle', f, t, t + dur + 0.1, g); osc('sine', f, t, t + dur + 0.1, g); },
+      kick: function (t, v) { var g = fade(t, 0.2, v * 0.9, 0), o = osc('sine', 130, t, t + 0.2, g); o.frequency.exponentialRampToValueAtTime(45, t + 0.12); },
+      snare: function (t, v) { hiss(t, 0.16, low(1600, fade(t, 0.15, v * 0.34, 0.2), 'highpass'), 0.2); osc('triangle', 190, t, t + 0.08, fade(t, 0.08, v * 0.25, 0)); },
+      hat: function (t, v) { hiss(t, 0.05, low(7000, fade(t, 0.045, v * 0.16, 0), 'highpass'), 0.5); },
+      tom: function (t, v) { var o = osc('sine', 120, t, t + 0.4, fade(t, 0.4, v * 0.8, 0.4)); o.frequency.exponentialRampToValueAtTime(62, t + 0.25); },
+      // for effects: a tone or a rush of air that slides from one pitch to another
+      tone: function (t, dur, f1, f2, v, type, send) { var o = osc(type || 'sine', f1, t, t + dur, fade(t, dur, v, send || 0)); o.frequency.exponentialRampToValueAtTime(f2, t + dur * 0.9); },
+      air: function (t, dur, f1, f2, v, q, send) { var b = low(f1, fade(t, dur, v, send || 0), 'bandpass', q || 1); b.frequency.setValueAtTime(f1, t); b.frequency.exponentialRampToValueAtTime(f2, t + dur * 0.9); hiss(t, dur, b, Math.random() * 0.5); }
+    };
+    return P;
+  }
+
+  // ── How each kind of song is backed. b = one beat in seconds; notes are half steps from C, octaves added here. ──
+  var FEEL = {
+    harp: function (P, t, b, c) { [0, 1, 2, 3, 2, 1, 2, 1].forEach(function (k, i) { P.harp(t + i * b / 2, 0, hz((k === 3 ? c[0] + 12 : c[k]) + 60), 0.55); }); c.forEach(function (n) { P.pad(t, b * 4, hz(n + 48), 0.7); }); P.bass(t, b * 3.8, hz(c[0] + 36), 0.5); },
+    walk: function (P, t, b, c, i) { c.forEach(function (n) { P.pad(t, b * 4, hz(n + 48), 0.6); }); [0, 2].forEach(function (k) { P.bass(t + k * b, b * 0.9, hz(c[k ? 2 : 0] + (k ? 24 : 36)), 0.7); }); [1, 1.5, 3, 3.5].forEach(function (k, j) { P.harp(t + k * b, 0, hz(c[j % 3] + 60), 0.6); }); P.kick(t, 0.35); P.kick(t + 2 * b, 0.25); [1, 3].forEach(function (k) { P.hat(t + k * b, 0.8); P.hat(t + (k + 0.5) * b, 0.5); }); if (i % 4 === 3) P.snare(t + 3.5 * b, 0.25); },
+    sparse: function (P, t, b, c) { c.forEach(function (n) { P.pad(t, b * 3, hz(n + 48), 0.55); }); P.bass(t, b * 2.6, hz(c[0] + 36), 0.35); P.harp(t + b, 0, hz(c[1] + 60), 0.28); P.harp(t + 2 * b, 0, hz(c[2] + 60), 0.22); },
+    waltz: function (P, t, b, c) { c.forEach(function (n) { P.pad(t, b * 3, hz(n + 48), 0.6); }); P.bass(t, b * 0.95, hz(c[0] + 36), 0.7); [1, 2].forEach(function (k) { c.forEach(function (n, j) { P.harp(t + k * b + j * 0.012, 0, hz(n + 60), 0.3); }); P.hat(t + k * b, 0.5); }); },
+    jig: function (P, t, b, c) { P.bass(t, b * 2, hz(c[0] + 36), 0.7); P.bass(t + 3 * b, b * 2, hz(c[2] + 24), 0.6); [1, 2, 4, 5].forEach(function (k, i) { P.harp(t + k * b, 0, hz(c[1 + i % 2] + 60), 0.5); }); c.forEach(function (n) { P.pad(t, b * 6, hz(n + 48), 0.45); }); P.kick(t, 0.4); P.snare(t + 3 * b, 0.22); [2, 5].forEach(function (k) { P.hat(t + k * b, 0.7); }); },
+    deep: function (P, t, b, c, i) { P.pad(t, b * 4, hz(c[0] + 36), 1.1); P.pad(t, b * 4, hz(c[2] + 36), 0.7); P.pad(t, b * 4, hz(c[1] + 48), 0.4); if (i % 2 === 0) P.tom(t, 0.4); P.tone(t + b * (1.5 + (i * 7 % 5) * 0.4), 0.12, 1500 + (i * 311 % 500), 900, 0.09, 'sine', 1); },      // (a drip)
+    drive: function (P, t, b, c, i) { for (var k = 0; k < 8; k++) { P.bass(t + k * b / 2, b * 0.42, hz(c[0] + (k % 4 === 3 ? 48 : 36)), 0.7); P.hat(t + k * b / 2, k % 2 ? 0.5 : 0.9); } [0, 0.75, 2, 2.75].forEach(function (q) { c.forEach(function (n) { P.stab(t + q * b, 0, hz(n + 60), 0.6); }); }); [0, 1.5, 2].forEach(function (q) { P.kick(t + q * b, 0.7); }); [1, 3].forEach(function (q) { P.snare(t + q * b, 0.7); }); if (i % 4 === 3) { P.snare(t + 3.5 * b, 0.5); P.snare(t + 3.75 * b, 0.4); } },
+    heavy: function (P, t, b, c, i) { for (var k = 0; k < 8; k++) P.bass(t + k * b / 2, b * 0.42, hz(c[0] + (k % 8 === 6 ? 48 : 36)), 0.8); c.forEach(function (n) { P.pad(t, b * 4, hz(n + 48), 0.9); P.stab(t, 0, hz(n + 60), 0.9); P.stab(t + 1.5 * b, 0, hz(n + 60), 0.7); P.stab(t + 3 * b, 0, hz(n + 60), 0.7); }); [0, 0.5, 2, 2.5].forEach(function (q) { P.kick(t + q * b, 0.8); }); [1, 3].forEach(function (q) { P.snare(t + q * b, 0.75); }); if (i % 2) [3, 3.33, 3.66].forEach(function (q) { P.tom(t + q * b, 0.6); }); }
+  };
+
+  // ── Effects: how long each is, and how it's played. at() times a run of notes. ──
+  function run(P, how, list, gap, dur, v, t0) { list.split(' ').forEach(function (n, i) { P[how]((t0 || 0) + i * gap, dur, hz(midi(n)), v); }); }
+  var FX = {
+    tap: [0.12, function (P) { P.tone(0, 0.07, 880, 660, 0.35, 'triangle'); }],
+    page: [0.12, function (P) { P.tone(0, 0.05, 620, 740, 0.3, 'triangle'); P.air(0, 0.05, 2500, 3200, 0.15); }],
+    hit: [0.25, function (P) { P.air(0, 0.12, 2200, 500, 0.9, 0.8); P.tone(0, 0.12, 210, 80, 0.7, 'triangle'); }],
+    crit: [0.5, function (P) { P.air(0, 0.2, 4200, 700, 1, 0.7, 0.3); P.tone(0, 0.18, 260, 60, 0.9, 'triangle'); P.tone(0.02, 0.3, 1760, 1320, 0.25, 'sine', 0.5); }],
+    ouch: [0.3, function (P) { P.air(0, 0.1, 1100, 350, 0.7, 0.8); P.tone(0, 0.18, 150, 62, 0.9, 'triangle'); }],
+    arrow: [0.25, function (P) { P.air(0, 0.16, 1500, 5200, 0.6, 2.5); P.tone(0, 0.06, 420, 180, 0.35, 'triangle'); }],
+    cast: [0.4, function (P) { P.tone(0, 0.26, 520, 1250, 0.3, 'sine', 0.4); P.tone(0, 0.26, 780, 1900, 0.13, 'triangle', 0.4); }],
+    boom: [0.6, function (P) { P.air(0, 0.32, 1800, 220, 0.9, 0.6, 0.3); P.tone(0, 0.26, 180, 48, 0.8); }],
+    heal: [0.9, function (P) { run(P, 'bell', 'E5 A5 C#6 E6', 0.07, 0.4, 0.55); }],
+    shield: [0.6, function (P) { P.tone(0, 0.4, 660, 640, 0.35, 'triangle', 0.5); P.tone(0, 0.45, 1330, 1320, 0.2, 'sine', 0.5); P.air(0, 0.08, 3500, 2500, 0.3); }],
+    blink: [0.4, function (P) { P.tone(0, 0.22, 500, 2400, 0.25, 'sine', 0.5); P.air(0, 0.2, 1500, 6000, 0.25, 2); }],
+    roll: [0.25, function (P) { P.air(0, 0.2, 500, 1300, 0.55, 1.2); }],
+    wave: [0.6, function (P) { P.air(0, 0.45, 500, 2600, 0.7, 1.2, 0.4); P.tone(0, 0.3, 240, 120, 0.4); }],
+    snare: [0.35, function (P) { P.tone(0, 0.1, 300, 900, 0.4, 'triangle'); P.air(0.06, 0.14, 900, 400, 0.6, 1.5); }],
+    stun: [0.6, function (P) { P.tone(0, 0.25, 140, 50, 0.9, 'triangle'); run(P, 'bell', 'B5 F#6', 0.09, 0.2, 0.35, 0.05); }],
+    rally: [0.9, function (P) { run(P, 'lead', 'G4 C5 E5', 0.09, 0.16, 0.7); P.lead(0.27, 0.35, hz(79), 0.8); }],
+    warn: [0.25, function (P) { P.tone(0, 0.09, 330, 300, 0.3, 'square'); P.tone(0.1, 0.1, 330, 300, 0.25, 'square'); }],
+    down: [0.7, function (P) { P.tone(0, 0.5, 420, 110, 0.5, 'triangle', 0.3); }],
+    fight: [0.9, function (P) { P.air(0, 0.5, 400, 5200, 0.7, 1.2, 0.3); run(P, 'lead', 'E4 B4 E5', 0.1, 0.12, 0.8, 0.1); P.tom(0.42, 0.9); }],
+    win: [3.4, function (P) { run(P, 'lead', 'G4 C5 E5', 0.13, 0.14, 0.9); P.lead(0.39, 0.36, hz(79), 1); P.lead(0.78, 0.14, hz(76), 0.8); P.lead(0.92, 1.3, hz(79), 1); [60, 64, 67].forEach(function (m) { P.pad(0.39, 1.9, hz(m), 1); }); P.bass(0.39, 0.5, hz(48), 0.7); P.bass(0.92, 1.2, hz(48), 0.7); P.kick(0.39, 0.6); P.snare(0.78, 0.4); P.kick(0.92, 0.7); run(P, 'bell', 'C6 E6 G6 C7', 0.08, 0.6, 0.35, 0.95); }],
+    lose: [2.8, function (P) { run(P, 'flute', 'E5 D5 C5', 0.36, 0.34, 0.8); P.flute(1.08, 1.1, hz(69), 0.8); [57, 60, 64].forEach(function (m) { P.pad(0, 2, hz(m - 12), 0.9); }); }],
+    level: [2, function (P) { run(P, 'bell', 'C5 E5 G5 C6 E6 G6', 0.075, 0.5, 0.6); [60, 64, 67].forEach(function (m) { P.pad(0.35, 0.9, hz(m), 0.9); }); }],
+    learn: [1.4, function (P) { run(P, 'bell', 'A5 D6 F#6 A6', 0.09, 0.5, 0.5); }],
+    coin: [0.6, function (P) { P.bell(0, 0.1, hz(88), 0.5); P.bell(0.07, 0.3, hz(93), 0.55); }],
+    chest: [1.3, function (P) { P.air(0, 0.18, 300, 700, 0.5, 3); run(P, 'bell', 'G5 B5 D6 G6', 0.09, 0.4, 0.5, 0.16); }],
+    item: [0.6, function (P) { P.tone(0, 0.1, 500, 760, 0.3, 'triangle', 0.3); P.tone(0.09, 0.16, 760, 1000, 0.3, 'triangle', 0.3); }],
+    door: [0.5, function (P) { P.air(0, 0.3, 380, 180, 0.8, 1.5, 0.3); P.tone(0.02, 0.12, 130, 80, 0.6, 'triangle'); }],
+    knock: [0.7, function (P) { [0, 0.17, 0.34].forEach(function (t) { P.tone(t, 0.09, 190, 110, 0.9, 'triangle', 0.3); P.air(t, 0.03, 1200, 800, 0.4); }); }],
+    rest: [3, function (P) { run(P, 'bell', 'G5 E5 C5 D5', 0.36, 0.7, 0.55); P.bell(1.44, 1, hz(72), 0.6); [48, 55, 64].forEach(function (m) { P.pad(0, 2.2, hz(m), 0.8); }); }],
+    greet: [0.4, function (P) { P.tone(0, 0.09, 520, 880, 0.35, 'sine', 0.2); P.tone(0.09, 0.14, 780, 1180, 0.35, 'sine', 0.2); }],
+    join: [1.2, function (P) { run(P, 'lead', 'D5 G5', 0.12, 0.12, 0.8); P.lead(0.24, 0.5, hz(83), 0.9); run(P, 'bell', 'G6 B6', 0.08, 0.4, 0.35, 0.3); }],
+    save: [0.8, function (P) { run(P, 'bell', 'C6 G6', 0.1, 0.35, 0.45); }]
+  };
+  // How loud each effect sits next to the others (1 unless it's here), and the shortest time between two of the same.
+  var MIX = { tap: 0.35, page: 0.3, hit: 0.5, ouch: 0.55, arrow: 0.4, cast: 0.4, warn: 0.3, roll: 0.45, boom: 0.6, crit: 0.7, heal: 0.5, shield: 0.5, wave: 0.55, blink: 0.4, snare: 0.5, stun: 0.6, coin: 0.5, item: 0.5, door: 0.6, greet: 0.5, save: 0.45, learn: 0.6, down: 0.6 };
+
+  // ── Working a song or an effect out into sound, once ──
+  function offline(sec) { try { return new OC(1, Math.ceil(sec * RATE), RATE); } catch (e) { return new OC(1, Math.ceil(sec * 44100), 44100); } }      // (older iPhones only take 44100)
+  function render(c) { return new Promise(function (ok, no) { c.oncomplete = function (e) { ok(e.renderedBuffer); }; var p = c.startRendering(); if (p && p.then) p.then(ok, no); }); }
+  /** To an even loudness, without ever clipping. */
+  function level(buf, rms) { var d = buf.getChannelData(0), s = 0, top = 0, i; for (i = 0; i < d.length; i++) { s += d[i] * d[i]; if (Math.abs(d[i]) > top) top = Math.abs(d[i]); } if (!top) return buf; var k = Math.min(rms ? rms / Math.sqrt(s / d.length) : 1e9, 0.92 / top); for (i = 0; i < d.length; i++) d[i] *= k; return buf; }
+  function songLen(id) { var s = SONGS[id]; return s.chords.split(' ').length * s.bar * 60 / s.bpm; }
+  // A few bars at a time, with a breath between: leaving the game never has to wait for a whole song.
+  function song(id) {
+    var s = SONGS[id], b = 60 / s.bpm, bl = s.bar * b, len = songLen(id), tail = 2, PART = Math.max(1, Math.round(4 / bl)), ch = s.chords.split(' ').map(chord), tune = bars(s), out = null, rate = RATE;
+    function part(from) {
+      if (from >= ch.length) { var c1 = offline(0.01), buf = c1.createBuffer(1, out.length, rate); buf.getChannelData(0).set(out); return level(buf, 0.12); }
+      var to = Math.min(ch.length, from + PART), c = offline((to - from) * bl + tail), P = player(c); rate = c.sampleRate; if (!out) out = new Float32Array(Math.round(len * rate));
+      for (var i = from; i < to; i++) { var t = (i - from) * bl; FEEL[s.feel](P, t, b, ch[i], i); tune[i].forEach(function (q) { if (q.n !== '-') P[s.tune](t, q.b * b, hz(midi(q.n)), 0.85); t += q.b * b; }); }
+      return render(c).then(function (buf) {      // what rings on goes under the next part, and past the end under the beginning, so the loop has no seam
+        var d = buf.getChannelData(0), at = Math.round(from * bl * rate), k; for (k = 0; k < d.length; k++) out[(at + k) % out.length] += d[k];
+        return new Promise(function (ok) { setTimeout(ok, 30); });
+      }).then(function () { return part(to); });
+    }
+    return Promise.resolve().then(function () { return part(0); });
+  }
+  function effect(id) { var q = FX[id], c = offline(q[0] + 0.3); q[1](player(c)); return render(c).then(function (b) { return level(b, 0); }); }
+
+  // ── Playing ──
+  var set = { m: 2, s: 2 }, ctx = null, gm, gs, songs = {}, order = [], fx = {}, cur = null, want = null, lastAt = {}, at = {}, on = false;
+  try { var kept = JSON.parse(localStorage.getItem(KEY) || 'null'); if (kept) ['m', 's'].forEach(function (k) { if (LEVEL[kept[k]] !== undefined) set[k] = kept[k]; }); } catch (e) { /* the usual levels */ }
+  function musicVol() { return LEVEL[set.m] * 0.55; }
+  /** Browsers only allow sound after a tap: call from one. */
+  function wake() {
+    if (!AC || !OC) return; if (!ctx) {
+      try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) { /* not here */ }      // the phone's silent switch counts, and their own music keeps playing
+      try { ctx = new AC(); } catch (e) { AC = null; return; }
+      gm = ctx.createGain(); gs = ctx.createGain(); gm.gain.value = musicVol(); gs.gain.value = LEVEL[set.s]; gm.connect(ctx.destination); gs.connect(ctx.destination);
+      var ids = Object.keys(FX), i = 0; (function next() { if (i < ids.length) { var id = ids[i++]; (fx[id] ? Promise.resolve() : effect(id).then(function (b) { fx[id] = b; })).then(function () { setTimeout(next, 15); }, next); } })();
+    }
+    if (ctx.state !== 'running' && !document.hidden) { var p = ctx.resume(); if (p && p.catch) p.catch(function () { /* next tap */ }); } on = true; change();
+  }
+  function get(id) {      // a song's loop; keeps the last few
+    if (songs[id]) { order = order.filter(function (x) { return x !== id; }).concat(id); return songs[id]; }
+    order.push(id); while (order.length > 5) { var old = order.filter(function (x) { return !cur || x !== cur.id; })[0]; order.splice(order.indexOf(old), 1); delete songs[old]; }
+    return (songs[id] = song(id).catch(function (e) { delete songs[id]; throw e; }));
+  }
+  function stopCur(sec) { if (!cur) return; var c = cur, t = ctx.currentTime; cur = null; at[c.id] = (c.from + t - c.t0) % c.len; c.g.gain.cancelScheduledValues(t); c.g.gain.setValueAtTime(c.g.gain.value, t); c.g.gain.linearRampToValueAtTime(0, t + sec); try { c.src.stop(t + sec + 0.05); } catch (e) { /* over */ } }
+  function change() {
+    if (!ctx || !on) return; var id = set.m ? want : null; if (cur && cur.id === id) return; if (!id) return stopCur(0.8);      // (what's playing goes on until the next song is ready)
+    get(id).then(function (buf) {
+      if ((set.m ? want : null) !== id || cur && cur.id === id) return; stopCur(id === 'battle' || id === 'boss' ? 0.25 : 0.8);
+      var s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime, fight = id === 'battle' || id === 'boss', from = fight ? 0 : at[id] || 0; s.buffer = buf; s.loop = true; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + (fight ? 0.05 : 0.9)); s.connect(g); g.connect(gm); s.start(t, from);
+      cur = { id: id, src: s, g: g, t0: t, from: from, len: buf.duration }; if (!fight && id !== 'title') get('battle').then(function () { if (/^(ember|cave)/.test(id)) return get('boss'); }).catch(function () { /* later */ });      // ready before they're needed
+    }, function () { /* no music here; the game goes on */ });
+  }
+  /** The song that belongs here now (null for quiet). Cheap to call every frame. */
+  function music(id) { if (id === want) return; want = id; change(); }
+  /** An effect. vol: 1 usual, less for someone else's. */
+  function play(id, vol) {
+    if (!ctx || !set.s || !fx[id] || ctx.state !== 'running') return; var t = ctx.currentTime; if (t - (lastAt[id] || -9) < 0.07) return; lastAt[id] = t;
+    var s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = fx[id]; if (/^(hit|ouch|arrow|cast|boom|roll)$/.test(id)) s.playbackRate.value = 0.92 + Math.random() * 0.16; g.gain.value = (MIX[id] || 0.8) * (vol === undefined ? 1 : vol); s.connect(g); g.connect(gs); s.start(t);
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(set)); } catch (e) { /* for now only */ } }
+  function volume(k, n) { if (LEVEL[n] === undefined) return; set[k] = n; save(); if (ctx) { gm.gain.setTargetAtTime(musicVol(), ctx.currentTime, 0.05); gs.gain.setTargetAtTime(LEVEL[set.s], ctx.currentTime, 0.02); change(); } }
+  document.addEventListener('visibilitychange', function () { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (on) { var p = ctx.resume(); if (p && p.catch) p.catch(function () { /* next tap */ }); } });
+  ['pointerup', 'keydown', 'touchend'].forEach(function (e) { document.addEventListener(e, function () { if (!ctx || ctx.state !== 'running') wake(); }, true); });
+  return { SONGS: SONGS, FX: FX, set: set, volume: volume, music: music, play: play, wake: wake, song: song, effect: effect, songLen: songLen, bars: bars, chord: chord, midi: midi, now: function () { return { on: on, state: ctx && ctx.state, want: want, cur: cur && cur.id, ready: Object.keys(fx).length, songs: order.slice() }; } };
+})();
+</script>
 <script id="tqnames">// Theraquest: the names a client can pick for their character, a first and a last from two lists (nothing is typed).
 // Used by the game, and by the check-in server through checkin/GameCatalog.js (built from this file), which keeps no others.
 // Only add names. Taking one out would make everyone who has it choose again.
@@ -2741,7 +2946,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
  * Adventure mode, a demo: a small overworld (enemies you can see, chests, a healing spring, a boss at the gate) and
  * semi-active battles: you move and fight in real time, your two companions fight on their own, enemies show their
  * big attacks before they land so you can get out of the way. Three classes: Guardian, Ranger, Mender.
- * Controls: the stick (or WASD / arrows) to move; Attack (J), skills (K, L), Guard / Roll / Blink (Space), Tea (H).
+ * Controls: the stick to move and the buttons; on a computer the keyboard and mouse (KEYS below, and Menu → Controls).
  * In battle, tap an enemy to target it, or tap a companion's card to take control of them.
  */
 (function () {
@@ -3057,8 +3262,8 @@ if (typeof module !== 'undefined') module.exports = TQSave;
       if (typeof it !== 'function') break;
       var more = it(); if (Array.isArray(more)) tk.list.splice.apply(tk.list, [tk.i + 1, 0].concat(more));
     }
-    var box = $('#say');
-    if (tk.i >= tk.list.length) { if (S.talk === tk) S.talk = null; box.className = 'hide'; actButton(); if (tk.done) tk.done(); return; }
+    var box = $('#say'); if (tk.i) snd('page'); document.body.classList.add('talk');
+    if (tk.i >= tk.list.length) { if (S.talk === tk) S.talk = null; box.className = 'hide'; document.body.classList.toggle('talk', !!S.talk); actButton(); if (tk.done) tk.done(); return; }
     var t = tk.list[tk.i];
     if (t && t.ask) {
       tk.ask = t.ask; box.className = 'asking';
@@ -3261,7 +3466,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     if (q.lantern && day() > q.lanternDay && !q.seen) { q.seen = true; out.push('(The lantern is still on the step. Still lit. Someone has been tending it. Nobody saw them do it.)'); }
     if (q.open || q.lit) { q.open = true; return say(out.concat(['A voice: Door\'s open. Kettle\'s on. Don\'t make it a thing.']), save); }
     if (q.day === day()) return say(out.concat(['(Silence.)']), save);
-    q.day = day(); var k = q.knocks || 0; q.knocks = k + 1;
+    snd('knock'); q.day = day(); var k = q.knocks || 0; q.knocks = k + 1;
     if (k === 0) out.push('(You knock. Silence. Then, faintly, movement inside. Nothing else.)');
     else if (k === 1) out.push('(You knock. A voice, muffled:) "Not today."');
     else if (q.lantern && litCount() >= 3) { q.maybe = day(); out.push('(You knock. A long pause.) "...Maybe tomorrow."'); }
@@ -3279,7 +3484,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   };
   function rest() {
     var out = [], T = MAPS[S.map].T, q = N('quiet');
-    S.flags.day = day() + 1; S.flags.lamp = 1; restAll();
+    S.flags.day = day() + 1; S.flags.lamp = 1; restAll(); snd('rest');
     ['june', 'theo', 'ruth', 'sam'].forEach(function (id) { var n = N(id); if (n.pending) { n.pending = false; n.lit = true; out.push(NIGHT[id]); } });
     if (q.maybe && day() > q.maybe && litCount() >= 4 && S.flags.road) q.lit = true;    // no announcement
     S.home = { map: S.map, at: [S.p.x / T, S.p.y / T] }; save();
@@ -3528,14 +3733,14 @@ if (typeof module !== 'undefined') module.exports = TQSave;
       S.comp = d.comp && typeof d.comp === 'object' ? d.comp : {}; S.tactic = TACTICS[d.tactic] ? d.tactic : 'balanced'; Object.keys(COMP).forEach(tuneComp); TQSkills.fit(d.hero.build, S.lvl);
       S.bag = d.items; S.story = null; S.lead = 0; S.postT = S.postT || {};
       function ready(m, x) { kitFor(m); m.max = Infinity; m.hp = x.hp >= 0 ? x.hp : 1; maxes(m); m.mp = clamp(+x.mp || 0, 0, m.mpMax); m.hp = Math.max(1, Math.round(m.hp * 100) / 100); return m; }
-      if (S.guide && S.guide.avatar) d.hero.build.look.avatar = S.guide.avatar; makeHero(d.hero.build); var me = member('hero', true, d.hero.name || d.hero.build.name || 'Keeper'); me.build = d.hero.build; S.party = [me]; ready(me, d.hero);
+      if (S.mine) d.hero.build.look.avatar = S.mine; makeHero(d.hero.build); var me = member('hero', true, d.hero.name || d.hero.build.name || 'Keeper'); me.build = d.hero.build; S.party = [me]; ready(me, d.hero);
       d.party.forEach(function (x) { if (CLASSES[x.id] && x.id !== 'hero' && S.party.length < 3) S.party.push(ready(member(x.id, false), x)); else S.lost.party.push(x); });
       S.friends = []; d.friends.forEach(function (x) { var h = cleanHero(x), m = h && S.friends.length < 2 && friendMember(h); if (m) { m.wins = x.wins || 0; S.friends.push(ready(m, x)); } else S.lost.friends.push(x); });
       var hm = spotOf(d.home); S.home = hm ? { map: hm.map, at: hm.at || MAPS[hm.map].start } : { map: 'world', at: MAPS.world.start };
       var at = spotOf(d.pos) || S.home; refreshFriends();
     } catch (e) {      // never play on (and save over) a save that didn't open properly
       CLOUD.stop = true; S.party = []; console.error(e);
-      return overlay('<h1>⚔️ Theraquest</h1><p>Your saved game is safe, but it wouldn\'t open here. Close this page and open it again. If it keeps happening, tell staff.</p>');
+      return overlay('<h1>⚔️ Emberfall</h1><p>Your saved game is safe, but it wouldn\'t open here. Close this page and open it again. If it keeps happening, tell staff.</p>');
     }
     overlay(''); nameScreen(function () { newsScreen(function () { welcomeBack(function () { enter(at.map, at.at); }); }); });
   }
@@ -3549,13 +3754,13 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     $('#svO').onclick = function () { takeOurs(ours); then(); };
   }
   function takeOurs(ours) { CLOUD.rev = ours.rev; CLOUD.cur = ours.save; writePhone({ s: ours.save, rev: ours.rev, dirty: false }); }
-  function needsUpdate() { CLOUD.stop = true; S.mode = 'title'; controls(); overlay('<h1>⚔️ Theraquest was updated</h1><p>Your progress is safe. Close this page and open it again to get the new version.</p>'); }
+  function needsUpdate() { CLOUD.stop = true; S.mode = 'title'; controls(); overlay('<h1>⚔️ Emberfall was updated</h1><p>Your progress is safe. Close this page and open it again to get the new version.</p>'); }
   function begin(ours) {      // ours: { save, rev, mine } or null when it couldn't be read
     var phone = readPhone(); CLOUD.on = true;
     if (!ours) {
       if (phone) { CLOUD.rev = phone.rev; CLOUD.cur = phone.s; return titleScreen(); }
-      overlay('<h1>⚔️ Theraquest</h1><p>Your saved game couldn\'t be reached. Check your connection.</p><button class="go" id="tRe">Try again</button>');
-      $('#tRe').onclick = function () { overlay('<h1>⚔️ Theraquest</h1><p>Loading…</p>'); window.parent.postMessage({ rdAdv: 'ready', dev: deviceId() }, '*'); }; return;
+      overlay('<h1>⚔️ Emberfall</h1><p>Your saved game couldn\'t be reached. Check your connection.</p><button class="go" id="tRe">Try again</button>');
+      $('#tRe').onclick = function () { overlay('<h1>⚔️ Emberfall</h1><p>Loading…</p>'); window.parent.postMessage({ rdAdv: 'ready', dev: deviceId() }, '*'); }; return;
     }
     if (ours.save && (TQSave.open(ours.save) || {}).newer) return needsUpdate();
     if (ours.mine && phone && phone.dirty) phone.rev = ours.rev;      // this phone wrote it: what's here only goes further
@@ -3569,7 +3774,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   function onCloud(m) {
     if (m.rdAdv === 'leave') return saveIfWalking();
     if (m.rdAdv === 'synced') { CLOUD.rev = m.rev; CLOUD.told = false; if (m.inbox) inbox(m.inbox); if (CLOUD.cur) writePhone({ s: CLOUD.cur, rev: m.rev, dirty: CLOUD.cur !== m.save }); }
-    if (m.rdAdv === 'offline' && !CLOUD.told) { CLOUD.told = true; toast('📴 Can\'t reach the game right now. Your progress is saved on this phone and will copy over when you\'re back.'); }
+    if (m.rdAdv === 'offline' && !CLOUD.told) { CLOUD.told = true; toast('📴 Can\'t reach the game right now. Your progress is saved on this device and will copy over when you\'re back.'); }
     if (m.rdAdv === 'newer') needsUpdate();
     if (m.rdAdv === 'conflict') { endRoster(); B = null; S.talk = null; S.party = []; CLOUD.stop = true; pickSave({ s: CLOUD.cur }, m, function () { CLOUD.stop = false; resume(loadSave()); }); }
   }
@@ -3593,7 +3798,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   // ── Going places ──
   var CV = {};
   function enter(id, at, quiet) {
-    var M = MAPS[id], T = M.T, pos = at || M.start;
+    var M = MAPS[id], T = M.T, pos = at || M.start; if (S.map && S.map !== id) snd('door');
     S.map = id; S.p = { x: pos[0] * T, y: pos[1] * T, face: 1, dir: M.interior ? 'back' : at && id !== 'cave' ? 'front' : 'side', moving: false, t: 0 }; S.trail = [];
     S.live = (M.spawns || []).filter(function (sp) { return !(sp.flag && S.flags[sp.flag]); }).map(function (sp, i) {
       var x = (sp.x + 0.5) * T, y = (sp.y + 0.6) * T;
@@ -3634,7 +3839,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   function act() { if (S.mode !== 'world') return; if (S.talk) { if (!S.talk.ask) nextLine(); return; } if (S.near) S.near.fn(); }
   function actButton() {
     var b = $('#actB'), lab = S.talk ? (S.talk.ask ? '' : '▶ Next') : S.near ? S.near.label : '';
-    b.classList.toggle('hide', S.mode !== 'world' || !lab);
+    b.classList.toggle('hide', S.mode !== 'world' || !lab); document.body.classList.toggle('talk', !!S.talk);
     if (lab && b.dataset.l !== lab) { b.dataset.l = lab; var i = lab.indexOf(' '); $('.ic', b).textContent = lab.slice(0, i); $('.t', b).textContent = lab.slice(i + 1); }
   }
   function useSpot(s) {
@@ -3705,11 +3910,11 @@ if (typeof module !== 'undefined') module.exports = TQSave;
       $$('[data-tab]').forEach(function (b) { b.onclick = function () { tab = b.dataset.tab; msg = ''; render(); }; });
       $$('[data-buy]').forEach(function (b) { b.onclick = function () {
         var id = b.dataset.buy, it = IT[id], pr = price(it), slot = it.type === 'charm' ? (S.worn.charm1 ? S.worn.charm2 ? '' : 'charm2' : 'charm1') : it.type; if (S.gold < pr) return;
-        S.gold -= pr; give(id); msg = 'Bought ' + it.name + '.';
+        S.gold -= pr; give(id); snd('coin'); msg = 'Bought ' + it.name + '.';
         if (it.type !== 'use' && slot && !lacks(it).length && !(it.type === 'shield' && twoHands()) && (it.type === 'charm' || !S.worn[slot] || (it.type !== 'weapon' || it.kind === IT[S.worn.weapon].kind) && ((it.atk || 0) + (it.def || 0) + (it.mdef || 0)) > ((IT[S.worn[slot]].atk || 0) + (IT[S.worn[slot]].def || 0) + (IT[S.worn[slot]].mdef || 0)))) { wear(slot, id); msg += ' You put it on.'; }
         hud(); render();
       }; });
-      $$('[data-sell]').forEach(function (b) { b.onclick = function () { var id = b.dataset.sell; if (has(id) <= wornCount(id)) return; S.bag[id]--; S.gold += TQItems.sell(id); msg = 'Sold ' + IT[id].name + '.'; hud(); render(); }; });
+      $$('[data-sell]').forEach(function (b) { b.onclick = function () { var id = b.dataset.sell; if (has(id) <= wornCount(id)) return; S.bag[id]--; S.gold += TQItems.sell(id); snd('coin'); msg = 'Sold ' + IT[id].name + '.'; hud(); render(); }; });
       $('#ovGo').onclick = function () { overlay(''); S.mode = 'world'; controls(); save(); };
     }
     render();
@@ -3767,7 +3972,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     }
     (M.chests || []).forEach(function (c) {
       if (S.opened[c.id] || Math.hypot(p.x - (c.x + 0.5) * T, p.y - (c.y + 0.5) * T) > 15) return;
-      S.opened[c.id] = 1; give('tea', c.tea); S.gold += c.gold; toast('🎁 A chest: ' + c.tea + ' Herb Tea and 🪙 ' + c.gold + '!'); hud(); save();
+      S.opened[c.id] = 1; give('tea', c.tea); S.gold += c.gold; snd('chest'); toast('🎁 A chest: ' + c.tea + ' Herb Tea and 🪙 ' + c.gold + '!'); hud(); save();
     });
     S.near = S.talk ? null : findNear(); actButton();
     if (S.talk) return;
@@ -4099,7 +4304,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   }
   var FEW = [0.34, 0.68, 1];      // enemy health when you're one, two or three
   function startBattle(foe) {
-    S.mode = 'battle'; S.near = null; actButton();
+    S.mode = 'battle'; S.near = null; actButton(); snd('fight');
     if (!S.story) { S.story = S.party; S.party = roster(); }
     var list = GROUPS[foe.g], M = MAPS[S.map]; view(null);
     B = { foe: foe, ents: [], shots: [], zones: [], later: [], fx: [], nums: [], t: 0, over: '', intro: 1.2, target: null, camX: 0,
@@ -4149,7 +4354,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     if (t.team === 'ally' && from) {
       if (t.guard > 0) counter(t, from);
       if (t.ward && t.ward.t > 0 && !t.ward.by.down && t.ward.by !== t && !opts.warded) { var half = Math.round(d / 2); d -= half; hurt(t.ward.by, half, null, { warded: true }); }
-      if (t.shield && t.shield.t > 0 && t.shield.n > 0) { var ate = Math.min(d, t.shield.n); t.shield.n -= ate; d -= ate; if (d < 1) { t.flash = 0.1; num(t.x, t.y - 28, 'Blocked', '#8fd0ff'); return 0; } d = Math.round(d); }
+      if (t.shield && t.shield.t > 0 && t.shield.n > 0) { var ate = Math.min(d, t.shield.n); t.shield.n -= ate; d -= ate; if (d < 1) { t.flash = 0.1; snd('shield', 0.7); num(t.x, t.y - 28, 'Blocked', '#8fd0ff'); return 0; } d = Math.round(d); }
     }
     if (t.team === 'ally' && t.hp - d <= 0 && !t.stood && passOf(t, 'wd_last')) { t.stood = true; d = Math.max(0, Math.ceil(t.hp) - 1); t.inv = 1; num(t.x, t.y - 40, 'Last Stand!', '#ffd54a'); }
     t.hp -= d; t.flash = 0.18;
@@ -4162,7 +4367,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     if (t.hp <= 0) {
       t.hp = 0; t.down = true; t.wind = null; t.downAt = B.t;
       if (t.team === 'foe') { if (B.target === t) B.target = null; }
-      else { num(t.x, t.y - 36, 'Down!', '#ff7a6e'); if (t === lead()) { var i = B.ents.filter(function (e) { return e.team === 'ally'; }).findIndex(function (e) { return !e.down; }); if (i >= 0) { S.lead = i; toast('You take over ' + allyList()[i].name + '.'); } } }
+      else { snd('down'); num(t.x, t.y - 36, 'Down!', '#ff7a6e'); if (t === lead()) { var i = B.ents.filter(function (e) { return e.team === 'ally'; }).findIndex(function (e) { return !e.down; }); if (i >= 0) { S.lead = i; toast('You take over ' + allyList()[i].name + '.'); } } }
     }
     if (d >= 18) S.shake = 0.15;
     return d;
@@ -4189,8 +4394,9 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     e.hidden = 0;
     return true;
   }
-  function pfx(n, x, y, o) { var a = AT[n]; B.fx.push(Object.assign({ s: n, x: x, y: y, vx: 0, vy: 0, t: 0, life: a[4] / a[7] }, o || {})); }
+  function pfx(n, x, y, o) { var a = AT[n]; fxSnd(n); B.fx.push(Object.assign({ s: n, x: x, y: y, vx: 0, vy: 0, t: 0, life: a[4] / a[7] }, o || {})); }
   function shoot(e, tx, ty, kind, dmg, extra) {
+    snd(kind === 'arrow' ? 'arrow' : 'cast', e === lead() ? 1 : 0.6);
     var n = norm(tx - e.x, ty - (e.y - 8)), sp = kind === 'arrow' ? 230 : kind === 'bolt' ? 170 : 110;
     B.shots.push(Object.assign({ x: e.x + e.face * 4, y: e.y - 9, vx: n.x * sp, vy: n.y * sp, dmg: dmg, team: e.team, kind: kind, life: 1.2, from: e, r: kind === 'shard' ? 4 : 3 }, extra || {}));
   }
@@ -4289,9 +4495,9 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     var D = CLASSES[e.cls].dodge;
     if (e.down || e.stun > 0 || e.cd.dodge > 0 || e.dash) return false;
     e.cd.dodge = D.cd; if (passOf(e, 'mk_quick')) e.quick = 3;
-    if (D.id === 'guard') { e.guard = 0.7; return true; }
+    if (D.id === 'guard') { e.guard = 0.7; snd('shield', 0.7); return true; }
     var f = nearest(e, foes()), n = (dx || dy) ? norm(dx, dy) : f ? norm(e.x - f.x, e.y - f.y) : { x: -e.face, y: 0 };
-    if (D.id === 'roll') { e.dash = { vx: n.x * 190, vy: n.y * 190, t: 0.24 }; e.inv = 0.32; setAct(e, 'roll', 1.1); }
+    if (D.id === 'roll') { e.dash = { vx: n.x * 190, vy: n.y * 190, t: 0.24 }; e.inv = 0.32; setAct(e, 'roll', 1.1); snd('roll', e === lead() ? 1 : 0.5); }
     else { pfx('x_blink', e.x, e.y - 14); e.x += n.x * 52; e.y += n.y * 52; keepIn(e); e.inv = 0.25; pfx('x_blink', e.x, e.y - 14); }
     return true;
   }
@@ -4435,7 +4641,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
       if (f.ai.phase === 2) { f.big = true; f.wind = { t: 0, total: 0.7, shape: { type: 'circle', x: f.x, y: f.y, r: 22 }, kind: 'shards' }; }
       else { f.big = false; f.wind = { t: 0, total: w, shape: { type: 'circle', x: f.x, y: f.y, r: F.reach }, kind: 'sweep' }; }
     }
-    f.face = t.x >= f.x ? 1 : -1;
+    f.face = t.x >= f.x ? 1 : -1; if (f.wind) snd('warn');
   }
   function strike(f) {
     var W = f.wind, F = f.F; f.wind = null; f.cd.atk = F.cd * rnd(0.8, 1.25); f.anim = 0.25; f.post = 0.45;
@@ -4524,7 +4730,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   }
 
   function win() {
-    B.over = 'win'; endStream('win');
+    B.over = 'win'; endStream('win'); snd('win');
     B.ents.forEach(function (e) { if (e.team === 'ally' && e.m && e.m.friend && !e.down && emoteOf(e.m)) B.nums.push({ x: e.x, y: e.y - 24, s: emoteOf(e.m), col: '#fff', t: -0.6 }); });
     var xp = 0, gold = 0;
     var got = {};      // what they leave behind; experience shrinks when they're well below you
@@ -4554,7 +4760,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     }, f.flag === 'knot' ? 1900 : 1000);
   }
   function lose() {
-    B.over = 'lose'; endStream('lose'); var top = Math.max.apply(null, B.ents.filter(function (e) { return e.team === 'foe'; }).map(function (e) { return e.lv; }));
+    B.over = 'lose'; endStream('lose'); snd('lose'); var top = Math.max.apply(null, B.ents.filter(function (e) { return e.team === 'foe'; }).map(function (e) { return e.lv; }));
     setTimeout(function () {
       var home = S.home || { map: 'world', at: MAPS.world.start };
       overlay('<h1>Your party needs a breather</h1><p>Everyone wakes up back in ' + esc(MAPS[home.map].name) + ', rested. ' + (top > S.lvl ? 'They were level ' + top + ' and you\'re level ' + S.lvl + '. A few more wins against easier enemies, or better gear from a shop, will make a big difference.' : 'Tip: when a red shape appears under an enemy, move out of it (or Guard / Roll / Blink) before it fills.') + '</p><button class="go" id="ovGo">Continue</button>');
@@ -4571,7 +4777,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   function finish() {
     S.mode = 'done'; controls(); save();
     overlay('<h1>To be continued… 🎉</h1><p>You helped Emberfall find its light, and toppled the Stone Golem, as a <b>' + CLASSES[S.party[0].cls].name + '</b>: ' + S.wins + ' battles won, level ' + S.lvl + ', 🪙 ' + S.gold + '.</p>' +
-      '<p>The ships of Saltmere are ready to sail. The next part of Theraquest is coming.</p>' +
+      '<p>The ships of Saltmere are ready to sail. The next part of Emberfall is coming.</p>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="go" id="ovKeep">Keep exploring</button>' +
       (window.RD_ADV_GATE ? '<button class="go alt" id="ovOut">Back to my yard</button>' : '') + '</div>');
     if ($('#ovOut')) $('#ovOut').onclick = function () { window.parent.postMessage({ rdAdv: 'close' }, '*'); };
@@ -4730,14 +4936,14 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   // ── The cards at the top, the buttons ──
   function hud() {
     var h = $('#hud');
-    if (S.mode === 'select' || !S.party.length) { h.innerHTML = '<div class="info" style="flex:1;text-align:left;font-size:14px">⚔️ Theraquest</div>'; return; }
+    if (S.mode === 'select' || !S.party.length) { h.innerHTML = '<div class="info" style="flex:1;text-align:left;font-size:14px">⚔️ Emberfall</div>'; return; }
     var ents = B ? allyList() : null;
     h.innerHTML = S.party.map(function (m, i) {
       var C = CLASSES[m.cls], en = ents && ents[i], hp = en ? en.hp : m.hp, mp = en ? en.mp : m.mp;
       return '<div class="pc' + (B && i === S.lead ? ' me' : '') + (hp <= 0 ? ' down' : '') + '" data-pc="' + i + '"><div class="nm">' + C.icon + ' ' + esc(firstOf(m)) + ' <span style="opacity:.7;font-weight:500">' + C.name + '</span></div>' +
         '<div class="bar hp"><i style="width:' + Math.max(0, hp / m.max * 100) + '%"></i></div><div class="bar mp"><i style="width:' + (mp / m.mpMax * 100) + '%"></i></div></div>';
     }).join('') + '<div class="info"><div>Lv ' + S.lvl + '</div><div>🪙 ' + S.gold + '</div><div>🎒 ' + supplies() + '</div>' + (S.boost && S.boost.until > Date.now() ? '<div style="color:#ffd54a">✨ 2× ' + Math.ceil((S.boost.until - Date.now()) / 60000) + 'm</div>' : '') + '</div>';
-    $$('[data-pc]', h).forEach(function (el) { el.onclick = function () { if (!B || B.replica) return; var i = +el.dataset.pc, e = allyList()[i]; if (e && !e.down) { S.lead = i; B.target = null; toast('You\'re controlling ' + e.name + ' (' + CLASSES[e.cls].name + ').'); controls(); hud(); } }; });
+    $$('[data-pc]', h).forEach(function (el) { el.onclick = function () { if (!B || B.replica) return; leadIs(+el.dataset.pc); }; });
   }
   var hudT = 0;
   function controls() {
@@ -4746,7 +4952,9 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     $$('#btns .b[data-a]').forEach(function (b) { b.classList.toggle('hide', !battle); });
     $('#menuB').classList.toggle('hide', S.mode !== 'world'); $('#menuB').classList.toggle('dot', !!(PARTY.inbox && PARTY.inbox.asks && PARTY.inbox.asks.length && S.flags && S.flags.summon) || S.mode === 'world' && toSpend());
     actButton();
-    $('#hint').textContent = battle ? 'Tap an enemy to target it. Tap a card at the top to switch who you control.' : S.mode === 'world' ? 'Move with the stick (or WASD). 💬 (or E) by people, doors and signs. ☰ Menu (or M) to save anywhere.' : '';
+var desk = DESK.on;
+    $('#hint').textContent = battle ? (desk ? 'Click an enemy to attack it. WASD to move. Tab: next enemy.' + (S.party.length + (S.friends || []).length > 1 ? ' F: control someone else.' : '') : 'Tap an enemy to target it. Tap a card at the top to switch who you control.')
+      : S.mode === 'world' ? (desk ? 'WASD, arrow keys or click to walk. E to talk. M for the menu.' : 'Move with the stick. 💬 by people, doors and signs. ☰ Menu to save anywhere.') : '';
     if (!C) return;
     [0, 1].forEach(function (i) { var b = $('[data-a="s' + i + '"]'), sk = C.skills[i]; b.classList.toggle('hide', !sk); if (!sk) return; $('.ic', b).textContent = sk.ic; $('.t', b).textContent = sk.name; b.title = sk.name + ': ' + sk.tip + ' (' + sk.mp + ' MP)'; });
     var d = $('[data-a="dodge"]'); $('.ic', d).textContent = C.dodge.ic; $('.t', d).textContent = C.dodge.name;
@@ -4770,7 +4978,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     if (a === 'atk') me.auto = true;
   }
   $('#actB').addEventListener('pointerdown', function (ev) { ev.preventDefault(); act(); });
-  function saveHere() { if (S.mode !== 'world' || S.talk) return; save(true); toast('💾 Saved right here. Pick Continue on the title screen to come back.'); }
+  function saveHere() { if (S.mode !== 'world' || S.talk) return; save(true); snd('save'); toast('💾 Saved right here. Pick Continue on the title screen to come back.'); }
   $('#saveB').addEventListener('pointerdown', function (ev) { ev.preventDefault(); saveHere(); });
   $('#partyB').addEventListener('pointerdown', function (ev) { ev.preventDefault(); partyScreen(); });
   $('#menuB').addEventListener('pointerdown', function (ev) { ev.preventDefault(); menuScreen(); });
@@ -4790,36 +4998,110 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     function end(e) { if (e.pointerId !== id) return; id = null; knob.style.transform = ''; IN.jx = 0; IN.jy = 0; }
     joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
   })();
-  var KEYMAP = { j: 'atk', k: 's0', l: 's1', ' ': 'dodge', h: 'item', e: 'act', enter: 'act' };
+  // ── On a computer: keyboard and mouse. On when there's a mouse and room for it; a touch goes back to the stick. ──
+  var DESK = { on: false, seen: '', ovAt: 0 };      // seen: what they last used, 'mouse' (or keys) or 'touch'
+  function deskMode() {
+    var on = window.innerWidth >= 700 && (DESK.seen === 'mouse' || !DESK.seen && !!window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
+    if (on === DESK.on) return; DESK.on = on; document.body.classList.toggle('desk', on); if (cv.width) resize(); controls();
+  }
+  function using(w) { if (w !== DESK.seen) { DESK.seen = w; deskMode(); } }
+  ['pointerdown', 'pointermove'].forEach(function (t) { window.addEventListener(t, function (e) { if (e.pointerType === 'touch' || e.pointerType === 'mouse') using(e.pointerType); }, true); });
+  window.addEventListener('resize', deskMode);
+  var KEYMAP = { j: 'atk', '1': 's0', k: 's0', '2': 's1', l: 's1', ' ': 'dodge', q: 'item', h: 'item', r: 'run', e: 'act', enter: 'act' };
+  var MENUKEYS = { i: 'items', g: 'equip', k: 'skills', c: 'status', p: 'party' }, ARROWS = { arrowup: [0, -1], arrowdown: [0, 1], arrowleft: [-1, 0], arrowright: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
+  function shown(el) { return !el.disabled && el.offsetParent !== null; }
+  /** Moves the highlight to the nearest button that way. */
+  function stepFocus(box, d) {
+    var all = $$('button, select', box).filter(shown), a = document.activeElement, best = null, bd = 1e9; if (!all.length) return;
+    if (all.indexOf(a) < 0) best = $$('.go:not(.alt), .tstart', box).filter(shown)[0] && d[1] < 0 ? all[all.length - 1] : all[0];
+    else { var r = a.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      all.forEach(function (b) { if (b === a) return; var q = b.getBoundingClientRect(), dx = clamp(x, q.left, q.right) - x, dy = clamp(y, q.top, q.bottom) - y, on, off;
+        if (d[0]) { on = (q.left + q.width / 2 - x) * d[0]; off = Math.abs(dy); if (on < 4 || off > r.height) return; } else { on = (q.top + q.height / 2 - y) * d[1]; off = Math.abs(dx); if (on < 4) return; }
+        var c = on + off * 2; if (c < bd) { bd = c; best = b; } }); }
+    if (best) { best.focus(); if (best.scrollIntoView) best.scrollIntoView({ block: 'nearest' }); }
+  }
+  function overlayKeys(k, e) {      // a screen is open: arrows (or WASD) move the highlight, Enter, Space or E picks, Esc goes back
+    var o = $('#ovl'), a = document.activeElement, on = a && a !== o && o.contains(a) ? a : null;
+    if (on && on.tagName === 'SELECT') { if (k === 'arrowleft' || k === 'arrowright') return; if (k === 'enter' || k === ' ') { if (on.showPicker) try { on.showPicker(); e.preventDefault(); } catch (x) { /* it opens by itself */ } return; } }
+    if (ARROWS[k]) { stepFocus(o, ARROWS[k]); return e.preventDefault(); }
+    if (k === 'escape' || k === 'm' && MENU.open) { var bk = ['#ovGo', '#lvNo', '#wBack', '#nwNo', '#ovKeep'].map(function (q) { return $(q); }).filter(function (x) { return x && shown(x); })[0]; if (bk && k === 'escape') bk.click(); else if (MENU.open) closeMenu(); return e.preventDefault(); }
+    if (k === 'enter' || k === ' ' || k === 'e') { e.preventDefault(); if (e.repeat || Date.now() - DESK.ovAt < 350) return;      // (not from the key that was still down when it opened)
+      var go = on && on.tagName === 'BUTTON' ? on : $$('.go:not(.alt), .tstart', o).filter(shown)[0]; if (go) go.click(); }
+  }
   window.addEventListener('keydown', function (e) {
-    var k = e.key.toLowerCase(); IN.keys[k] = true;
-    if ((k === 'm' || k === 'escape') && !e.repeat) { if (MENU.open && k === 'escape') { var bk = $('#ovGo'); if (bk) bk.click(); else closeMenu(); } else if (S.mode === 'world' && !S.talk) menuScreen(); e.preventDefault(); return; }
-    if (MENU.open && /^arrow(up|down)$/.test(k)) { var bs = $$('#ovl button:not(:disabled)'), at = bs.indexOf(document.activeElement); (bs[(at + (k === 'arrowdown' ? 1 : -1) + bs.length) % bs.length] || bs[0]).focus(); e.preventDefault(); return; }
-    if (KEYMAP[k] && !e.repeat) { if (k === 'j') IN.atk = true; press(KEYMAP[k]); e.preventDefault(); }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key.toLowerCase(), typing = /^(INPUT|TEXTAREA)$/.test(e.target.tagName || ''); if (typing && k !== 'escape') return; using('mouse');
+    if ($('#ovl').innerHTML) return overlayKeys(k, e);
+    if (S.talk) {
+      if (S.talk.ask) { var say0 = $('#say'), at = document.activeElement; if (/^[1-9]$/.test(k)) pick(+k - 1); else if (ARROWS[k]) stepFocus(say0, ARROWS[k]); else if (/^(enter| |e)$/.test(k) && !e.repeat && say0.contains(at) && at.dataset.c) pick(+at.dataset.c); }
+      else if (/^(enter| |e|j)$/.test(k) && !e.repeat) nextLine();
+      if (k.length === 1 || /^(arrow|enter)/.test(k)) e.preventDefault(); return;
+    }
+    IN.keys[k] = true;
+    if (S.mode === 'world' && !e.repeat) { if (k === 'm' || k === 'escape') { menuScreen(); return e.preventDefault(); } if (MENUKEYS[k]) { menuScreen(); var mb = $('[data-cmd="' + MENUKEYS[k] + '"]'); if (mb) mb.click(); return e.preventDefault(); } }
+    if (S.mode === 'battle' && B) {
+      if (k === 'tab') { var fs = foes(); if (fs.length) B.target = fs[(fs.indexOf(B.target) + 1) % fs.length]; return e.preventDefault(); }
+      if (k === 'f' && !e.repeat) { nextAlly(); return e.preventDefault(); }
+    }
+    if (KEYMAP[k]) { if (!e.repeat) { if (k === 'j') IN.atk = true; press(KEYMAP[k]); } e.preventDefault(); }
     if (k.indexOf('arrow') === 0) e.preventDefault();
   });
   window.addEventListener('keyup', function (e) { var k = e.key.toLowerCase(); IN.keys[k] = false; if (k === 'j') IN.atk = false; });
+  window.addEventListener('blur', function () { IN.keys = {}; IN.atk = false; IN.go = null; });      // no key stays stuck down
+  function nextAlly() { if (B.replica) return; var l = allyList(); for (var n = 1; n < l.length; n++) { var i = (S.lead + n) % l.length; if (!l[i].down) return leadIs(i); } }
+  function leadIs(i) { var e = allyList()[i]; if (!e || e.down) return; S.lead = i; B.target = null; toast('You\'re controlling ' + e.name + ' (' + CLASSES[e.cls].name + ').'); controls(); hud(); }
   function readInput() {
     var kx = (IN.keys.d || IN.keys.arrowright ? 1 : 0) - (IN.keys.a || IN.keys.arrowleft ? 1 : 0), ky = (IN.keys.s || IN.keys.arrowdown ? 1 : 0) - (IN.keys.w || IN.keys.arrowup ? 1 : 0);
     IN.x = kx || IN.jx || 0; IN.y = ky || IN.jy || 0;
+    if (IN.go) walkTo(kx || ky || IN.jx || IN.jy);
   }
-  // tap an enemy to target it
+  /** Click to walk: toward where they clicked (or the mouse, while it's held), stopping there or at a wall. A click on someone talks to them. */
+  function walkTo(stop) {
+    var w = IN.go, p = S.p; if (stop || S.mode !== 'world' || S.talk || !p || w.map !== S.map) { IN.go = null; return; }
+    if (w.down && now - w.down > 0.25) w.held = true;
+    if (w.held) { var c = spot(w.ex, w.ey); w.x = c.x; w.y = c.y; }
+    var dx = w.x - p.x, dy = w.y - p.y, n = S.near, hit = !w.held && n && Math.abs(n.x - w.x) < 24 && w.y - n.y > -14 && w.y - n.y < 62;
+    w.stuck = w.px !== undefined && Math.hypot(p.x - w.px, p.y - w.py) < 0.15 ? (w.stuck || 0) + 1 : 0; w.px = p.x; w.py = p.y;
+    if (hit) { IN.go = null; return act(); }
+    if (Math.hypot(dx, dy) < 5 || w.stuck > 20 && !w.held) { if (!w.held) IN.go = null; return; }
+    IN.x = dx; IN.y = dy;
+  }
+  function spot(ex, ey) { var r = cv.getBoundingClientRect(); return { x: (ex - r.left) / r.width * VW + S.cam.sx - VW / 2, y: (ey - r.top) / r.height * VH + S.cam.sy - VH / 2 }; }
+  // tap an enemy to target it; with a mouse, a click also attacks (hold to keep going), and the right button is the first skill
   cv.addEventListener('pointerdown', function (e) {
+    var mouse = e.pointerType === 'mouse';
     if (S.mode === 'world' && S.talk) return nextLine();
+    if (S.mode === 'world' && mouse && !e.button && S.cam) { var c = spot(e.clientX, e.clientY); IN.go = { map: S.map, x: c.x, y: c.y, ex: e.clientX, ey: e.clientY, held: false, down: now }; return; }
     if (S.mode !== 'battle' || !B) return;
+    if (mouse && e.button === 2) return press('s0');
     var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * VW + B.camX, y = (e.clientY - r.top) / r.height * VH - (VH > 180 ? (VH - 180) / 2 : 0);
     var best = null, bd = 30; foes().forEach(function (f) { var d = Math.hypot(f.x - x, f.y - 10 - y); if (d < bd) { bd = d; best = f; } });
-    if (best) { B.target = best; toast('Target: ' + best.name + ', level ' + best.lv + (heroHas('gn_lore') ? '. May leave: ' + (TQItems.DROPS[best.kind] || []).map(function (q) { return IT[q[0]].name; }).join(', ') : '')); }
+    if (best && best !== B.target) { B.target = best; toast('Target: ' + best.name + ', level ' + best.lv + (heroHas('gn_lore') ? '. May leave: ' + (TQItems.DROPS[best.kind] || []).map(function (q) { return IT[q[0]].name; }).join(', ') : '')); }
+    if (mouse && !e.button) { IN.atk = true; press('atk'); }
   });
+  cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  window.addEventListener('pointermove', function (e) { var w = IN.go; if (!w || !w.down) return; w.ex = e.clientX; w.ey = e.clientY; });
+  ['pointerup', 'pointercancel'].forEach(function (t) { window.addEventListener(t, function (e) { if (e.pointerType !== 'mouse') return; IN.atk = false; if (IN.go) { IN.go.down = 0; if (IN.go.held) IN.go = null; } }); });
+  function keysScreen() {
+    var r = function (k, t) { return '<b>' + k + '</b><span>' + t + '</span>'; };
+    win1('⌨️ Controls', '<div class="keys"><h2>Out and about</h2>' + r('W A S D', 'Walk (or the arrow keys)') + r('Click', 'Walk there, or talk to someone') + r('E', 'Talk, open, read on (or Enter)') + r('M or Esc', 'Menu') + r('I G K C P', 'Items, Equip, Skills, Status, Party') +
+      '<h2>In a fight</h2>' + r('Click or J', 'Attack. Click an enemy to pick it, hold to keep going') + r('1 and 2', 'Your skills (right-click is the first one)') + r('Space', 'Guard, roll or blink') + r('Q', 'Bag') + r('Tab', 'Next enemy') + r('F', 'Control someone else in your party') + r('R', 'Run away') +
+      '<h2>In menus</h2>' + r('Arrows', 'Move the highlight') + r('Enter', 'Pick') + r('Esc', 'Back') + '</div>');
+  }
 
   function toast(m) {
     var box = $('#toasts'), t = document.createElement('div'); t.className = 'toast'; t.textContent = m; box.appendChild(t);
     while (box.children.length > 3) box.firstChild.remove();
     setTimeout(function () { t.remove(); }, 3200);
   }
-  function overlay(html) { var o = $('#ovl'); o.className = html ? 'ov' : ''; o.innerHTML = html; if (!html) o.onclick = null; }
+  /** The highlighted button's own mark (its id, or its data- name), to find it again when a screen is drawn again. */
+  function markOf(a) { if (a.id) return '#' + a.id; var d = Array.prototype.filter.call(a.attributes, function (t) { return t.name.indexOf('data-') === 0; })[0]; return d ? '[' + d.name + '="' + String(d.value).replace(/"/g, '') + '"]' : ''; }
+  function overlay(html) { var o = $('#ovl'), was = document.activeElement, mk = html && DESK.on && was && was !== o && o.contains(was) ? markOf(was) : '';
+    if (html && !o.innerHTML) DESK.ovAt = Date.now(); if (html) IN.go = null;
+    if (mk) Promise.resolve().then(function () { var b = $(mk, o); if (!b) return; if (shown(b)) b.focus(); else DESK.ovAt = Date.now(); });      // (gone grey: a key still being pressed shouldn't go on to the next thing)
+    o.className = html ? 'ov' : ''; o.innerHTML = html; if (!html) o.onclick = null; }
 
-  // ── The title screen: Theraquest over a countryside that pans past (sky, clouds, mountains, hills, trees, a fence),
+  // ── The title screen: Emberfall over a countryside that pans past (sky, clouds, mountains, hills, trees, a fence),
   //    with the party walking along the lane. Drawn small and scaled up, like the rest of the game. ──
   var TITLE = null;
   // On a phone, on its own (the demo), the game asks for full screen when you press Start.
@@ -4829,8 +5111,10 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   }
   function titleScreen() {
     S.mode = 'title'; S.party = []; B = null; controls(); hud();
-    overlay('<canvas id="tcv"></canvas><div class="tt"><h1>Theraquest</h1><div class="sub">A lantern, a road, and whoever comes along.</div></div>' +
-      '<button class="tstart" id="tGo" aria-label="Start"><i></i>Start</button>');
+    overlay('<canvas id="tcv"></canvas><div class="tt"><h1>Emberfall</h1><div class="sub">A lantern, a road, and whoever comes along.</div></div>' +
+      '<button class="tstart" id="tGo" aria-label="Start"><i></i>Start</button><button class="tsnd" id="tSnd"></button>');
+    var quiet = function () { return !TQSound.set.m && !TQSound.set.s; }, sb = $('#tSnd'), face0 = function () { sb.textContent = quiet() ? '🔇' : '🔊'; sb.setAttribute('aria-label', quiet() ? 'Sound is off. Turn it on' : 'Sound is on. Turn it off'); }; face0();
+    sb.onclick = function () { var n = quiet() ? 2 : 0; TQSound.volume('m', n); TQSound.volume('s', n); face0(); };
     $('#ovl').classList.add('title');
     TITLE = { c: $('#tcv'), t: 0 };
     var saved = loadSave();
@@ -4950,7 +5234,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     var W0 = S.guide ? 'spear' : 'sword', K0 = TQSkills, b = { name: S.guide ? '' : TQNames.random(HERO_NAME), sv: 2, st: K0.startSt(W0), weapon: W0, move: 'roll', known: [], pass: [], resp: 0,
       look: { body: LOOKOPT.body[0], hair: LOOKOPT.hair[1], skin: LOOKOPT.skin[1], style: 'messy', outfit: 'tunic', build: 'neutral' } }, base = K0.startSt(W0);
     function arm(w) { var was = base; base = K0.startSt(w); K0.AB.forEach(function (k) { b.st[k] += base[k] - was[k]; }); b.weapon = w; b.free = [K0.FIRST[w]]; b.skills = b.free.slice(); }
-    arm(W0); if (S.guide && S.guide.avatar) b.look.avatar = S.guide.avatar;
+    arm(W0); if (S.mine) b.look.avatar = S.mine;
     function left0() { return K0.statTotal(b, 1) - K0.sum(b.st); }
     function chip(attr, val, on, label, small) { return '<button class="chip' + (on ? ' on' : '') + '" data-' + attr + '="' + val + '">' + label + (small ? '<small>' + esc(small) + '</small>' : '') + '</button>'; }
     function render() {
@@ -4985,7 +5269,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   /** After leveling up: what there is to spend, now or later. */
   function levelUp(n, done) {
     var hm = S.party[0]; if (!n || !hm || !hm.build) return done(); var b = hm.build, K = TQSkills;
-    var ap = K.statLeft(b, S.lvl), sp = K.spLeft(b, S.lvl), can = Object.keys(SKI).filter(function (id) { return SKI[id].cost && !K.knows(b, id) && (SKI[id].tree !== 'spear' || S.guide) && !K.lacks(SKI[id], b.st, S.lvl).length && SKI[id].cost <= sp; }).slice(0, 4);
+    snd('level'); var ap = K.statLeft(b, S.lvl), sp = K.spLeft(b, S.lvl), can = Object.keys(SKI).filter(function (id) { return SKI[id].cost && !K.knows(b, id) && (SKI[id].tree !== 'spear' || S.guide) && !K.lacks(SKI[id], b.st, S.lvl).length && SKI[id].cost <= sp; }).slice(0, 4);
     overlay('<h1>Level ' + S.lvl + '!</h1><p>📜 <b>' + ap + '</b> stat point' + (ap === 1 ? '' : 's') + ' and ✨ <b>' + sp + '</b> skill point' + (sp === 1 ? '' : 's') + ' to spend.</p>' + (can.length ? '<p>You could learn: ' + can.map(function (id) { return SKI[id].ic + ' ' + esc(SKI[id].name); }).join(' · ') + '</p>' : '') +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="go" id="lvGo">Spend them</button><button class="go alt" id="lvNo">Later</button></div>');
     $('#lvNo').onclick = done; $('#lvGo').onclick = function () { done(); SKUI.who = 0; MENU.open = true; S.mode = 'sheet'; controls(); if (ap) statScreen(skillsScreen); else skillsScreen(); };
@@ -5011,7 +5295,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     if (S.talk || !(S.mode === 'world' || MENU.open)) return;
     MENU.open = true; S.mode = 'sheet'; controls();
     var F = S.flags || {}, asks = PARTY.inbox && PARTY.inbox.asks && PARTY.inbox.asks.length && F.summon;
-    var cmds = [['items', '🎒', 'Items'], ['equip', '🗡️', 'Equip'], ['skills', '✨', 'Skills'], ['status', '📜', 'Status'], ['party', '👥', 'Party']].concat(S.guide ? [['guide', '🌟', 'Guide']] : [], [['save', '💾', 'Save'], ['quit', '🚪', inFrame() ? 'Quit' : 'Title']]);
+    var cmds = [['items', '🎒', 'Items'], ['equip', '🗡️', 'Equip'], ['skills', '✨', 'Skills'], ['status', '📜', 'Status'], ['party', '👥', 'Party']].concat(S.guide ? [['guide', '🌟', 'Guide']] : [], [['sound', TQSound.set.m || TQSound.set.s ? '🔊' : '🔇', 'Sound']].concat(DESK.on ? [['keys', '⌨️', 'Controls']] : [], [['save', '💾', 'Save'], ['quit', '🚪', inFrame() ? 'Quit' : 'Title']]));
     var members = S.party.concat(S.friends || []);
     overlay('<div class="menu">' +
       '<div class="win mparty">' + members.map(function (m, i) {
@@ -5025,11 +5309,29 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     var bs = $$('.mcmdb'); (bs[MENU.at] || bs[0]).focus();
     bs.forEach(function (b, i) { b.onclick = function () { MENU.at = i; var c = b.dataset.cmd;
       if (c === 'items') itemsScreen(); else if (c === 'equip') equipScreen(); else if (c === 'skills') skillsScreen(); else if (c === 'status') sheetScreen(); else if (c === 'party') partyScreen(); else if (c === 'guide') guideScreen();
-      else if (c === 'save') { save(true); win1('💾 Save', '<p>Saved. Pick <b>Continue</b> on the title screen to come back right here.</p>'); }
-      else if (c === 'quit') win1(inFrame() ? '🚪 Quit' : '🚪 Title', '<p>' + (inFrame() ? 'Head back to your yard?' : 'Back to the title screen?') + ' Your game is saved first.</p><button class="go alt" id="mQuit">Yes</button>', function () { $('#mQuit').onclick = function () { save(); MENU.open = false; if (inFrame()) window.parent.postMessage({ rdAdv: 'close' }, '*'); else titleScreen(); }; });
+      else if (c === 'sound') soundScreen(); else if (c === 'keys') keysScreen(); else if (c === 'save') { save(true); snd('save'); win1('💾 Save', '<p>Saved. Pick <b>Continue</b> on the title screen to come back right here.</p>'); }
+      else if (c === 'quit') win1(inFrame() ? '🚪 Quit' : '🚪 Title', '<p>' + (inFrame() ? (S.direct ? 'Close the game?' : 'Head back to your yard?') : 'Back to the title screen?') + ' Your game is saved first.</p><button class="go alt" id="mQuit">Yes</button>', function () { $('#mQuit').onclick = function () { save(); MENU.open = false; if (inFrame()) window.parent.postMessage({ rdAdv: 'close' }, '*'); else titleScreen(); }; });
     }; });
     $('#ovl').onclick = function (ev) { if (ev.target === $('#ovl') || ev.target.classList.contains('menu')) closeMenu(); };
   }
+  // ── Music and sounds (sound.js has the songs and effects) ──
+  function snd(id, vol) { TQSound.play(id, vol); }
+  var FXSND = { x_hit: 'hit', x_crit: 'crit', x_steel: 'ouch', x_bolthit: 'boom', x_heal: 'heal', x_shield: 'shield', x_blink: 'blink', x_rally: 'rally', x_snare: 'snare', x_stun: 'stun', x_wave: 'wave', x_puff: 'roll' };
+  function fxSnd(n) { if (FXSND[n]) snd(FXSND[n]); }
+  function songNow() {
+    if (S.mode === 'title' || S.mode === 'select' || S.mode === 'done' || !S.map || !S.party.length) return 'title';
+    if (B && !B.over) return B.foe.flag === 'knot' || B.foe.flag === 'grudge' ? 'boss' : 'battle';
+    if (B) { if (!B.overAt) B.overAt = now; if (now - B.overAt < 3.6) return null; }      // the fanfare first
+    return S.map === 'ember' && town() === 'lit' ? 'emberlit' : TQSound.SONGS[S.map] ? S.map : 'world';
+  }
+  function soundScreen() {
+    var row = function (k, label) { return '<div class="sec"><b>' + label + '</b></div><div class="chips snds">' + ['Off', 'Low', 'Medium', 'High'].map(function (n, i) { return '<button class="chip' + (TQSound.set[k] === i ? ' on' : '') + '" data-snd="' + k + i + '" aria-pressed="' + (TQSound.set[k] === i) + '">' + n + '</button>'; }).join('') + '</div>'; };
+    win1('🔊 Sound', '<div class="sheet">' + row('m', '🎵 Music') + row('s', '🔔 Sounds') + '<p class="mini-note wrap">Kept on this device. Using headphones? Start on Low.</p></div>', function () {
+      $$('[data-snd]').forEach(function (b) { b.onclick = function () { var k = b.dataset.snd; TQSound.volume(k.charAt(0), +k.charAt(1)); soundScreen(); if (k.charAt(0) === 's') setTimeout(function () { snd('coin'); }, 90); }; });
+    });
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#ovl button'); if (b && !b.disabled && b.id !== 'tSnd') snd('tap'); }, true);
+  ['#menuB', '#partyB', '#sheetB'].forEach(function (q) { $(q).addEventListener('pointerdown', function () { snd('tap'); }); });
   function win1(title, body, wire) {      // a small window in the menu, with Back
     overlay('<div class="win wbox"><h1>' + title + '</h1>' + body + '<button class="go" id="ovGo">◀ Back</button></div>'); $('#ovl').onclick = null;
     if (wire) wire(); $('#ovGo').onclick = function () { menuScreen(); }; $('#ovGo').focus();
@@ -5040,7 +5342,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
       '<div class="sec"><b>Who gets the ' + esc(it.name) + '?</b></div><div class="chips">' + members.map(function (m, i) { return '<button class="chip" data-tea="' + i + '"' + ((it.hp ? m.hp >= m.max : m.mp >= m.mpMax) ? ' disabled' : '') + '>' + esc(m.name) + '<small>HP ' + Math.round(m.hp) + '/' + m.max + ' · MP ' + Math.round(m.mp) + '/' + m.mpMax + '</small></button>'; }).join('') + '</div>' : '<p class="mini-note">Your bag is empty. Shops and chests have more.</p>') +
       (parts.length ? '<div class="sec"><b>Found along the way</b></div>' + parts.map(function (k) { return itemRow(k, 'Sells for 🪙 ' + TQItems.sell(k), '<span>× ' + has(k) + '</span>'); }).join('') : '') + '</div>', function () {
       $$('[data-it]').forEach(function (x) { x.onclick = function () { itemsScreen(x.dataset.it); }; });
-      $$('[data-tea]').forEach(function (x) { x.onclick = function () { var m = members[+x.dataset.tea]; if (!has(id)) return; S.bag[id]--; if (it.hp) m.hp = Math.min(m.max, m.hp + healOf(it)); if (it.mp) m.mp = Math.min(m.mpMax, m.mp + it.mp); hud(); itemsScreen(id); }; });
+      $$('[data-tea]').forEach(function (x) { x.onclick = function () { var m = members[+x.dataset.tea]; if (!has(id)) return; S.bag[id]--; snd('heal'); if (it.hp) m.hp = Math.min(m.max, m.hp + healOf(it)); if (it.mp) m.mp = Math.min(m.mpMax, m.mp + it.mp); hud(); itemsScreen(id); }; });
     });
   }
   function equipScreen(slot) {
@@ -5064,7 +5366,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     function render() {
       var on = Object.keys(LIVE.all).map(function (id) { return LIVE.all[id]; });
       win1('🌟 Guide', '<div class="sheet">' + (LIVE.on ? '<div class="sec"><b>🟢 Playing right now</b><span>' + on.length + '</span></div>' + (on.map(function (k) { return '<div class="ab ro irow"><span class="an">' + esc(k.n) + '<small>Level ' + (+k.l || 1) + ' · ' + esc(placeName(k.m)) + (k.s ? ' · ⚔️ fighting' : '') + '</small></span>' + (k.s && !k.p ? '<button class="mini on" data-jump="' + esc(k.id) + '">⚔️ Jump in</button>' : '') + '</div>'; }).join('') || '<p class="mini-note">Nobody else right now.</p>') + '<div class="sec"><b>Everyone</b></div>' : '') + '<div class="tabs">' + [[30, '30 minutes'], [60, '1 hour'], [120, '2 hours']].map(function (x) { return '<button class="mini' + (mins === x[0] ? ' on' : '') + '" data-min="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '<button class="mini" data-all="1">✨ Double experience for everyone</button></div>' +
-        (list ? list.map(function (k) { return '<div class="ab ro irow"><span class="an">' + esc(k.name) + '<small>Level ' + k.lvl + ' · ' + agoText(k.ago) + (k.xp ? ' · ✨ 2× for ' + k.xp + ' min' : '') + (k.join === 'yes' ? ' · 👥 traveling with you' : k.join === 'ask' ? ' · 👥 offered' : '') + '</small></span><span class="tabs"><button class="mini" data-xp="' + esc(k.id) + '" aria-label="Double experience">✨</button><button class="mini" data-join="' + esc(k.id) + '" aria-label="Offer to travel with them">👥</button></span></div>'; }).join('') || '<p class="mini-note">Nobody has started Theraquest yet.</p>' : '<p class="mini-note">Looking for keepers…</p>') +
+        (list ? list.map(function (k) { return '<div class="ab ro irow"><span class="an">' + esc(k.name) + '<small>Level ' + k.lvl + ' · ' + agoText(k.ago) + (k.xp ? ' · ✨ 2× for ' + k.xp + ' min' : '') + (k.join === 'yes' ? ' · 👥 traveling with you' : k.join === 'ask' ? ' · 👥 offered' : '') + '</small></span><span class="tabs"><button class="mini" data-xp="' + esc(k.id) + '" aria-label="Double experience">✨</button><button class="mini" data-join="' + esc(k.id) + '" aria-label="Offer to travel with them">👥</button></span></div>'; }).join('') || '<p class="mini-note">Nobody has started Emberfall yet.</p>' : '<p class="mini-note">Looking for keepers…</p>') +
         (msg ? '<p class="why">' + esc(msg) + '</p>' : '') + '<p class="mini-note wrap">✨ double experience · 👥 offer to travel with them (they choose). Your character fights beside them on its own, at most 2 levels above theirs.</p></div>', function () {
         $$('[data-jump]').forEach(function (x) { x.onclick = function () { overlay(''); MENU.open = false; S.mode = 'world'; controls(); jumpIn(x.dataset.jump); }; });
         $$('[data-min]').forEach(function (x) { x.onclick = function () { mins = +x.dataset.min; render(); }; }); $$('[data-all]').forEach(function (x) { x.onclick = function () { ask({ op: 'guide-xp', id: 'all', mins: mins }); }; });
@@ -5111,7 +5413,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
       function redo() { TQSkills.fit(b, S.lvl); makeHero(b); allMembers().forEach(maxes); hud(); skillsScreen(); }
       $$('[data-who]').forEach(function (x) { x.onclick = function () { SKUI.who = +x.dataset.who; skillsScreen(); }; });
       $$('[data-tree]').forEach(function (x) { x.onclick = function () { SKUI.tree = x.dataset.tree; skillsScreen(); }; });
-      $$('[data-learn]').forEach(function (x) { x.onclick = function () { var id = x.dataset.learn, q = SKI[id]; if (K.spLeft(b, S.lvl) < q.cost || K.lacks(q, b.st, S.lvl).length || K.knows(b, id)) return; b.known.push(id); if (q.act && b.skills.length < 2) b.skills.push(id); if (q.pass && b.pass.length < K.slots(S.lvl)) b.pass.push(id); toast('Learned ' + q.name + '!'); redo(); }; });
+      $$('[data-learn]').forEach(function (x) { x.onclick = function () { var id = x.dataset.learn, q = SKI[id]; if (K.spLeft(b, S.lvl) < q.cost || K.lacks(q, b.st, S.lvl).length || K.knows(b, id)) return; b.known.push(id); if (q.act && b.skills.length < 2) b.skills.push(id); if (q.pass && b.pass.length < K.slots(S.lvl)) b.pass.push(id); snd('learn'); toast('Learned ' + q.name + '!'); redo(); }; });
       $$('[data-on]').forEach(function (x) { x.onclick = function () { var id = x.dataset.on, q = SKI[id], l = q.pass ? b.pass : b.skills, n = q.pass ? K.slots(S.lvl) : 2; if (l.length >= n) l.shift(); l.push(id); redo(); }; });
       $$('[data-off]').forEach(function (x) { x.onclick = function () { ['skills', 'pass'].forEach(function (k) { b[k] = b[k].filter(function (id) { return id !== x.dataset.off; }); }); redo(); }; });
       $$('[data-comp]').forEach(function (x) { x.onclick = function () { S.comp[m.cls] = [C.skills[1].id, x.dataset.comp]; tuneComp(m.cls); skillsScreen(); }; });
@@ -5166,7 +5468,8 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   // ── Sizing (upright: the picture on top, the controls under it; sideways: the controls over the picture) ──
   function resize() {
     var st = $('#stage'), land = window.matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
-    if (!land) { var w = st.parentNode.clientWidth, hh = Math.min(Math.round(w * 1.05), Math.round(window.innerHeight * 0.6)); st.style.height = hh + 'px'; }
+    if (DESK.on) st.style.height = '';
+    else if (!land) { var w = st.parentNode.clientWidth, hh = Math.min(Math.round(w * 1.05), Math.round(window.innerHeight * 0.6)); st.style.height = hh + 'px'; }
     else st.style.height = '';
     var cw = st.clientWidth, ch = st.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
@@ -5217,7 +5520,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     else if (m.t === 'out') delete LIVE.peers[m.id];
     else if (m.t === 'p' && q) { q.tx = +m.x || 0; q.ty = +m.y || 0; q.d = m.d; q.f = m.f; q.w = m.w; }
     else if (m.t === 's' && q) q.s = m.s;
-    else if (m.t === 'e' && q && EMOTES[m.k]) q.em = { k: m.k, until: now + 3 };
+    else if (m.t === 'e' && q && EMOTES[m.k]) { q.em = { k: m.k, until: now + 3 }; if (Math.hypot(q.x - S.p.x, q.y - S.p.y) < 160) snd('greet'); }
     else if (m.t === 'at' && m.p) LIVE.all[m.p.id] = m.p;
     else if (m.t === 'gone') delete LIVE.all[m.id];
     else if (m.t === 'join') guestIn(m);
@@ -5255,7 +5558,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
         cd: { atk: 0, s0: 0, s1: 0, dodge: 0 }, anim: 0, flash: 0, inv: 1, guard: 0, dr: 0, stun: 0, slow: 0, down: false, ai: { t: 0 }, t: 0, moving: false, dash: null };
       B.ents.splice(allyList().length, 0, e);
     }
-    e.remote = { at: B.t, x: 0, y: 0 }; B.guest = { e: e, id: m.id, old: old, n: 0, at: 0 }; pfx('x_level', e.x, e.y + 4); toast('🌟 ' + e.name + ' jumps into the fight!');
+    e.remote = { at: B.t, x: 0, y: 0 }; B.guest = { e: e, id: m.id, old: old, n: 0, at: 0 }; snd('join'); pfx('x_level', e.x, e.y + 4); toast('🌟 ' + e.name + ' jumps into the fight!');
   }
   function liveLeft() {      // the guide went
     if (!B || !B.guest) return; var e = B.guest.e; e.remote = null; if (!B.guest.old && !B.over) { pfx('x_blink', e.x, e.y - 14); e.down = true; B.ents = B.ents.filter(function (x) { return x !== e; }); toast('🌟 ' + e.name + ' heads off.'); } B.guest = null;
@@ -5291,7 +5594,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   function guestHears(d) {
     if (d.k === 'b' && Array.isArray(d.e) && d.e[d.me]) {
       if (!(B && B.replica)) { if (S.mode === 'battle' || !LIVE.wait || now - LIVE.wait > 20) return liveSend({ a: 'q' }); if (MENU.open || S.mode !== 'world') { overlay(''); MENU.open = false; } if (S.talk) { S.talk = null; $('#say').className = 'hide'; } }
-      LIVE.wait = 0; if (!S.story) S.story = S.party; S.lead = 0; S.mode = 'battle'; ARENA.w = clamp(+d.aw || 320, 320, 2000); ARENA.x1 = ARENA.w - 14; view(null);
+      LIVE.wait = 0; snd('join'); if (!S.story) S.story = S.party; S.lead = 0; S.mode = 'battle'; ARENA.w = clamp(+d.aw || 320, 320, 2000); ARENA.x1 = ARENA.w - 14; view(null);
       B = { replica: true, by: String(d.by || 'Keeper').replace(/[<>&"]/g, '').slice(0, 26), foe: { big: true, flag: d.fl === 'knot' || d.fl === 'grudge' ? d.fl : '' }, theme: { forest: 1, cave: 1 }[d.th] ? d.th : 'meadow', ents: [], shots: [], zones: [], later: [], fx: [], nums: [], t: B && B.replica ? B.t : 0, over: '', intro: 0, target: null, camX: 0, heard: now };
       var all = d.e.slice(0, 16).map(function (x, i) {
         if (x.f) { var fe = makeFoe(FOES[x.f] ? x.f : 'wisp', 260, 110, clamp(+x.lv || 1, 1, 99)); fe.max = +x.mx || 1; fe.i = i; return fe; }
@@ -5312,10 +5615,10 @@ if (typeof module !== 'undefined') module.exports = TQSave;
       });
       (d.cd || []).forEach(function (v, i) { B.ents[0].cd[['atk', 's0', 's1', 'dodge'][i]] = +v || 0; });
       B.shots = (d.s || []).slice(0, 30).map(function (s) { return { x: +s[0], y: +s[1], vx: +s[2], vy: +s[3], kind: s[4], look: s[5] || '', big: s[6], burn: s[7], life: 0.5 }; }); B.zones = (d.z || []).slice(0, 10).map(function (z) { return { kind: z[0], x: +z[1], y: +z[2], r: +z[3], t: +z[4] }; });
-      (d.f || []).slice(0, 14).forEach(function (p) { if (p.s && !AT[p.s]) return; var q = { vx: 0, vy: 0, t: 0, life: 0.4 }; FXKEYS.forEach(function (k) { if (p[k] !== undefined) q[k] = p[k]; }); B.fx.push(q); }); (d.n || []).slice(0, 14).forEach(function (n) { B.nums.push({ x: +n[0], y: +n[1], s: String(n[2]).slice(0, 16), col: String(n[3]), t: 0 }); });
+      (d.f || []).slice(0, 14).forEach(function (p) { if (p.s && !AT[p.s]) return; var q = { vx: 0, vy: 0, t: 0, life: 0.4 }; FXKEYS.forEach(function (k) { if (p[k] !== undefined) q[k] = p[k]; }); B.fx.push(q); if (p.s) fxSnd(p.s); }); (d.n || []).slice(0, 14).forEach(function (n) { B.nums.push({ x: +n[0], y: +n[1], s: String(n[2]).slice(0, 16), col: String(n[3]), t: 0 }); });
     }
     if (d.k === 'e' && !B.over) {
-      B.over = d.w; var by = B.by, xp = 0; (d.xp || []).slice(0, 16).forEach(function (q) { xp += Math.round((+q[0] || 0) * clamp(1 - 0.25 * Math.max(0, S.lvl - (+q[1] || 1) - 1), 0.1, 1)); }); xp = Math.min(xp, 2000);
+      B.over = d.w; snd(d.w === 'win' ? 'win' : 'lose'); var by = B.by, xp = 0; (d.xp || []).slice(0, 16).forEach(function (q) { xp += Math.round((+q[0] || 0) * clamp(1 - 0.25 * Math.max(0, S.lvl - (+q[1] || 1) - 1), 0.1, 1)); }); xp = Math.min(xp, 2000);
       setTimeout(function () {
         if (!B || !B.replica) return; if (d.w !== 'win') return leaveFight('They\'ll be back on their feet in town.');
         S.xp += xp; var up = 0; while (S.xp >= S.lvl * 40) { S.xp -= S.lvl * 40; S.lvl++; up++; }
@@ -5344,7 +5647,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     readInput();
     if ((S.mode === 'world' || S.mode === 'battle') && S.p) S.time = (S.time || 0) + dt;
     if (S.mode === 'world' && S.p) { stepMap(dt); giftTick(); }
-    liveTick(dt);
+    liveTick(dt); TQSound.music(songNow());
     if (S.mode !== 'battle' && S.map && S.p && S.party.length) stepCam(dt);
     else if (S.mode === 'battle' && B && B.replica) stepReplica(dt);
     else if (S.mode === 'battle' && B && !B.hold) stepBattle(dt);
@@ -5354,20 +5657,19 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     hudT -= dt; if (hudT <= 0 && S.mode === 'battle') { hudT = 0.12; hud(); cdButtons(); }
     requestAnimationFrame(frame);
   }
-  window.ADV = { LIVE: LIVE, IN: IN, jumpIn: jumpIn, peer: peerScreen, guide: guideScreen, cleanHero: cleanHero, takeGift: takeGift, skills: skillsScreen, stats: statScreen, tuneComp: tuneComp, makeHero: function (b) { makeHero(b); }, SKUI: SKUI, levelUp: levelUp, gearOf: gearOf, readiness: readiness, wear: wear, give: give, shop: shopScreen, S: S, B: function () { return B; }, start: startBattle, choose: choose, enter: enter, saveHere: saveHere, menu: menuScreen, party: partyScreen, PARTY: PARTY, roster: roster, inbox: inbox, sheet: sheetScreen, loadSave: loadSave, save: save, snapshot: snapshot, resume: resume, CLOUD: CLOUD, MAPS: MAPS, act: act, free: free, solid: solidCh, CV: CV, N: N, pick: pick, rest: rest, talkTo: talkTo, litCount: litCount, knock: knock, lamp: lampV };
-  window.addEventListener('keydown', function (e) { if (S.talk && S.talk.ask && /^[1-9]$/.test(e.key)) { pick(+e.key - 1); e.preventDefault(); } });   // for testing
+  window.ADV = { LIVE: LIVE, view: function () { return { w: VW, h: VH }; }, IN: IN, jumpIn: jumpIn, peer: peerScreen, guide: guideScreen, cleanHero: cleanHero, takeGift: takeGift, skills: skillsScreen, stats: statScreen, tuneComp: tuneComp, makeHero: function (b) { makeHero(b); }, SKUI: SKUI, levelUp: levelUp, gearOf: gearOf, readiness: readiness, wear: wear, give: give, shop: shopScreen, S: S, B: function () { return B; }, start: startBattle, choose: choose, enter: enter, saveHere: saveHere, menu: menuScreen, party: partyScreen, PARTY: PARTY, roster: roster, inbox: inbox, sheet: sheetScreen, loadSave: loadSave, save: save, snapshot: snapshot, resume: resume, CLOUD: CLOUD, MAPS: MAPS, act: act, free: free, solid: solidCh, CV: CV, N: N, pick: pick, rest: rest, talkTo: talkTo, litCount: litCount, knock: knock, lamp: lampV };
   ATL.onload = function () {
     defineMaps();
-    resize(); requestAnimationFrame(frame);
+    resize(); deskMode(); requestAnimationFrame(frame);
     if (!window.RD_ADV_GATE) titleScreen();
-    else if (window.parent === window) overlay('<h1>⚔️ Theraquest</h1><p>Open Theraquest from your game, out the right side of your yard, after you check in to group today.</p>');
+    else if (window.parent === window) overlay('<h1>⚔️ Emberfall</h1><p>Open Emberfall from your game, out the right side of your yard, after you check in to group today.</p>');
     else {
-      overlay('<h1>⚔️ Theraquest</h1><p>Loading…</p>');
-      window.addEventListener('message', function (e) { if (e.source === window.parent && e.data && e.data.rdAdv === 'start') { if (e.data.code) S.who = String(e.data.code).replace(/[^A-Za-z0-9]/g, '').slice(0, 12) || 'demo'; S.guide = e.data.guide || null; if (e.data.name) HERO_NAME = String(e.data.name).replace(/[<>]/g, '').slice(0, 14); inbox(e.data.inbox || null); begin(e.data.cloud || null); } else if (e.source === window.parent && e.data) onCloud(e.data); });
+      overlay('<h1>⚔️ Emberfall</h1><p>Loading…</p>');
+      window.addEventListener('message', function (e) { if (e.source === window.parent && e.data && e.data.rdAdv === 'start') { if (e.data.code) S.who = String(e.data.code).replace(/[^A-Za-z0-9]/g, '').slice(0, 12) || 'demo'; S.guide = e.data.guide || null; S.mine = (e.data.guide || e.data.staff || {}).avatar || null; S.direct = !!e.data.direct; window.focus(); if (e.data.name) HERO_NAME = String(e.data.name).replace(/[<>]/g, '').slice(0, 14); inbox(e.data.inbox || null); begin(e.data.cloud || null); } else if (e.source === window.parent && e.data) onCloud(e.data); });
       window.parent.postMessage({ rdAdv: 'ready', dev: deviceId() }, '*');
     }
   };
-  ATL.onerror = function () { overlay('<h1>⚔️ Theraquest</h1><p>The pictures didn\'t load. Close this and open it again.</p>'); };
+  ATL.onerror = function () { overlay('<h1>⚔️ Emberfall</h1><p>The pictures didn\'t load. Close this and open it again.</p>'); };
   ATL.src = ART.src;
 })();
 </script>
