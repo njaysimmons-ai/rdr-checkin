@@ -109,6 +109,8 @@
   .mparty { grid-row: 1; grid-column: 1; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
   .mrow { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 4px 2px; border-bottom: 1px solid rgba(220,228,255,.18); }
   .mrow:last-child { border-bottom: 0; }
+  .ab.ro.rd { grid-template-columns: 74px 28px 1fr; } .ab.st { grid-template-columns: 74px 34px 28px 34px 1fr; } .skr .an em { font-size: 11px; font-weight: 600; line-height: 1.3; margin-top: 2px; }
+  .pts { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .trees { flex-wrap: wrap; } .mini.on { background: #ffd54a; color: #2a1f00; } .skr .an i { font-size: 10px; font-weight: 700; color: #ffd54a; margin-left: 3px; } .skr.known { border-color: rgba(125,255,165,.55) !important; } .skr.shut .an { opacity: .72; } .ab.ro.irow .mini.on { background: #ffd54a; } div.chip { cursor: default; }
   .pickr { flex-wrap: wrap; gap: 5px; } .pickr .mini.on { background: #ffd54a; color: #2a1f00; }
   .mface canvas { width: 32px; height: 40px; image-rendering: pixelated; display: block; } .mface { grid-row: span 2; }
   .mname { font: 700 15px "Palatino Linotype", Georgia, serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mname small { color: #9fe3ff; font: 600 10px system-ui, sans-serif; }
@@ -2383,7 +2385,7 @@ locs:{
 
    type  use: from the bag (hp, mp)   weapon / body / head / hands / shield / charm: worn   part: a material, for selling (and, later, crafting)
    lv, need: what it takes to wear it. Anyone can buy it early; there are no classes, so nothing is kept from anybody.
-   atk: weapon power (6 is what you start with)   def, mdef: armor against hits and against magic   hp, mp, crit, st: added while worn
+   atk: weapon power (6 is what you start with)   def, mdef: armor against hits and against magic   hp, mp, crit, st: added while worn (needs are on the skill trees' stat scale)
    price: gold. Gear sells back for 40%, everything else for 25%. */
 var TQItems = (function () {
   var I = {
@@ -2398,27 +2400,27 @@ var TQItems = (function () {
     mana2: { type: 'use', ic: '💧', name: 'Minor Mana Potion', mp: 50, price: 45 },
     // Weapons (kind: how it's held and what your basic attack is)
     sword0: { type: 'weapon', kind: 'sword', ic: '🗡️', name: 'Training Sword', atk: 6, def: 3, lv: 1, price: 40 },
-    sword1: { type: 'weapon', kind: 'sword', ic: '🗡️', name: 'Iron Shortsword', atk: 10, def: 4, lv: 3, need: { str: 12 }, price: 140 },
-    sword2: { type: 'weapon', kind: 'sword', ic: '🗡️', name: 'Miller\'s Blade', atk: 15, def: 5, lv: 6, need: { str: 14 }, st: { str: 1 }, price: 320 },
+    sword1: { type: 'weapon', kind: 'sword', ic: '🗡️', name: 'Iron Shortsword', atk: 10, def: 4, lv: 3, need: { str: 7 }, price: 140 },
+    sword2: { type: 'weapon', kind: 'sword', ic: '🗡️', name: 'Miller\'s Blade', atk: 15, def: 5, lv: 6, need: { str: 11 }, st: { str: 1 }, price: 320 },
     bow0: { type: 'weapon', kind: 'bow', ic: '🏹', name: 'Training Bow', atk: 6, lv: 1, price: 40 },
-    bow1: { type: 'weapon', kind: 'bow', ic: '🏹', name: 'Shortbow', atk: 10, lv: 3, need: { dex: 12 }, price: 140 },
-    bow2: { type: 'weapon', kind: 'bow', ic: '🏹', name: 'Pinewatch Longbow', atk: 16, lv: 7, need: { dex: 14 }, price: 420 },
+    bow1: { type: 'weapon', kind: 'bow', ic: '🏹', name: 'Shortbow', atk: 10, lv: 3, need: { dex: 7 }, price: 140 },
+    bow2: { type: 'weapon', kind: 'bow', ic: '🏹', name: 'Pinewatch Longbow', atk: 16, lv: 7, need: { dex: 13 }, price: 420 },
     staff0: { type: 'weapon', kind: 'staff', ic: '🪄', name: 'Training Staff', atk: 6, lv: 1, price: 40 },
-    staff1: { type: 'weapon', kind: 'staff', ic: '🪄', name: 'Oak Staff', atk: 10, lv: 3, need: { int: 12 }, price: 150 },
-    staff2: { type: 'weapon', kind: 'staff', ic: '🪄', name: 'Brightwater Wand', atk: 14, lv: 6, need: { int: 14 }, mp: 10, price: 340 },
+    staff1: { type: 'weapon', kind: 'staff', ic: '🪄', name: 'Oak Staff', atk: 10, lv: 3, need: { int: 7 }, price: 150 },
+    staff2: { type: 'weapon', kind: 'staff', ic: '🪄', name: 'Brightwater Wand', atk: 14, lv: 6, need: { int: 11 }, mp: 10, price: 340 },
     spear0: { type: 'weapon', kind: 'spear', ic: '🔱', name: 'Training Spear', atk: 6, def: 2, lv: 1, price: 40 },
-    spear1: { type: 'weapon', kind: 'spear', ic: '🔱', name: 'Keeper\'s Spear', atk: 10, def: 2, lv: 3, need: { str: 12 }, price: 150 },
-    spear2: { type: 'weapon', kind: 'spear', ic: '🔱', name: 'Iron Spear', atk: 14, def: 3, lv: 5, need: { str: 13, dex: 10 }, price: 280 },
+    spear1: { type: 'weapon', kind: 'spear', ic: '🔱', name: 'Keeper\'s Spear', atk: 10, def: 2, lv: 3, need: { str: 7 }, price: 150 },
+    spear2: { type: 'weapon', kind: 'spear', ic: '🔱', name: 'Iron Spear', atk: 14, def: 3, lv: 5, need: { str: 10, dex: 8 }, price: 280 },
     // Armor
     body0: { type: 'body', ic: '👕', name: 'Plain Clothes', def: 1, lv: 1, price: 0 },
     body1: { type: 'body', ic: '🦺', name: 'Padded Vest', def: 4, hp: 10, lv: 2, price: 110 },
-    body2: { type: 'body', ic: '🧥', name: 'Traveler\'s Leathers', def: 7, lv: 4, need: { dex: 10 }, price: 280 },
-    body3: { type: 'body', ic: '👘', name: 'Apprentice Robe', def: 4, mdef: 7, mp: 15, lv: 4, need: { int: 10 }, price: 300 },
-    body4: { type: 'body', ic: '🦺', name: 'Millworker Gear', def: 10, hp: 10, lv: 7, need: { con: 12 }, price: 620 },
+    body2: { type: 'body', ic: '🧥', name: 'Traveler\'s Leathers', def: 7, lv: 4, need: { dex: 8 }, price: 280 },
+    body3: { type: 'body', ic: '👘', name: 'Apprentice Robe', def: 4, mdef: 7, mp: 15, lv: 4, need: { int: 8 }, price: 300 },
+    body4: { type: 'body', ic: '🦺', name: 'Millworker Gear', def: 10, hp: 10, lv: 7, need: { con: 11 }, price: 620 },
     head1: { type: 'head', ic: '🧢', name: 'Leather Cap', def: 2, lv: 3, price: 80 },
     head2: { type: 'head', ic: '🧢', name: 'Hunter\'s Hood', def: 3, st: { dex: 1 }, lv: 7, price: 260 },
     hands1: { type: 'hands', ic: '🧤', name: 'Work Gloves', def: 1, st: { str: 1 }, lv: 3, price: 70 },
-    shield1: { type: 'shield', ic: '🛡️', name: 'Wooden Buckler', def: 3, lv: 3, need: { con: 10 }, price: 120 },
+    shield1: { type: 'shield', ic: '🛡️', name: 'Wooden Buckler', def: 3, lv: 3, need: { con: 7 }, price: 120 },
     shield2: { type: 'shield', ic: '🛡️', name: 'Iron Shield', def: 6, lv: 7, need: { con: 12 }, price: 420 },
     ring1: { type: 'charm', ic: '💍', name: 'Copper Ring', hp: 15, lv: 3, price: 150 },
     amulet1: { type: 'charm', ic: '📿', name: 'Tin Amulet', mp: 15, lv: 3, price: 150 },
@@ -2454,6 +2456,168 @@ var TQItems = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = TQItems;
 </script>
+<script id="tqskills">/* Theraquest skills: every skill anyone can learn, from Nick's skill list. There are no classes: seven families (trees),
+   each skill with a level, the stats it takes, and what it costs in skill points. Two battle skills are equipped at a time,
+   changed only outside battle, plus two passives (three from level 15).
+
+   A save holds only skill IDs, so names, numbers and requirements can change here any time. IDs are permanent: list new
+   ones in ids.json, never reuse or remove one.
+
+   lv, need, cost: what learning it takes     on: weapons it works with (none: any)     shield: needs one worn
+   pass: a passive     mp, cd: magic and seconds between uses
+   act: what it does in battle (demo.html, ACT) with its numbers; m is damage at level 1 before stats and gear
+   ai: when companions reach for it   hit (an enemy within `at`) | heal | all | buff | guard | taunt | down | ward */
+var TQSkills = (function () {
+  var T = {
+    blade: { name: 'Blade', ic: '⚔️', stat: 'str', about: 'Sword work. Takes Strength.' },
+    marksman: { name: 'Marksman', ic: '🏹', stat: 'dex', about: 'Bow work. Takes Dexterity.' },
+    elementalist: { name: 'Elementalist', ic: '🔥', stat: 'int', about: 'Fire, ice, lightning and stone. Takes Intelligence and a staff.' },
+    warden: { name: 'Warden', ic: '🛡️', stat: 'con', about: 'Standing your ground. Takes Vitality; any weapon.' },
+    scout: { name: 'Scout', ic: '🗡️', stat: 'dex', about: 'Speed, traps and tricks. Takes Dexterity; mostly any weapon.' },
+    mender: { name: 'Mender', ic: '💚', stat: 'wis', about: 'Healing and barriers. Takes Wisdom; any weapon.' },
+    commander: { name: 'Commander', ic: '📣', stat: 'cha', about: 'Songs and orders that lift the whole party. Takes Charisma; any weapon.' },
+    general: { name: 'General', ic: '🎒', stat: '', about: 'Small things that help any build.' },
+    spear: { name: 'Spear', ic: '🔱', stat: 'str', about: 'The guides\' own line. Takes Strength and a spear.', guide: true },
+    first: { name: 'First lessons', ic: '📖', stat: '', about: 'What you knew from the start. Yours to keep, with any weapon.', old: true }
+  };
+  var I = {};
+  function add(tree, id, name, ic, lv, need, cost, o) { o.id = id; o.tree = tree; o.name = name; o.ic = ic; o.lv = lv; o.need = need; o.cost = cost; o.stat = o.stat || T[tree].stat; I[id] = o; }
+  var B = ['sword'], M = ['bow'], E = ['staff'], P = ['spear'];
+
+  add('blade', 'bl_power', 'Power Slash', '⚔️', 2, { str: 8 }, 1, { on: B, mp: 7, cd: 4, act: 'strike', m: 30, at: 44, push: 6, ai: 'hit', tip: 'One heavy slash at a single enemy.' });
+  add('blade', 'bl_arc', 'Sweeping Arc', '🌙', 4, { str: 11 }, 1, { on: B, mp: 9, cd: 5, act: 'arc', m: 24, r: 42, at: 38, ai: 'hit', tip: 'A wide arc that hits everything in front of you.' });
+  add('blade', 'bl_break', 'Guard Break', '🔨', 6, { str: 14 }, 2, { on: B, mp: 10, cd: 8, act: 'strike', m: 30, at: 44, soft: 0.2, t: 6, ai: 'hit', tip: 'Damage, and the enemy takes 20% more from everyone for 6 seconds.' });
+  add('blade', 'bl_rise', 'Rising Cut', '⤴️', 8, { str: 17 }, 2, { on: B, mp: 10, cd: 7, act: 'strike', m: 34, at: 44, stun: 1.2, stop: true, ai: 'hit', tip: 'An upward slash that stuns, and stops an attack before it lands.' });
+  add('blade', 'bl_rush', 'Blade Rush', '💨', 10, { str: 20 }, 2, { on: B, mp: 12, cd: 7, act: 'rush', m: 34, at: 120, ai: 'hit', tip: 'Dash through a line of enemies, hitting each one.' });
+  add('blade', 'bl_counter', 'Counter Stance', '↩️', 12, { str: 23 }, 2, { pass: true, tip: 'Guard or dodge a hit from something close, and you strike back.' });
+  add('blade', 'bl_whirl', 'Whirlwind', '🌪️', 14, { str: 26 }, 3, { on: B, mp: 17, cd: 11, act: 'flurry', n: 6, m: 14, r: 46, at: 40, all: true, ai: 'hit', tip: 'Spin through everything around you, six hits each.' });
+  add('blade', 'bl_exec', 'Executioner', '🎯', 17, { str: 30 }, 3, { pass: true, tip: 'You hit 40% harder when an enemy is under 30% health.' });
+  add('blade', 'bl_meteor', 'Meteor Slash', '🌠', 20, { str: 35 }, 4, { on: B, mp: 22, cd: 14, act: 'leap', m: 70, r: 46, at: 150, stun: 1.2, ai: 'hit', tip: 'Leap up and come down on everything where you land.' });
+  add('blade', 'bl_saint', 'Sword Saint', '👑', 25, { str: 42 }, 5, { pass: true, tip: 'Blade skills cost 25% less MP, and critical hits give MP back.' });
+
+  add('marksman', 'mk_aimed', 'Aimed Shot', '🎯', 2, { dex: 8 }, 1, { on: M, mp: 7, cd: 4, act: 'shot', k: 'arrow', m: 32, at: 170, ai: 'hit', tip: 'One careful, heavy arrow.' });
+  add('marksman', 'mk_double', 'Double Shot', '⏩', 4, { dex: 11 }, 1, { on: M, mp: 8, cd: 4.5, act: 'shot', k: 'arrow', m: 19, n: 2, gap: 0.16, at: 160, ai: 'hit', tip: 'Two quick arrows at one target.' });
+  add('marksman', 'mk_snare', 'Snare Arrow', '🪢', 6, { dex: 14 }, 2, { on: M, mp: 9, cd: 8, act: 'shot', k: 'arrow', m: 22, root: 2.5, slow: 5, at: 160, ai: 'hit', tip: 'An arrow that holds an enemy in place, then slows it.' });
+  add('marksman', 'mk_pierce', 'Piercing Arrow', '➳', 8, { dex: 17 }, 2, { on: M, mp: 10, cd: 6, act: 'shot', k: 'arrow', m: 32, through: true, at: 170, ai: 'hit', tip: 'Goes through every enemy in its way.' });
+  add('marksman', 'mk_quick', 'Quick Draw', '⚡', 10, { dex: 20 }, 2, { pass: true, tip: 'For 3 seconds after a dodge, your bow fires twice as fast.' });
+  add('marksman', 'mk_rain', 'Rain of Arrows', '🌧️', 12, { dex: 23 }, 3, { on: M, mp: 16, cd: 10, act: 'zone', style: 'arrows', m: 13, r: 38, t: 2.4, every: 0.4, at: 170, ai: 'hit', tip: 'Arrows pour down over an area.' });
+  add('marksman', 'mk_burst', 'Explosive Arrow', '💥', 14, { dex: 26 }, 3, { on: M, mp: 15, cd: 8, act: 'shot', k: 'fire', m: 46, splash: 34, at: 170, ai: 'hit', tip: 'Bursts where it lands.' });
+  add('marksman', 'mk_deadeye', 'Deadeye', '👁️', 17, { dex: 30 }, 3, { pass: true, tip: '15% more critical hits on enemies that are far away or slowed.' });
+  add('marksman', 'mk_storm', 'Arrow Storm', '⛈️', 20, { dex: 35 }, 4, { on: M, mp: 24, cd: 16, act: 'zone', style: 'arrows', m: 15, r: 58, t: 4, every: 0.35, at: 180, ai: 'hit', tip: 'A long barrage over a wide area.' });
+  add('marksman', 'mk_perfect', 'One Perfect Shot', '🌟', 25, { dex: 42 }, 5, { on: M, mp: 28, cd: 24, act: 'shot', k: 'arrow', m: 190, big: true, through: true, at: 200, ai: 'hit', tip: 'One extraordinary arrow. A long wait before the next.' });
+
+  add('elementalist', 'el_flame', 'Flame Burst', '🔥', 2, { int: 8 }, 1, { on: E, mp: 8, cd: 4, act: 'shot', k: 'fire', m: 29, splash: 28, at: 150, ai: 'hit', tip: 'A big fireball that bursts.' });
+  add('elementalist', 'el_frost', 'Frost Shard', '❄️', 4, { int: 11 }, 1, { on: E, mp: 8, cd: 4.5, act: 'shot', k: 'ice', m: 30, slow: 4, at: 150, ai: 'hit', tip: 'A shard of ice that slows its target.' });
+  add('elementalist', 'el_arc', 'Lightning Arc', '⚡', 6, { int: 14 }, 2, { on: E, mp: 10, cd: 5.5, act: 'chain', m: 32, n: 2, at: 140, ai: 'hit', tip: 'Lightning that jumps to a second enemy.' });
+  add('elementalist', 'el_spike', 'Stone Spike', '🪨', 8, { int: 17 }, 2, { on: E, mp: 11, cd: 7, act: 'drop', style: 'spike', wait: 0.25, m: 40, r: 18, stop: true, at: 150, ai: 'hit', tip: 'Stone erupts under an enemy and stops what it was about to do.' });
+  add('elementalist', 'el_wall', 'Fire Wall', '🧱', 10, { int: 20 }, 2, { on: E, mp: 14, cd: 10, act: 'zone', style: 'fire', m: 11, r: 36, t: 6, every: 0.6, at: 140, ai: 'hit', tip: 'A burning patch that hurts enemies crossing it for 6 seconds.' });
+  add('elementalist', 'el_blizzard', 'Blizzard', '🌨️', 12, { int: 23 }, 3, { on: E, mp: 18, cd: 12, act: 'zone', style: 'snow', m: 13, r: 48, t: 4.5, every: 0.5, slow: 1, at: 150, ai: 'hit', tip: 'An ice storm that hurts and slows everything inside.' });
+  add('elementalist', 'el_chain', 'Chain Lightning', '🌩️', 14, { int: 26 }, 3, { on: E, mp: 18, cd: 9, act: 'chain', m: 44, n: 5, at: 150, ai: 'hit', tip: 'Lightning that runs through up to five enemies.' });
+  add('elementalist', 'el_meteor', 'Meteor', '☄️', 17, { int: 30 }, 4, { on: E, mp: 26, cd: 16, act: 'drop', style: 'meteor', wait: 1.1, m: 105, r: 54, at: 170, ai: 'hit', tip: 'A falling star. It takes a moment to land.' });
+  add('elementalist', 'el_mastery', 'Elemental Mastery', '🔮', 20, { int: 35 }, 4, { pass: true, tip: 'Elementalist skills cost 20% less MP, and slows last half again as long.' });
+  add('elementalist', 'el_archmage', 'Archmage', '🧙', 25, { int: 42 }, 5, { pass: true, tip: 'Skills come back 20% sooner, and your staff\'s basic attack splits in two.' });
+
+  add('warden', 'wd_brace', 'Brace', '🛡️', 2, { con: 8 }, 1, { mp: 8, cd: 10, act: 'brace', t: 5, ai: 'guard', tip: 'Take half damage for 5 seconds.' });
+  add('warden', 'wd_bash', 'Shield Bash', '💥', 4, { con: 11, str: 8 }, 1, { shield: true, mp: 9, cd: 6, act: 'strike', m: 24, at: 42, stun: 1.6, stop: true, push: 10, stat: 'str', ai: 'hit', tip: 'Stuns, and stops an attack before it lands. Needs a shield.' });
+  add('warden', 'wd_taunt', 'Taunt', '📢', 6, { con: 14 }, 2, { mp: 9, cd: 11, act: 'taunt', t: 6, ai: 'taunt', tip: 'Every enemy comes after you for 6 seconds.' });
+  add('warden', 'wd_protect', 'Protect Ally', '🤝', 8, { con: 17 }, 2, { mp: 11, cd: 12, act: 'protect', t: 8, ai: 'ward', tip: 'For 8 seconds you take half the damage meant for whoever is hurt most.' });
+  add('warden', 'wd_iron', 'Iron Skin', '⚙️', 10, { con: 20 }, 2, { pass: true, tip: 'You take 12% less damage.' });
+  add('warden', 'wd_quake', 'Earthshaker', '🌋', 12, { con: 23, str: 16 }, 3, { mp: 16, cd: 11, act: 'around', m: 40, r: 58, stun: 1.2, push: 8, at: 46, ai: 'hit', tip: 'Slam the ground: damage and a stagger all around you.' });
+  add('warden', 'wd_guard', 'Rallying Guard', '🏰', 14, { con: 26 }, 3, { mp: 17, cd: 18, act: 'buff', who: 'party', def: 0.25, t: 10, ai: 'buff', tip: 'Your whole party takes 25% less damage for 10 seconds.' });
+  add('warden', 'wd_aegis', 'Aegis', '🔵', 17, { con: 30 }, 4, { mp: 22, cd: 20, act: 'barrier', who: 'party', amt: 46, t: 12, ai: 'buff', tip: 'A barrier over the whole party that soaks up damage.' });
+  add('warden', 'wd_last', 'Last Stand', '🕯️', 20, { con: 35 }, 4, { pass: true, tip: 'Once a battle, a hit that would drop you leaves you at 1 health.' });
+  add('warden', 'wd_unbreak', 'Unbreakable', '🗿', 25, { con: 42 }, 5, { pass: true, tip: '20% more health, and you take 10% less damage.' });
+
+  add('scout', 'sc_step', 'Quick Step', '👟', 2, { dex: 8 }, 1, { mp: 5, cd: 4, act: 'step', t: 3, ai: 'guard', tip: 'A fast dash nothing can hit, then 3 seconds of quicker attacks.' });
+  add('scout', 'sc_back', 'Backstab', '🔪', 4, { dex: 11 }, 1, { on: ['sword', 'spear'], mp: 8, cd: 5, act: 'strike', m: 25, at: 46, behind: 2, ai: 'hit', tip: 'Twice the damage from behind. Needs a blade.' });
+  add('scout', 'sc_smoke', 'Smoke Bomb', '💨', 6, { dex: 14 }, 2, { mp: 10, cd: 14, act: 'smoke', t: 3, r: 60, ai: 'guard', tip: 'Enemies lose track of you and slow down.' });
+  add('scout', 'sc_edge', 'Ember Edge', '🔸', 8, { dex: 17 }, 2, { mp: 10, cd: 14, act: 'edge', t: 8, m: 5, ai: 'buff', tip: 'For 8 seconds your basic attacks leave enemies burning.' });
+  add('scout', 'sc_trap', 'Trap', '🪤', 10, { dex: 20 }, 2, { mp: 11, cd: 9, act: 'trap', m: 46, r: 20, root: 3, at: 90, ai: 'hit', tip: 'Set a trap. The first enemy into it is hurt and held.' });
+  add('scout', 'sc_sense', 'Treasure Sense', '🔎', 12, { dex: 23 }, 2, { pass: true, tip: 'Chests you haven\'t opened shine from far away.' });
+  add('scout', 'sc_vanish', 'Vanish', '👻', 14, { dex: 26 }, 3, { mp: 14, cd: 15, act: 'vanish', t: 4, ai: 'guard', tip: 'Enemies can\'t see you for 4 seconds, and your next hit is critical.' });
+  add('scout', 'sc_shadow', 'Shadowstep', '🌑', 17, { dex: 30 }, 3, { mp: 15, cd: 9, act: 'shadow', m: 62, at: 190, ai: 'hit', tip: 'Appear behind an enemy and strike.' });
+  add('scout', 'sc_assn', 'Assassinate', '🗡️', 20, { dex: 35 }, 4, { mp: 22, cd: 16, act: 'strike', m: 60, at: 60, stunned: 2.4, ai: 'hit', tip: 'A huge hit on an enemy that is stunned, held, or hasn\'t noticed you.' });
+  add('scout', 'sc_master', 'Master Scout', '🦅', 25, { dex: 42 }, 5, { pass: true, tip: 'You travel faster, enemies leave more behind, and traps are ready sooner.' });
+
+  add('mender', 'mn_mend', 'Mend', '💚', 2, { wis: 8 }, 1, { mp: 10, cd: 5, act: 'heal', who: 'one', amt: 28, pct: 0.09, ai: 'heal', tip: 'Heals whoever is hurt most.' });
+  add('mender', 'mn_cleanse', 'Cleanse', '🫧', 4, { wis: 11 }, 1, { mp: 8, cd: 6, act: 'heal', who: 'one', amt: 12, pct: 0.04, regen: 8, t: 6, clean: true, ai: 'heal', tip: 'Clears anything slowing someone down, and heals them over 6 seconds.' });
+  add('mender', 'mn_barrier', 'Barrier', '🔷', 6, { wis: 14 }, 2, { mp: 11, cd: 8, act: 'barrier', who: 'one', amt: 52, t: 10, ai: 'ward', tip: 'A shield around whoever is hurt most.' });
+  add('mender', 'mn_rain', 'Healing Rain', '🌧️', 8, { wis: 17 }, 2, { mp: 17, cd: 10, act: 'heal', who: 'all', amt: 8, pct: 0.03, regen: 9, t: 6, ai: 'all', tip: 'Heals the whole party over 6 seconds.' });
+  add('mender', 'mn_revive', 'Revive', '🕊️', 10, { wis: 20 }, 3, { mp: 22, cd: 20, act: 'revive', pct: 0.35, ai: 'down', tip: 'Gets a downed ally back up.' });
+  add('mender', 'mn_sanct', 'Sanctuary', '⛲', 12, { wis: 23 }, 3, { mp: 20, cd: 16, act: 'sanct', r: 50, t: 8, regen: 7, def: 0.3, ai: 'all', tip: 'A safe circle: allies inside heal and take 30% less damage.' });
+  add('mender', 'mn_deep', 'Deep Reserves', '💧', 14, { wis: 26 }, 3, { pass: true, tip: '25% more MP, and it comes back faster.' });
+  add('mender', 'mn_greater', 'Greater Mend', '💖', 17, { wis: 30 }, 4, { mp: 20, cd: 8, act: 'heal', who: 'one', amt: 90, pct: 0.3, clean: true, ai: 'heal', tip: 'A very large heal that also clears anything wrong.' });
+  add('mender', 'mn_miracle', 'Miracle', '🌈', 20, { wis: 35 }, 5, { mp: 36, cd: 45, act: 'revive', pct: 0.6, all: true, ai: 'down', tip: 'Gets everyone up and heals the whole party. A long wait before the next.' });
+  add('mender', 'mn_lantern', 'Saint\'s Lantern', '🏮', 25, { wis: 42 }, 5, { pass: true, tip: 'Your healing also leaves a small barrier, and downed friends recover better after a battle.' });
+
+  add('commander', 'cm_enc', 'Encourage', '👏', 2, { cha: 8 }, 1, { mp: 7, cd: 8, act: 'buff', who: 'one', atk: 0.3, t: 8, ai: 'buff', tip: 'One ally hits 30% harder for 8 seconds. You, if you\'re alone.' });
+  add('commander', 'cm_song', 'War Song', '🎵', 4, { cha: 11 }, 1, { mp: 11, cd: 14, act: 'buff', who: 'party', atk: 0.15, t: 10, ai: 'buff', tip: 'The whole party hits 15% harder for 10 seconds.' });
+  add('commander', 'cm_intim', 'Intimidate', '😠', 6, { cha: 14 }, 2, { mp: 10, cd: 12, act: 'weaken', v: 0.25, t: 8, r: 120, ai: 'buff', tip: 'Enemies hit 25% softer for 8 seconds, and small ones hesitate.' });
+  add('commander', 'cm_haste', 'Haste March', '🥁', 8, { cha: 17 }, 2, { mp: 13, cd: 16, act: 'buff', who: 'party', spd: 0.25, t: 10, ai: 'buff', tip: 'The party moves and attacks 25% faster for 10 seconds.' });
+  add('commander', 'cm_focus', 'Focus', '🔍', 10, { cha: 20 }, 2, { mp: 12, cd: 16, act: 'buff', who: 'party', crit: 0.15, t: 10, ai: 'buff', tip: '15% more critical hits for the party for 10 seconds.' });
+  add('commander', 'cm_insp', 'Inspiring Presence', '✨', 12, { cha: 23 }, 2, { pass: true, tip: 'While you\'re standing, your party takes 7% less damage.' });
+  add('commander', 'cm_rally', 'Rally', '🚩', 14, { cha: 26 }, 3, { mp: 14, cd: 24, act: 'buff', who: 'party', give: 14, clean: true, spd: 0.1, t: 6, ai: 'buff', tip: 'Clears anything slowing the party and gives the others MP.' });
+  add('commander', 'cm_anthem', 'Heroic Anthem', '🎺', 17, { cha: 30 }, 4, { mp: 24, cd: 30, act: 'buff', who: 'party', atk: 0.3, def: 0.2, t: 12, ai: 'buff', tip: 'The party hits 30% harder and takes 20% less damage for 12 seconds.' });
+  add('commander', 'cm_gambit', 'Commander\'s Gambit', '♟️', 20, { cha: 35 }, 4, { mp: 18, cd: 18, act: 'mark', v: 0.35, t: 10, at: 220, ai: 'hit', tip: 'Mark an enemy: it takes 35% more damage from everyone for 10 seconds.' });
+  add('commander', 'cm_chorus', 'Legend\'s Chorus', '🎼', 25, { cha: 42 }, 5, { pass: true, tip: 'Your songs and orders last 40% longer.' });
+
+  add('general', 'gn_item', 'Item Mastery', '🧪', 3, { wis: 8 }, 1, { or: { cha: 8 }, pass: true, tip: 'Healing items restore 30% more.' });
+  add('general', 'gn_wind', 'Second Wind', '🌬️', 5, { con: 10 }, 2, { pass: true, tip: 'MP comes back much faster when your health is under 35%.' });
+  add('general', 'gn_lore', 'Monster Lore', '📚', 5, { int: 10 }, 1, { pass: true, tip: 'See enemies\' exact health, and what they may leave behind.' });
+  add('general', 'gn_field', 'Field Dressing', '🩹', 7, { wis: 12 }, 2, { field: true, tip: 'Outside battle: heal your whole party for 20 MP. It\'s on this screen once learned.' });
+  add('general', 'gn_escape', 'Escape Artist', '🏃', 7, { dex: 12 }, 2, { pass: true, tip: 'You nearly always get away, and nothing follows you for a while.' });
+  add('general', 'gn_swap', 'Weapon Swap', '🔄', 9, { dex: 14 }, 2, { pass: true, tip: 'Change weapons during a battle, from 🎒 Bag.' });
+  add('general', 'gn_calm', 'Battle Calm', '🍃', 12, { wis: 18 }, 3, { pass: true, tip: 'Enemies slow down for a moment after you look in your bag.' });
+
+  add('spear', 'lunge', 'Lunge', '🔱', 1, {}, 0, { on: P, mp: 9, cd: 5, act: 'rush', m: 26, at: 110, ai: 'hit', tip: 'Dash through a line of enemies, hitting every one.' });
+  add('spear', 'sweep', 'Sweep', '🌀', 2, { str: 8 }, 1, { on: P, mp: 11, cd: 7, act: 'around', m: 20, r: 46, push: 18, slow: 2.5, at: 40, ai: 'hit', tip: 'Hits everything around you, pushes it back and slows it.' });
+  add('spear', 'javelin', 'Javelin', '☄️', 3, { str: 10 }, 1, { on: P, mp: 10, cd: 6, act: 'shot', k: 'arrow', m: 24, big: true, through: true, at: 150, ai: 'hit', tip: 'A throw that goes through every enemy in its way.' });
+  add('spear', 'skyfall', 'Skyfall', '🌠', 5, { str: 13 }, 2, { on: P, mp: 17, cd: 12, act: 'leap', m: 36, r: 40, at: 130, stun: 1.4, ai: 'hit', tip: 'Leap out of reach, then land on your target and stun everything near it.' });
+  add('spear', 'brace', 'Spear Brace', '🧱', 7, { str: 16 }, 2, { on: P, mp: 12, cd: 13, act: 'brace', t: 5, back: 13, ai: 'guard', tip: 'For 5 seconds you take half damage, and whatever hits you up close gets hit back.' });
+  add('spear', 'hundred', 'Hundred Thrusts', '✴️', 10, { str: 20 }, 3, { on: P, mp: 21, cd: 15, act: 'flurry', n: 8, m: 9, r: 52, at: 44, ai: 'hit', tip: 'A storm of eight quick thrusts at whatever is in reach.' });
+
+  // From before there were trees: kept by everyone who had them, and Bram, Wren and Sol still start with these.
+  add('first', 'bash', 'Bash', '💥', 1, {}, 0, { mp: 8, cd: 5, act: 'strike', m: 24, at: 40, stun: 1.3, stop: true, push: 10, stat: 'str', ai: 'hit', tip: 'Hits hard, stuns, and stops a big attack.' });
+  add('first', 'rally', 'Rally', '📣', 1, {}, 0, { mp: 14, cd: 12, act: 'taunt', t: 5, dr: 5, stat: 'str', ai: 'taunt', tip: 'Enemies come after you, and you take half damage.' });
+  add('first', 'volley', 'Volley', '🎯', 1, {}, 0, { mp: 10, cd: 4, act: 'shot', k: 'arrow', m: 9, n: 5, fan: 0.17, at: 170, stat: 'dex', ai: 'hit', tip: 'Five arrows in a fan.' });
+  add('first', 'snare', 'Snare', '🕸️', 1, {}, 0, { mp: 12, cd: 9, act: 'zone', style: 'snare', flat: 4, r: 30, t: 6, every: 0.6, slow: 0.3, at: 90, stat: 'dex', ai: 'hit', tip: 'Slows and hurts enemies in it.' });
+  add('first', 'soothe', 'Heal', '💚', 1, {}, 0, { mp: 18, cd: 6, act: 'heal', who: 'all', amt: 26, pct: 0.12, stat: 'wis', ai: 'all', tip: 'Heals the whole party.' });
+  add('first', 'still', 'Tide', '🌊', 1, {}, 0, { mp: 15, cd: 8, act: 'around', wave: true, m: 16, r: 58, push: 26, slow: 3, at: 50, stat: 'int', ai: 'hit', tip: 'A wave of water that hurts, pushes back and slows enemies near you.' });
+
+  // ── Building a character ──
+  var BASE = 5, FREE = 6, START = { sword: { str: 2, con: 1 }, bow: { dex: 2, str: 1 }, staff: { int: 2, wis: 1 }, spear: { str: 2, dex: 1 } };
+  var FIRST = { sword: 'bl_power', bow: 'mk_aimed', staff: 'el_flame', spear: 'lunge' };       // what each weapon starts you with
+  var AB = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+  function sum(st) { return AB.reduce(function (n, k) { return n + (+st[k] || 0); }, 0); }
+  function startSt(w) { var s = {}; AB.forEach(function (k) { s[k] = BASE + (START[w][k] || 0); }); return s; }
+  /** Everything a build has had to spend on stats by a level (plus: what an older character already had beyond that). */
+  function statTotal(b, lvl) { return BASE * 6 + 3 + FREE + 3 * (lvl - 1) + (+b.plus || 0); }
+  function statLeft(b, lvl) { return Math.max(0, statTotal(b, lvl) - sum(b.st)); }
+  function free(b, id) { return (b.free || []).indexOf(id) >= 0; }
+  function knows(b, id) { return free(b, id) || (b.known || []).indexOf(id) >= 0; }
+  function spLeft(b, lvl) { return Math.max(0, 2 * (lvl - 1) - (b.known || []).reduce(function (n, id) { return n + (I[id] && !free(b, id) ? I[id].cost : 0); }, 0)); }
+  /** What's still missing: [['level', 14], ['int', 26]]. */
+  function lacks(sk, st, lvl) {
+    var o = [], need = sk.need || {}, or = sk.or && Object.keys(sk.or).some(function (k) { return st[k] >= sk.or[k]; }); if (sk.lv > lvl) o.push(['level', sk.lv]);
+    if (!or) Object.keys(need).forEach(function (k) { if ((st[k] || 0) < need[k]) o.push([k, need[k]]); }); return o;
+  }
+  function slots(lvl) { return lvl >= 15 ? 3 : 2; }
+  /** Two battle skills and up to 2 or 3 passives, all known (and still within reach after a respec). Never none. */
+  function fit(b, lvl) {
+    function ok(id) { return I[id] && knows(b, id) && (free(b, id) || !lacks(I[id], b.st, lvl).length); }
+    function uniq(x, i, l) { return l.indexOf(x) === i; }
+    b.skills = (b.skills || []).filter(ok).filter(function (id) { return I[id].act; }).filter(uniq).slice(0, 2);
+    if (!b.skills.length) b.skills = (b.free || []).filter(function (id) { return I[id] && I[id].act; }).slice(0, 2);
+    b.pass = (b.pass || []).filter(ok).filter(function (id) { return I[id].pass; }).filter(uniq).slice(0, slots(lvl)); return b;
+  }
+  /** What a companion has picked up from their families by a level. */
+  function learned(trees, lvl) { return Object.keys(I).filter(function (id) { return trees.indexOf(I[id].tree) >= 0 && I[id].lv <= lvl; }); }
+  /** A stat as a modifier: 0 at about 6, +2.5 at 10, then +1 for every 6 more. Every point counts for something. */
+  function mod(v) { return ((v <= 10 ? 8 + (v - 5) * 1.4 : 15 + (v - 10) / 3) - 10) / 2; }
+  return { T: T, I: I, AB: AB, START: START, FIRST: FIRST, FREE: FREE, sum: sum, startSt: startSt, statTotal: statTotal, statLeft: statLeft, spLeft: spLeft, knows: knows, free: free, lacks: lacks, slots: slots, fit: fit, learned: learned, mod: mod };
+})();
+if (typeof module !== 'undefined') module.exports = TQSkills;
+</script>
 <script id="tqsave">/* Theraquest saves. A save is one string, "TQ<version>:<data>", kept under the client's check-in code on our side
    (the _TheraquestSaves tab) with a copy on their phone. Rules that keep updates from ever costing progress:
 
@@ -2466,11 +2630,22 @@ if (typeof module !== 'undefined') module.exports = TQItems;
    4. Anything a version doesn't recognise is carried along untouched, never dropped.
    5. A game older than the save won't open it (it asks for a refresh), so an old page can't write over newer progress. */
 var TQSave = (function () {
-  var V = 5;
+  var V = 6;
   function o(x) { return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }
   function a(x) { return Array.isArray(x) ? x : []; }
   function newRun() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
   function rest(from, used) { var r = {}; Object.keys(from).forEach(function (k) { if (used.indexOf(k) === -1) r[k] = from[k]; }); return r; }
+
+  /** A character from before skill trees (stats 8 to 20) on the new scale (5 and up, 3 points a level). Every stat comes out
+      at least as strong as it was, and both skills stay theirs for good. Part of step 5 → 6, so never edited; also used on
+      called keepers' characters that haven't been saved since. */
+  function build6(b, lvl) {
+    b = JSON.parse(JSON.stringify(o(b))); if (b.sv === 2) return b;
+    var was = o(b.st), st = {}, n = 0; ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach(function (k) { var v = +was[k] || 8; st[k] = v <= 15 ? Math.max(5, Math.ceil(5 + (v - 8) / 1.4)) : 10 + (v - 15) * 3; n += st[k]; });
+    b.st = st; b.sv = 2; b.plus = Math.max(0, n - (39 + 3 * ((+lvl || 1) - 1)));
+    b.free = a(b.skills).slice(); var first = { sword: 'bl_power', bow: 'mk_aimed', staff: 'el_flame', spear: 'lunge' }[b.weapon]; if (first && b.free.indexOf(first) < 0) b.free.push(first);
+    b.known = []; b.pass = []; b.resp = 0; return b;
+  }
 
   // UP[n]: a version n save in, a version n + 1 save out.
   var UP = {
@@ -2496,6 +2671,17 @@ var TQSave = (function () {
       out.v = 5; it[w + '0'] = 1; it.body0 = 1;
       if (g.charm) { it.charm = 1; worn.charm1 = 'charm'; } if (g.cloak) { it.cloak = 1; worn[g.charm ? 'charm2' : 'charm1'] = 'cloak'; }
       if (+d.lvl >= 3) { it[w + '1'] = 1; it.body1 = 1; worn.body = 'body1'; if (st[{ sword: 'str', bow: 'dex', staff: 'int' }[w]] >= 12) worn.weapon = w + '1'; }
+      return out;
+    },
+    // 5 → 6 (Jan 2027): skill trees. Stats move to the new scale, the two skills they had are kept, and every level they
+    // already have comes with its stat and skill points to spend. news: the game explains it once.
+    5: function (d) {
+      var out = rest(d, []), lvl = +d.lvl || 1; out.v = 6; out.news = 6;
+      out.hero = Object.assign({}, o(d.hero)); out.hero.build = build6(out.hero.build, lvl);
+      out.friends = a(d.friends).map(function (f) { return f && f.build ? Object.assign({}, f, { build: build6(f.build, f.lvl) }) : f; });
+      // fits: gear they own and could already wear stays wearable, whatever it asks for on the new scale.
+      var st = o(o(o(d.hero).build).st), was = { sword1: { str: 12 }, sword2: { str: 14 }, bow1: { dex: 12 }, bow2: { dex: 14 }, staff1: { int: 12 }, staff2: { int: 14 }, spear1: { str: 12 }, spear2: { str: 13, dex: 10 }, body2: { dex: 10 }, body3: { int: 10 }, body4: { con: 12 }, shield1: { con: 10 }, shield2: { con: 12 } };
+      out.fits = Object.keys(was).filter(function (id) { return o(d.items)[id] > 0 && Object.keys(was[id]).every(function (k) { return +st[k] >= was[id][k]; }); });
       return out;
     }
   };
@@ -2524,7 +2710,7 @@ var TQSave = (function () {
     if (phone.rev === ours.rev) return phone.dirty ? 'phone' : 'ours';
     return phone.dirty ? 'ask' : 'ours';
   }
-  return { V: V, UP: UP, open: open, pack: pack, choose: choose, newRun: newRun };
+  return { V: V, UP: UP, open: open, pack: pack, choose: choose, newRun: newRun, build6: build6 };
 })();
 if (typeof module !== 'undefined') module.exports = TQSave;
 </script>
@@ -2551,32 +2737,28 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   var CLASSES = {
     guardian: { name: 'Guardian', ally: 'Bram', icon: '🛡️', hp: 150, mp: 40, spd: 52, body: '#3f6fc4', trim: '#c9d3df', hair: '#5a3a22', skin: '#e9b98f',
       atk: { kind: 'melee', range: 20, dmg: 15, cd: 0.55 },
-      skills: [{ id: 'bash', name: 'Bash', ic: '💥', mp: 8, cd: 5, tip: 'Shield Bash: hits hard, stuns, and stops a big attack' },
-        { id: 'rally', name: 'Rally', ic: '📣', mp: 14, cd: 12, tip: 'Rally: enemies come after you, and you take half damage' }],
+      skills: ['bash', 'rally'].map(function (id) { return TQSkills.I[id]; }), pass: [],
       dodge: { id: 'guard', name: 'Guard', ic: '🛡️', cd: 1.2 },
       about: 'The front line. Lots of health, pulls enemies onto you, and can knock a big attack out of an enemy before it lands.' },
     ranger: { name: 'Ranger', ally: 'Wren', icon: '🏹', hp: 100, mp: 45, spd: 64, body: '#3d8a4f', trim: '#a5763f', hair: '#7a3f1a', skin: '#c98e62',
       atk: { kind: 'arrow', range: 150, dmg: 11, cd: 0.6 },
-      skills: [{ id: 'volley', name: 'Volley', ic: '🎯', mp: 10, cd: 4, tip: 'Volley: five arrows in a fan' },
-        { id: 'snare', name: 'Snare', ic: '🕸️', mp: 12, cd: 9, tip: 'Snare: a trap that slows and hurts enemies in it' }],
+      skills: ['volley', 'snare'].map(function (id) { return TQSkills.I[id]; }), pass: [],
       dodge: { id: 'roll', name: 'Roll', ic: '🌀', cd: 1 },
       about: 'Fast, and fights from a distance. Keeps moving, slows groups down with traps.' },
     mender: { name: 'Mender', ally: 'Sol', icon: '✨', hp: 90, mp: 70, spd: 56, body: '#7a4fb0', trim: '#f0d77a', hair: '#2b2b38', skin: '#8d5a3b',
       atk: { kind: 'bolt', range: 120, dmg: 9, cd: 0.7 },
-      skills: [{ id: 'soothe', name: 'Heal', ic: '💚', mp: 18, cd: 6, tip: 'Heal: heals the whole party' },
-        { id: 'still', name: 'Tide', ic: '🌊', mp: 15, cd: 8, tip: 'Tide: a wave of water that hurts, pushes back and slows enemies near you' }],
+      skills: ['soothe', 'still'].map(function (id) { return TQSkills.I[id]; }), pass: [],
       dodge: { id: 'blink', name: 'Blink', ic: '✨', cd: 1.4 },
       about: 'Keeps everyone going. Heals the party and calms enemies around you, from a safe distance.' }
   };
-  // The spear line: guides only (staff with their own account). lv: the level each one opens at.
-  var SPEAR = [
-    { id: 'lunge', name: 'Lunge', ic: '🔱', mp: 9, cd: 5, lv: 1, ai: 110, tip: 'Piercing Lunge: dash through a line of enemies, hitting every one' },
-    { id: 'sweep', name: 'Sweep', ic: '🌀', mp: 11, cd: 7, lv: 1, ai: 40, tip: 'Wide Sweep: hits everything around you, pushes it back and slows it' },
-    { id: 'javelin', name: 'Javelin', ic: '☄️', mp: 10, cd: 6, lv: 3, ai: 150, tip: 'Javelin: a throw that goes through every enemy in its way' },
-    { id: 'skyfall', name: 'Skyfall', ic: '🌠', mp: 17, cd: 12, lv: 5, ai: 130, tip: 'Skyfall: leap out of reach, then land on your target and stun everything near it' },
-    { id: 'brace', name: 'Brace', ic: '🧱', mp: 12, cd: 13, lv: 7, ai: 40, tip: 'Brace: for 5 seconds you take half damage, and whatever hits you up close gets hit back' },
-    { id: 'hundred', name: 'Hundred', ic: '✴️', mp: 21, cd: 15, lv: 10, ai: 44, tip: 'Hundred Thrusts: a storm of eight quick thrusts at whatever is in reach' }
-  ];
+  // Companions pick up skills from their own families as they level with you; which two they use is your pick (S.comp).
+  var COMP = { guardian: { trees: ['warden', 'blade'], first: ['bash', 'rally'], pass: ['wd_iron', 'bl_counter', 'wd_last'] }, ranger: { trees: ['marksman', 'scout'], first: ['volley', 'snare'], pass: ['mk_quick', 'mk_deadeye'] }, mender: { trees: ['mender', 'elementalist'], first: ['soothe', 'still'], pass: ['mn_deep', 'el_mastery', 'mn_lantern'] } };
+  function compKnown(cls) { return COMP[cls].first.concat(TQSkills.learned(COMP[cls].trees, S.lvl)); }
+  function tuneComp(cls) {
+    var kn = compKnown(cls), pick = (S.comp[cls] || []).filter(function (id, i, l) { return kn.indexOf(id) >= 0 && TQSkills.I[id].act && l.indexOf(id) === i; }).slice(0, 2);
+    COMP[cls].first.forEach(function (id) { if (pick.length < 2 && pick.indexOf(id) < 0) pick.push(id); });
+    CLASSES[cls].skills = pick.map(function (id) { return TQSkills.I[id]; }); CLASSES[cls].pass = COMP[cls].pass.filter(function (id) { return kn.indexOf(id) >= 0; }).slice(-2);
+  }
   CLASSES.guardian.weapon = 'sword'; CLASSES.ranger.weapon = 'bow'; CLASSES.mender.weapon = 'staff';
   // Numbers for a level 1 enemy; makeFoe grows them. Fights are meant to last: long enough to use every skill several times.
   var FOES = {
@@ -2584,7 +2766,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     slime: { name: 'Slime', hp: 800, spd: 30, r: 9, dmg: 20, reach: 26, windup: 0.95, cd: 2.6, xp: 14, gold: 11 },
     shade: { name: 'Shade', hp: 540, spd: 40, r: 6, dmg: 14, magic: true, reach: 95, windup: 0.9, cd: 2.8, xp: 12, gold: 10 },
     grudge: { name: 'The Slime King', hp: 5000, spd: 26, r: 15, dmg: 24, reach: 40, windup: 1.05, cd: 2, xp: 90, gold: 120 },
-    knot: { name: 'The Stone Golem', hp: 5600, spd: 24, r: 17, dmg: 27, reach: 52, windup: 1.1, cd: 1.8, xp: 110, gold: 150 }
+    knot: { name: 'The Stone Golem', hp: 5000, spd: 24, r: 17, dmg: 25, reach: 52, windup: 1.1, cd: 1.8, xp: 110, gold: 150 }
   };
   var GROUPS = { wisps: ['wisp', 'wisp', 'wisp'], wisps2: ['wisp', 'wisp'], slimes: ['slime', 'slime'], mixed: ['slime', 'wisp', 'wisp'], shades: ['shade', 'shade', 'wisp'],
     shadeslime: ['slime', 'shade', 'shade'], grudge: ['grudge', 'slime'], boss: ['knot', 'shade'] };
@@ -2648,7 +2830,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   function setAct(e, a, rate) { var A = anm(dollKey(CLASSES[e.cls], true), 'side', a); rate = rate || 1.3; e.act = { a: a, at: B.t, rate: rate, len: A.frames.length / A.fps / rate }; }
 
   // ── State ──
-  var S = { mode: 'select', party: [], lead: 0, gold: 0, bag: {}, worn: {}, lvl: 1, xp: 0, map: '', p: null, trail: [], live: [], flags: {}, opened: {}, home: null,
+  var S = { comp: {}, tactic: 'balanced', mode: 'select', party: [], lead: 0, gold: 0, bag: {}, worn: {}, lvl: 1, xp: 0, map: '', p: null, trail: [], live: [], flags: {}, opened: {}, home: null,
     shake: 0, wins: 0, talk: null, near: null, who: 'demo', postT: {}, cap: null, friends: [], lineup: [], story: null, keep: null, run: '', lost: { party: [], friends: [] } };
   var IN = { x: 0, y: 0, keys: {}, atk: false, joy: null };
 
@@ -3144,13 +3326,13 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     if (e.data.rdAdv === 'apiR' && PARTY.wait[e.data.id]) { var f = PARTY.wait[e.data.id]; delete PARTY.wait[e.data.id]; f(e.data.error ? { error: e.data.error } : e.data.r || {}); }
   });
   function cleanHero(h) {      // another keeper's character, kept to what this game knows
-    var b = h && h.build; if (!b || !b.st || !WEAPONS[b.weapon]) return null;
-    var SK = allSkills(), MV = allMoves(), sk = (b.skills || []).filter(function (x) { return SK[x] && (h.id === 'GUIDE' || !SK[x].lv); }).slice(0, 2); if (sk.length < 2 || !MV[b.move]) return null;
-    var st = {}; ABIL.forEach(function (a) { st[a[0]] = clamp(Math.floor(+b.st[a[0]]) || 8, 3, 20); });
+    var b = h && h.build; if (!b || !b.st || !WEAPONS[b.weapon]) return null; b = TQSave.build6(b, h.lvl);
+    var MV = allMoves(), mine = function (x) { return SKI[x] && (h.id === 'GUIDE' || SKI[x].tree !== 'spear'); }, sk = (b.skills || []).filter(function (x) { return mine(x) && SKI[x].act; }).slice(0, 2), ps = (b.pass || []).filter(function (x) { return mine(x) && SKI[x].pass; }).slice(0, 3); if (!sk.length || !MV[b.move]) return null;
+    var st = {}; ABIL.forEach(function (a) { st[a[0]] = clamp(Math.floor(+b.st[a[0]]) || 5, 5, 200); });
     var look = {}; ['body', 'hair', 'skin'].forEach(function (k) { look[k] = /^#[0-9a-f]{6}$/i.test(b.look && b.look[k]) ? b.look[k] : '#888888'; });
     [['style', STYLES, 'crop'], ['outfit', OUTFITS, 'tunic'], ['build', BUILDS, 'neutral']].forEach(function (q) { var v = b.look && b.look[q[0]]; look[q[0]] = q[1].hasOwnProperty(v) ? v : q[2]; });
     if (h.id === 'GUIDE' && h.avatar && typeof h.avatar === 'object') look.avatar = h.avatar;
-    return { lvl: clamp(Math.floor(+h.lvl) || 1, 1, 50), id: String(h.id || '').replace(/[^A-Z0-9]/g, ''), build: { name: String(b.name || 'Keeper').replace(/[<>&"]/g, '').slice(0, 14), st: st, weapon: b.weapon, skills: sk, move: b.move, look: look, emote: EMOTES[b.emote] ? b.emote : 'wave' } };
+    return { lvl: clamp(Math.floor(+h.lvl) || 1, 1, 50), id: String(h.id || '').replace(/[^A-Z0-9]/g, ''), build: { name: String(b.name || 'Keeper').replace(/[<>&"]/g, '').slice(0, 14), sv: 2, st: st, weapon: b.weapon, skills: sk, pass: ps, move: b.move, look: look, emote: EMOTES[b.emote] ? b.emote : 'wave' } };
   }
   function friendMember(h) {
     var m = { cls: 'f_' + h.id, name: h.build.name, you: false, friend: h.id, build: h.build, flv: h.lvl, hp: 1, max: 1, mp: 1, mpMax: 1, lvl: h.lvl, wins: 0 };
@@ -3273,9 +3455,9 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   function partyPerk(k) { var n = 1; TQItems.SLOTS.forEach(function (sl) { var it = TQItems.I[(S.worn || {})[sl[0]]]; if (it && it.party) n += it.party[k] || 0; }); return n; }
   function pow(e) { var m = e && e.m; return (1 + (lvOf(m) - 1) * 0.1) * (1 + (gearOf(m).atk - 6) * 0.06) * partyPerk('atk'); }
   function maxes(m) {
-    if (m.cls === 'hero' && m.build) makeHero(m.build);
+    if (m.cls === 'hero' && m.build) makeHero(m.build); else if (COMP[m.cls]) tuneComp(m.cls);
     var C = CLASSES[m.cls], old = m.max, G = gearOf(m);
-    var L = lvOf(m); m.max = Math.round((C.hp * (1 + (L - 1) * 0.12) + G.hp) * partyPerk('hp')); m.mpMax = Math.round(C.mp * (1 + (L - 1) * 0.08) + G.mp);
+    var L = lvOf(m); m.max = Math.round((C.hp * (1 + (L - 1) * 0.12) + G.hp) * partyPerk('hp') * ((C.pass || []).indexOf('wd_unbreak') >= 0 ? 1.2 : 1)); m.mpMax = Math.round((C.mp * (1 + (L - 1) * 0.08) + G.mp) * ((C.pass || []).indexOf('mn_deep') >= 0 ? 1.25 : 1));
     m.hp = Math.min(m.max, m.hp + Math.max(0, m.max - old)); m.mp = Math.min(m.mpMax, m.mp);
   }
   function restAll() { allMembers().forEach(function (m) { m.hp = m.max; m.mp = m.mpMax; }); hud(); }
@@ -3296,7 +3478,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   function snapshot() {
     var K = S.keep || {}, all = S.story || S.party, me = all[0], T = MAPS[S.map].T;
     var bag = {}; Object.keys(S.bag).forEach(function (k) { if (S.bag[k] > 0) bag[k] = S.bag[k]; });
-    return Object.assign({}, K, { run: S.run, time: S.time || 0, lvl: S.lvl, xp: S.xp, gold: S.gold, wins: S.wins, items: bag, worn: S.worn, flags: S.flags, opened: S.opened,
+    return Object.assign({}, K, { run: S.run, time: S.time || 0, lvl: S.lvl, xp: S.xp, gold: S.gold, wins: S.wins, items: bag, worn: S.worn, comp: S.comp, tactic: S.tactic, flags: S.flags, opened: S.opened,
       hero: Object.assign({}, K.hero, { name: me.name, build: me.build, hp: me.hp, mp: me.mp }),
       party: all.slice(1).filter(function (m) { return !m.friend; }).map(function (m) { return { id: m.cls, hp: m.hp, mp: m.mp }; }).concat(S.lost.party),
       friends: (S.friends || []).map(function (m) { return { id: m.friend, build: m.build, lvl: m.flv, hp: m.hp, mp: m.mp, wins: m.wins || 0 }; }).concat(S.lost.friends), lineup: S.lineup || [],
@@ -3319,6 +3501,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     try {
       S.keep = d; S.run = d.run || TQSave.newRun(); S.lost = { party: [], friends: [] };
       ['lvl', 'xp', 'gold', 'worn', 'flags', 'opened', 'wins', 'lineup', 'time'].forEach(function (k) { S[k] = d[k]; });
+      S.comp = d.comp && typeof d.comp === 'object' ? d.comp : {}; S.tactic = TACTICS[d.tactic] ? d.tactic : 'balanced'; Object.keys(COMP).forEach(tuneComp); TQSkills.fit(d.hero.build, S.lvl);
       S.bag = d.items; S.story = null; S.lead = 0; S.postT = S.postT || {};
       function ready(m, x) { kitFor(m); m.max = Infinity; m.hp = x.hp >= 0 ? x.hp : 1; maxes(m); m.mp = clamp(+x.mp || 0, 0, m.mpMax); m.hp = Math.max(1, Math.round(m.hp * 100) / 100); return m; }
       if (S.guide && S.guide.avatar) d.hero.build.look.avatar = S.guide.avatar; makeHero(d.hero.build); var me = member('hero', true, d.hero.name || d.hero.build.name || 'Keeper'); me.build = d.hero.build; S.party = [me]; ready(me, d.hero);
@@ -3330,7 +3513,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
       CLOUD.stop = true; S.party = []; console.error(e);
       return overlay('<h1>⚔️ Theraquest</h1><p>Your saved game is safe, but it wouldn\'t open here. Close this page and open it again. If it keeps happening, tell staff.</p>');
     }
-    overlay(''); welcomeBack(function () { enter(at.map, at.at); });
+    overlay(''); newsScreen(function () { welcomeBack(function () { enter(at.map, at.at); }); });
   }
   // From the game around it: our copy of the save, and how each upload went.
   function saveLine(s) { var d = (TQSave.open(s) || {}).d; return d ? 'Level ' + (+d.lvl || 1) + ' · ' + hms(d.time) + ' played · 🪙 ' + (+d.gold || 0) : ''; }
@@ -3375,7 +3558,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   function choose(b) {
     if (typeof b === 'string') b = preset(b);    // (for testing: a ready-made character)
     S.bag = { tea: 2, bread: 2 }; S.bag[b.weapon + '0'] = 1; S.bag.body0 = 1; S.worn = { weapon: b.weapon + '0', body: 'body0' }; S.lvl = 1;
-    makeHero(b);
+    if (S.lost) S.lost = null; S.comp = {}; S.tactic = 'balanced'; Object.keys(COMP).forEach(tuneComp); makeHero(b);
     S.party = [member('hero', true, (b.name || '').trim() || 'Keeper')]; S.party[0].build = b; S.friends = []; S.lineup = []; S.story = null;
     S.lead = 0; S.gold = 20; S.lvl = 1; S.xp = 0; S.wins = 0; S.opened = {}; S.flags = { day: 1, lamp: 1, n: {} }; S.postT = {}; S.time = 0; S.keep = null; S.run = TQSave.newRun(); S.lost = { party: [], friends: [] };
     S.home = { map: 'world', at: MAPS.world.start };
@@ -3454,7 +3637,8 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   function wornCount(id) { return Object.keys(S.worn).filter(function (k) { return S.worn[k] === id; }).length; }
   function supplies() { return Object.keys(S.bag).reduce(function (n, id) { return n + (IT[id] && IT[id].type === 'use' ? S.bag[id] : 0); }, 0); }
   function owned(type) { return Object.keys(IT).filter(function (id) { return IT[id].type === type && has(id) > 0; }); }
-  function healOf(it) { return Math.round((it.hp || 0) * (1 + 0.05 * Math.max(0, heroMod('wis')))); }
+  function healOf(it) { return Math.round((it.hp || 0) * (1 + 0.05 * Math.max(0, heroMod('wis'))) * (heroHas('gn_item') ? 1.3 : 1)); }
+  function heroHas(id) { var b = S.party[0] && S.party[0].build; return !!b && (b.pass || []).indexOf(id) >= 0; }
   function abName(k) { return ABIL.filter(function (a) { return a[0] === k; })[0][1]; }
   function gearLine(it) {
     if (it.type === 'use') return it.hp ? 'Heals ' + healOf(it) : 'Restores ' + it.mp + ' MP';
@@ -3464,7 +3648,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     if (it.party) o.push(it.party.atk ? 'Your party hits 15% harder' : 'Your party gets 15% more health'); return o.join(' · ');
   }
   function lacks(it) {      // what's still missing before you can wear it
-    var st = S.party[0].build ? S.party[0].build.st : {}, o = []; if ((it.lv || 1) > S.lvl) o.push('level ' + it.lv);
+    var st = S.party[0].build ? S.party[0].build.st : {}, o = []; if ((it.lv || 1) > S.lvl) o.push('level ' + it.lv); if (S.keep && (S.keep.fits || []).some(function (id) { return IT[id] === it; })) return o;
     Object.keys(it.need || {}).forEach(function (k) { if ((st[k] || 0) < it.need[k]) o.push(abName(k) + ' ' + it.need[k]); }); return o;
   }
   function twoHands() { var w = IT[S.worn.weapon]; return !!w && w.kind !== 'sword'; }
@@ -3528,7 +3712,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
 
   // ── Each frame on a map ──
   function stepMap(dt) {
-    var M = MAPS[S.map], p = S.p, T = M.T, sp = (M.world ? 82 : M.interior ? 72 : 80) * (M.interior ? 1 : 1 - 0.3 * darkAt(M, p.x / T)), rad = 5;
+    var M = MAPS[S.map], p = S.p, T = M.T, sp = (M.world ? 82 : M.interior ? 72 : 80) * (heroHas('sc_master') ? 1.15 : 1) * (M.interior ? 1 : 1 - 0.3 * darkAt(M, p.x / T)), rad = 5;
     p.moving = false;
     if (M.ox || M.interior) S.flags.lamp = Math.max(0.3, lampV() - dt * 0.004);
     if (M.ox && !S.flags.dimmed && p.x / T >= M.ox) { S.flags.dimmed = true; save(); }
@@ -3840,7 +4024,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     var list = [];
     function person(x, y, fn) { list.push({ y: y, d: function () { fn(); cover(x, y); } }); }
     decor(M, T, lights, list);
-    (M.chests || []).forEach(function (ch) { var X = (ch.x + 0.5) * T, Y = (ch.y + 0.9) * T; list.push({ y: Y, d: function () { spr(g, 'chest', S.opened[ch.id] ? 3 : 0, X, Y); cover(X, Y, 1); } }); });
+    (M.chests || []).forEach(function (ch) { var X = (ch.x + 0.5) * T, Y = (ch.y + 0.9) * T; list.push({ y: Y, d: function () { spr(g, 'chest', S.opened[ch.id] ? 3 : 0, X, Y); cover(X, Y, 1); if (!S.opened[ch.id] && heroHas('sc_sense')) { var tw = (now * 1.5) % 1; g.strokeStyle = 'rgba(255,226,122,' + (1 - tw) + ')'; g.lineWidth = 2; g.beginPath(); g.arc(X, Y - 8, 6 + tw * 34, 0, 7); g.stroke(); } } }); });
     (M.spots || []).forEach(function (s) { if (s.kind === 'sign') list.push({ y: s.y * T, d: function () { spr(g, 'signpost', 0, s.x * T, s.y * T); cover(s.x * T, s.y * T, 1); } }); });
     S.live.forEach(function (f) { person(f.x, f.y, function () { worldFoe(f); }); });
     (M.npcs || []).forEach(function (n) {
@@ -3890,7 +4074,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     S.mode = 'battle'; S.near = null; actButton();
     if (!S.story) { S.story = S.party; S.party = roster(); }
     var list = GROUPS[foe.g], M = MAPS[S.map]; view(null);
-    B = { foe: foe, ents: [], shots: [], zones: [], fx: [], nums: [], t: 0, over: '', intro: 1.2, target: null, camX: 0,
+    B = { foe: foe, ents: [], shots: [], zones: [], later: [], fx: [], nums: [], t: 0, over: '', intro: 1.2, target: null, camX: 0,
       theme: M.world ? (chAt(M, foe.x, foe.y) === 'f' ? 'forest' : 'meadow') : M.theme };
     ARENA.w = Math.max(320, Math.ceil(VW)); ARENA.x1 = ARENA.w - 14;
     S.party.forEach(function (m, i) {
@@ -3919,21 +4103,34 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   function gapIn(n) { return clamp(1 + 0.12 * n, 0.5, 2.2); }
   function hurt(t, dmg, from, opts) {
     opts = opts || {};
-    if (t.down || t.inv > 0) { if (t.inv > 0 && t.team === 'ally') num(t.x, t.y - 22, 'Miss', '#cfe3ff'); return 0; }
-    var d = dmg * rnd(0.88, 1.12), crit = !opts.noCrit && from && from.team === 'ally' && Math.random() < 0.1 + (from.G ? from.G.crit : 0);
+    if (t.down || t.inv > 0) { if (t.inv > 0 && t.team === 'ally') { num(t.x, t.y - 22, 'Miss', '#cfe3ff'); counter(t, from); } return 0; }
+    var d = dmg * rnd(0.88, 1.12), mine = from && from.team === 'ally' && t.team === 'foe',
+      crit = !opts.noCrit && mine && (from.sure || Math.random() < 0.1 + (from.G ? from.G.crit : 0) + bf(from, 'crit') + (passOf(from, 'mk_deadeye') && (dist(from, t) > 90 || t.slow > 0) ? 0.15 : 0));
+    if (mine) {
+      d *= 1 + bf(from, 'atk'); if (t.soft) d *= 1 + t.soft.v; if (t.mark) d *= 1 + t.mark.v; if (passOf(from, 'bl_exec') && t.hp < t.max * 0.3) d *= 1.4;
+      if (crit) { from.sure = false; if (passOf(from, 'bl_saint')) from.mp = Math.min(from.mpMax, from.mp + 4); }
+    } else if (t.team === 'ally') {
+      if (from && from.weak) d *= 1 - from.weak.v; d *= (1 - bf(t, 'def')) * (passOf(t, 'wd_iron') ? 0.88 : 1) * (passOf(t, 'wd_unbreak') ? 0.9 : 1) * (allies().some(function (a) { return passOf(a, 'cm_insp'); }) ? 0.93 : 1);
+    }
     if (from && from.team === 'ally' && t.team === 'foe') d *= gapOut(t.lv - lvOf(from.m));
     if (from && from.team === 'foe' && t.team === 'ally') { d *= gapIn(from.lv - lvOf(t.m)); if (t.G) d *= 100 / (100 + 3.5 * (from.F.magic ? t.G.mdef : t.G.def)); }
     if (crit) d *= 1.5;
     if (t.guard > 0) d *= 0.2;
     if (t.dr > 0) d *= 0.5;
     d = Math.max(1, Math.round(d));
+    if (t.team === 'ally' && from) {
+      if (t.guard > 0) counter(t, from);
+      if (t.ward && t.ward.t > 0 && !t.ward.by.down && t.ward.by !== t && !opts.warded) { var half = Math.round(d / 2); d -= half; hurt(t.ward.by, half, null, { warded: true }); }
+      if (t.shield && t.shield.t > 0 && t.shield.n > 0) { var ate = Math.min(d, t.shield.n); t.shield.n -= ate; d -= ate; if (d < 1) { t.flash = 0.1; num(t.x, t.y - 28, 'Blocked', '#8fd0ff'); return 0; } d = Math.round(d); }
+    }
+    if (t.team === 'ally' && t.hp - d <= 0 && !t.stood && passOf(t, 'wd_last')) { t.stood = true; d = Math.max(0, Math.ceil(t.hp) - 1); t.inv = 1; num(t.x, t.y - 40, 'Last Stand!', '#ffd54a'); }
     t.hp -= d; t.flash = 0.18;
     if (from && !opts.quiet) pfx(crit ? 'x_crit' : t.team === 'foe' ? 'x_hit' : 'x_steel', t.x, t.y - (t.team === 'foe' ? TALL[t.kind] * 0.5 : 14));
     num(t.x, t.y - (t.team === 'foe' ? TALL[t.kind] : 28), (crit ? '!' : '') + d, t.team === 'foe' ? (crit ? '#ffd54a' : '#ffffff') : '#ff7a6e');
     if (t.team === 'ally' && from) { var pm = from; t.mp = Math.min(t.mpMax, t.mp + 1); }
     if (from && from.team === 'ally') from.mp = Math.min(from.mpMax, from.mp + 1.5);
     if (opts.push) { var n = norm(t.x - opts.px, t.y - opts.py); t.x += n.x * opts.push; t.y += n.y * opts.push; keepIn(t); }
-    if (t.brace && t.brace.t > 0 && from && from.team === 'foe' && !from.down && dist(t, from) < 60 && t.hp > 0) { pfx('x_shield', from.x, from.y - 12); hurt(from, 13 * t.brace.pw, t, { noCrit: true }); }
+    if (t.brace && t.brace.t > 0 && from && from.team === 'foe' && !from.down && dist(t, from) < 60 && t.hp > 0) { pfx('x_shield', from.x, from.y - 12); hurt(from, t.brace.m * t.brace.pw, t, { noCrit: true }); }
     if (t.hp <= 0) {
       t.hp = 0; t.down = true; t.wind = null; t.downAt = B.t;
       if (t.team === 'foe') { if (B.target === t) B.target = null; }
@@ -3942,6 +4139,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     if (d >= 18) S.shake = 0.15;
     return d;
   }
+  function counter(t, from) { if (passOf(t, 'bl_counter') && from && from.team === 'foe' && !from.down && dist(t, from) < 60 && !(t.back > B.t)) { t.back = B.t + 1; pfx('x_crit', from.x, from.y - 12); hurt(from, 26 * pow(t) * statPow(t, 'bl_counter'), t); } }
   function allyList() { return B.ents.filter(function (e) { return e.team === 'ally'; }); }
   function heal(t, n) { if (t.down) return; var h = Math.min(t.max - t.hp, Math.round(n)); t.hp += h; if (h > 0) num(t.x, t.y - 32, '+' + h, '#7dffa5'); }
   function num(x, y, s, col) { B.nums.push({ x: x + rnd(-4, 4), y: y, s: s, col: col, t: 0 }); }
@@ -3954,10 +4152,13 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     var A = CLASSES[e.cls].atk;
     if (!t || !canAct(e) || e.cd.atk > 0) return false;
     if (dist(e, t) > A.range + t.r) return false;
-    e.cd.atk = A.cd; e.anim = 0.22; setAct(e, A.act ? A.act : A.kind === 'melee' ? 'slash' : A.kind === 'arrow' ? 'shoot' : 'cast', 1.5); e.face = t.x >= e.x ? 1 : -1;
+    e.cd.atk = A.cd * (e.quick > 0 && A.kind === 'arrow' ? 0.5 : 1); e.anim = 0.22; setAct(e, A.act ? A.act : A.kind === 'melee' ? 'slash' : A.kind === 'arrow' ? 'shoot' : 'cast', 1.5); e.face = t.x >= e.x ? 1 : -1;
     var dmg = A.dmg * pow(e);
-    if (A.kind === 'melee') hurt(t, dmg, e);
-    else shoot(e, t.x, t.y - 6, A.kind, dmg);
+    var burn = e.edge ? { burn: e.edge.n } : null;
+    if (A.kind === 'melee') { hurt(t, dmg, e); if (burn && !t.down) t.burn = { n: burn.burn, t: 3, tick: 0.5, by: e }; }
+    else if (A.kind === 'bolt' && passOf(e, 'el_archmage')) [-7, 7].forEach(function (o) { shoot(e, t.x, t.y - 6 + o, A.kind, dmg * 0.65, burn); });
+    else shoot(e, t.x, t.y - 6, A.kind, dmg, burn);
+    e.hidden = 0;
     return true;
   }
   function pfx(n, x, y, o) { var a = AT[n]; B.fx.push(Object.assign({ s: n, x: x, y: y, vx: 0, vy: 0, t: 0, life: a[4] / a[7] }, o || {})); }
@@ -3965,63 +4166,101 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     var n = norm(tx - e.x, ty - (e.y - 8)), sp = kind === 'arrow' ? 230 : kind === 'bolt' ? 170 : 110;
     B.shots.push(Object.assign({ x: e.x + e.face * 4, y: e.y - 9, vx: n.x * sp, vy: n.y * sp, dmg: dmg, team: e.team, kind: kind, life: 1.2, from: e, r: kind === 'shard' ? 4 : 3 }, extra || {}));
   }
+  // ── Skills in battle. What each skill is lives in skills.js; ACT is how each kind of action plays out. ──
+  var SKI = TQSkills.I;
+  function passOf(e, id) { return !!e && !!e.cls && (CLASSES[e.cls].pass || []).indexOf(id) >= 0; }
+  function bf(e, k) { var b = e.bf && e.bf[k]; return b && b.t > 0 ? b.v : 0; }
+  function setBf(e, k, v, t) { e.bf = e.bf || {}; var b = e.bf[k]; if (!b || b.t <= 0 || v >= b.v) e.bf[k] = { v: v, t: t }; }
+  function later(t, fn) { B.later.push({ t: t, fn: fn }); }
+  function mostHurt(list) { return list.slice().sort(function (a, b) { return a.hp / a.max - b.hp / b.max; })[0]; }
+  function costOf(e, sk) { return Math.round(sk.mp * (sk.tree === 'blade' && passOf(e, 'bl_saint') ? 0.75 : sk.tree === 'elementalist' && passOf(e, 'el_mastery') ? 0.8 : 1)); }
+  function coolOf(e, sk) { return sk.cd * (passOf(e, 'el_archmage') ? 0.8 : 1) * (sk.id === 'sc_trap' && passOf(e, 'sc_master') ? 0.6 : 1); }
+  /** Why this skill can't be used with what's in hand, or ''. */
+  function wrongGear(C, sk, you) {
+    if (sk.on && sk.on.indexOf(C.weapon) < 0) return 'needs a ' + sk.on.map(function (w) { return { sword: 'sword', bow: 'bow', staff: 'staff', spear: 'spear' }[w]; }).join(' or ');
+    if (sk.shield && (you ? !S.worn.shield : C.weapon !== 'sword')) return 'needs a shield'; return '';
+  }
+  function slowFor(e, sk, f) { if (sk.slow) f.slow = Math.max(f.slow, sk.slow * (sk.tree === 'elementalist' && passOf(e, 'el_mastery') ? 1.5 : 1)); if (sk.root) f.root = Math.max(f.root || 0, f.r >= 14 ? sk.root * 0.4 : sk.root); }
+  function stagger(f, sk) {      // big ones shrug off a stun, but an attack they were winding up is lost
+    if (sk.stop || sk.stun) { if (f.wind && (sk.stop || f.r < 14)) { f.wind = null; num(f.x, f.y - 34, 'Stopped!', '#ffd54a'); } } if (sk.stun) f.stun = Math.max(f.stun, f.r >= 14 ? (sk.stop ? sk.stun : 0) : sk.stun);
+  }
+  function land(e, f, sk, pw, n) {      // one skill hit on one enemy, with everything that comes with it
+    var held = f.stun > 0 || f.root > 0 || e.hidden > 0, m = sk.m * pw * (sk.behind && (f.x - e.x) * f.face > 0 ? sk.behind : 1) * (sk.stunned && held ? sk.stunned : 1);
+    var d = hurt(f, m, e, { push: sk.push, px: e.x, py: e.y, quiet: n === 'quiet' }); if (f.down) return d;
+    slowFor(e, sk, f); stagger(f, sk); if (sk.soft) f.soft = { v: sk.soft, t: sk.t }; return d;
+  }
+  function swing(e, t) { e.face = t.x >= e.x ? 1 : -1; }
+  function closeIn(e, t, sp, then) { var n = norm(t.x - e.x, t.y - e.y); swing(e, t); e.dash = { vx: n.x * sp, vy: n.y * sp, t: Math.max(0, (dist(e, t) - t.r - 8) / sp), then: then }; }
+  function within(x, y, r) { return foes().filter(function (f) { return Math.hypot(f.x - x, (f.y - y) * 1.15) < r + f.r; }); }
+  function longer(e, sk) { return sk.t * (passOf(e, 'cm_chorus') ? 1.4 : 1); }
+  function mend(e, a, n) { heal(a, n); if (passOf(e, 'mn_lantern')) shieldUp(a, n * 0.25, 8); pfx('x_heal', a.x, a.y + 3); }
+  function shieldUp(a, n, t) { a.shield = { n: Math.max(a.shield && a.shield.t > 0 ? a.shield.n : 0, n), t: t }; }
+  function helped(e, sk) { return sk.who === 'one' ? [mostHurt(allies())] : allies(); }
+  /** ACT[kind](who, skill, power, target): does it, or returns false when it can't be done from here. */
+  var ACT = {
+    strike: function (e, sk, pw, t) { if (!t || dist(e, t) > sk.at + t.r) return false; closeIn(e, t, 160, function () { land(e, t, sk, pw); pfx(sk.stop ? 'x_shield' : 'x_crit', (e.x + t.x) / 2, t.y - 14); S.shake = 0.12; }); },
+    arc: function (e, sk, pw, t) { if (!t) return false; swing(e, t); B.fx.push({ slash: true, x: e.x, y: e.y - 10, r: sk.r, face: e.face, t: 0, life: 0.25 }); within(e.x, e.y, sk.r).forEach(function (f) { if ((f.x - e.x) * e.face > -8) land(e, f, sk, pw); }); },
+    around: function (e, sk, pw) { ring(e.x, e.y, sk.r, sk.wave ? '#7fd8ff' : '#ffd54a'); if (sk.wave) for (var w = 0; w < 8; w++) pfx('x_wave', e.x + Math.cos(w * 0.785) * 40, e.y + Math.sin(w * 0.785) * 24); else ring(e.x, e.y, sk.r * 0.7, '#ffffff'); if (sk.stun) { S.shake = 0.25; burst(e.x, e.y, 14, '#c9b48a'); } within(e.x, e.y, sk.r).forEach(function (f) { land(e, f, sk, pw); }); },
+    rush: function (e, sk, pw, t) {
+      if (!t || dist(e, t) > sk.at + 20) return false; var n = norm(t.x - e.x, t.y - e.y), x0 = e.x, y0 = e.y, far = Math.min(140, dist(e, t) + 34); swing(e, t); e.inv = far / 300 + 0.1;
+      e.dash = { vx: n.x * 300, vy: n.y * 300, t: far / 300, then: function () { foes().forEach(function (f) { if (inShape({ type: 'line', x: x0, y: y0, x2: e.x, y2: e.y, w: 22 }, f)) { land(e, f, sk, pw); pfx('x_crit', f.x, f.y - 12); } }); S.shake = 0.1; } };
+    },
+    leap: function (e, sk, pw, t) {
+      if (!t || dist(e, t) > sk.at + 40) return false; var up = 0.75, sx = t.x - e.x, sy = t.y + 4 - e.y; swing(e, t); e.inv = up + 0.1; e.hop = { t: 0, len: up };
+      e.dash = { vx: sx / up, vy: sy / up, t: up, then: function () { e.hop = null; ring(e.x, e.y, sk.r, '#ffd54a'); burst(e.x, e.y, 14, '#ffe9a8'); S.shake = 0.2; within(e.x, e.y, sk.r).forEach(function (f) { land(e, f, Object.assign({ stop: true, push: 6 }, sk, f.r >= 14 ? { stun: 0 } : {}), pw); }); } };
+    },
+    flurry: function (e, sk, pw, t) { if (!t || dist(e, t) > sk.at + 4 + t.r) return false; e.flurry = { n: sk.n, t: 0, pw: pw, sk: sk }; },
+    shot: function (e, sk, pw, t) {
+      if (!t) return false; swing(e, t); var n = sk.n || 1, a0 = Math.atan2(t.y - 6 - (e.y - 9), t.x - e.x);
+      function one(a) { shoot(e, e.x + Math.cos(a) * 100, e.y - 9 + Math.sin(a) * 100, 'arrow', sk.m * pw, { through: sk.through ? [] : null, big: sk.big, r: sk.big ? 6 : sk.k === 'fire' ? 5 : 3, life: 1.6, sk: sk, pw: pw, look: sk.k }); }
+      for (var i = 0; i < n; i++) if (sk.gap && i) later(sk.gap * i, function () { if (!e.down) { setAct(e, 'shoot', 2); one(t.down ? a0 : Math.atan2(t.y - 6 - (e.y - 9), t.x - e.x)); } }); else one(a0 + (sk.fan ? (i - (n - 1) / 2) * sk.fan : 0));
+    },
+    chain: function (e, sk, pw, t) {
+      if (!t || dist(e, t) > sk.at + 30) return false; swing(e, t); var at = { x: e.x + e.face * 6, y: e.y - 16 }, hit = [], m = 1;
+      for (var i = 0; i < sk.n && t; i++) { (function (f, from, k, w) { later(w, function () { if (f.down) return; B.fx.push({ zap: [from.x, from.y, f.x, f.y - 10], t: 0, life: 0.28 }); hurt(f, sk.m * pw * k, e); }); })(t, at, m, i * 0.09); hit.push(t); at = { x: t.x, y: t.y - 10 }; m *= 0.85; var prev = t; t = nearest(prev, foes().filter(function (f) { return hit.indexOf(f) < 0 && dist(prev, f) < 110; })); }
+    },
+    drop: function (e, sk, pw, t) {
+      if (!t || dist(e, t) > sk.at + 40) return false; swing(e, t); var x = t.x, y = t.y; B.fx.push({ fall: sk.style, x: x, y: y, r: sk.r, t: 0, life: sk.wait + (sk.style === 'spike' ? 0.45 : 0.02), wait: sk.wait });
+      later(sk.wait, function () { ring(x, y, sk.r, sk.style === 'meteor' ? '#ff9a3c' : '#c9b48a'); burst(x, y, sk.style === 'meteor' ? 26 : 8, sk.style === 'meteor' ? '#ffb35c' : '#b5a383'); S.shake = sk.style === 'meteor' ? 0.3 : 0.1; within(x, y, sk.r).forEach(function (f) { land(e, f, sk, pw); }); });
+    },
+    zone: function (e, sk, pw, t) { if (!t || dist(e, t) > sk.at + 60) return false; swing(e, t); B.zones.push({ kind: sk.style, x: t.x, y: t.y, r: sk.r, t: sk.t, len: sk.t, from: e, tick: 0, every: sk.every, dmg: sk.flat || sk.m * pw, sk: sk }); ring(t.x, t.y, sk.r, sk.style === 'fire' ? '#ff9a3c' : sk.style === 'snow' ? '#bfe6ff' : '#b7e07a'); },
+    trap: function (e, sk, pw, t) { var x = t ? (e.x + t.x) / 2 : e.x + e.face * 20, y = t ? (e.y + t.y) / 2 : e.y; B.zones = B.zones.filter(function (z) { return !(z.kind === 'trap' && z.from === e); }); B.zones.push({ kind: 'trap', x: x, y: y, r: sk.r, t: 20, len: 20, from: e, pw: pw, sk: sk }); },
+    sanct: function (e, sk, pw) { B.zones.push({ kind: 'sanct', x: e.x, y: e.y, r: sk.r, t: sk.t, len: sk.t, from: e, tick: 0, every: 1, pw: pw, sk: sk }); ring(e.x, e.y, sk.r, '#7dffa5'); },
+    heal: function (e, sk, pw) { helped(e, sk).forEach(function (a) { mend(e, a, (sk.amt + a.max * sk.pct) * pw); if (sk.regen) a.regen = { n: sk.regen * pw, t: sk.t, tick: 1, by: e }; if (sk.clean) a.slow = a.stun = 0; }); },
+    barrier: function (e, sk, pw) { helped(e, sk).forEach(function (a) { shieldUp(a, sk.amt * pw, longer(e, sk)); ring(a.x, a.y - 8, 18, '#8fd0ff'); num(a.x, a.y - 36, 'Barrier', '#8fd0ff'); }); },
+    revive: function (e, sk) {
+      var dn = allyList().filter(function (a) { return a.down; }); if (!dn.length && !sk.all) { if (e === lead()) toast('Nobody is down.'); return false; }
+      (sk.all ? allyList() : dn.slice(0, 1)).forEach(function (a) { if (a.down) { a.down = false; a.hp = Math.round(a.max * sk.pct); a.inv = 1.5; a.stun = 0; a.wind = null; num(a.x, a.y - 36, 'Up again!', '#7dffa5'); } else if (sk.all) heal(a, a.max * sk.pct); pfx('x_heal', a.x, a.y + 3); }); hud();
+    },
+    buff: function (e, sk) {
+      var t = longer(e, sk), who = sk.who === 'one' ? [allies().filter(function (a) { return a !== e; }).sort(function (a, b) { return b.m && a.m ? pow(b) - pow(a) : 0; })[0] || e] : allies();
+      who.forEach(function (a) { ['atk', 'def', 'spd', 'crit'].forEach(function (k) { if (sk[k]) setBf(a, k, sk[k], t); }); if (sk.clean) a.slow = a.stun = 0; if (sk.give && a !== e) a.mp = Math.min(a.mpMax, a.mp + sk.give); pfx('x_rally', a.x, a.y + 3); }); num(e.x, e.y - 36, sk.name + '!', '#ffd54a');
+    },
+    weaken: function (e, sk) { ring(e.x, e.y, sk.r, '#c58bff'); within(e.x, e.y, sk.r).forEach(function (f) { f.weak = { v: sk.v, t: longer(e, sk) }; if (f.r < 14) { f.wind = null; f.cd.atk = Math.max(f.cd.atk, 1.2); } num(f.x, f.y - TALL[f.kind], '▼', '#c58bff'); }); },
+    mark: function (e, sk, pw, t) { if (!t) return false; foes().forEach(function (f) { f.mark = null; }); t.mark = { v: sk.v, t: longer(e, sk) }; num(t.x, t.y - TALL[t.kind], 'Marked!', '#ffd54a'); },
+    taunt: function (e, sk) { foes().forEach(function (f) { f.taunt = { by: e, t: sk.t }; }); if (sk.dr) e.dr = sk.dr; ring(e.x, e.y, 60, '#ffd54a'); pfx('x_rally', e.x, e.y + 3); num(e.x, e.y - 36, sk.name + '!', '#ffd54a'); },
+    protect: function (e, sk) { var a = mostHurt(allies().filter(function (x) { return x !== e; })); if (!a) { if (e === lead()) toast('Nobody beside you to protect.'); return false; } a.ward = { by: e, t: sk.t }; ring(a.x, a.y, 20, '#8fd0ff'); num(a.x, a.y - 36, 'Protected', '#8fd0ff'); },
+    brace: function (e, sk, pw) { e.dr = sk.t; if (sk.back) e.brace = { t: sk.t, pw: pw, m: sk.back }; ring(e.x, e.y, 26, '#ffd54a'); num(e.x, e.y - 36, 'Brace!', '#ffd54a'); },
+    step: function (e, sk) { var f = nearest(e, foes()), n = e === lead() && (IN.x || IN.y) ? norm(IN.x, IN.y) : f ? norm(e.x - f.x, e.y - f.y) : { x: -e.face, y: 0 }; e.dash = { vx: n.x * 260, vy: n.y * 260, t: 0.26 }; e.inv = 0.45; setBf(e, 'spd', 0.35, sk.t); if (passOf(e, 'mk_quick')) e.quick = 3; },
+    smoke: function (e, sk) { for (var i = 0; i < 5; i++) pfx('x_puff', e.x + rnd(-24, 24), e.y + rnd(-14, 14)); e.hidden = sk.t; within(e.x, e.y, sk.r).forEach(function (f) { f.slow = Math.max(f.slow, 3); f.wind = null; }); },
+    vanish: function (e, sk) { pfx('x_blink', e.x, e.y - 14); e.hidden = sk.t; e.sure = true; },
+    edge: function (e, sk, pw) { e.edge = { t: sk.t, n: sk.m * pw }; burst(e.x, e.y - 12, 10, '#ffb35c'); num(e.x, e.y - 36, 'Ember Edge!', '#ffb35c'); },
+    shadow: function (e, sk, pw, t) { if (!t || dist(e, t) > sk.at + 30) return false; pfx('x_blink', e.x, e.y - 14); e.x = t.x - t.face * (t.r + 9); e.y = t.y + 1; keepIn(e); swing(e, t); pfx('x_blink', e.x, e.y - 14); land(e, t, sk, pw); pfx('x_crit', t.x, t.y - 12); }
+  };
+  var POSE = { strike: 'thrust', arc: 'slash', around: 'slash', rush: 'thrust', leap: 'thrust', flurry: 'thrust', shot: 'shoot', trap: 'cast', shadow: 'thrust' };
   function skill(e, i, t) {
-    var C = CLASSES[e.cls], sk = C.skills[i], key = 's' + i;
-    if (!canAct(e) || e.cd[key] > 0 || e.mp < sk.mp) return false;
-    if (sk.lv && C.weapon !== 'spear') { if (e === lead()) toast('You need a spear in hand for ' + sk.name + '.'); return false; }
-    var pw = pow(e) * statPow(e, sk.id);
-    if (sk.id === 'bash') {
-      t = t || nearest(e, foes()); if (!t || dist(e, t) > 40 + t.r) return false;
-      var n = norm(t.x - e.x, t.y - e.y); e.dash = { vx: n.x * 160, vy: n.y * 160, t: Math.max(0, (dist(e, t) - t.r - 8) / 160), then: function () {
-        hurt(t, 24 * pw, e, { push: 10, px: e.x, py: e.y }); t.stun = 1.3;
-        if (t.wind) { t.wind = null; num(t.x, t.y - 34, 'Stopped!', '#ffd54a'); }
-        pfx('x_shield', (e.x + t.x) / 2, t.y - 14); S.shake = 0.12;
-      } };
-      e.face = n.x >= 0 ? 1 : -1;
-    } else if (sk.id === 'rally') {
-      foes().forEach(function (f) { f.taunt = { by: e, t: 5 }; }); e.dr = 5; ring(e.x, e.y, 60, '#ffd54a'); pfx('x_rally', e.x, e.y + 3); num(e.x, e.y - 36, 'Rally!', '#ffd54a');
-    } else if (sk.id === 'volley') {
-      t = t || nearest(e, foes()); if (!t) return false;
-      var a0 = Math.atan2(t.y - 6 - (e.y - 9), t.x - e.x);
-      for (var k = -2; k <= 2; k++) { var a = a0 + k * 0.17; shoot(e, e.x + Math.cos(a) * 100, e.y - 9 + Math.sin(a) * 100, 'arrow', 9 * pw); }
-      e.face = t.x >= e.x ? 1 : -1;
-    } else if (sk.id === 'snare') {
-      t = t || nearest(e, foes()); if (!t) return false;
-      B.zones.push({ kind: 'snare', x: t.x, y: t.y, r: 30, t: 6, team: 'ally', from: e, tick: 0 }); ring(t.x, t.y, 30, '#b7e07a');
-    } else if (sk.id === 'soothe') {
-      allies().forEach(function (a) { heal(a, (26 + a.max * 0.12) * pw); pfx('x_heal', a.x, a.y + 3); });
-    } else if (sk.id === 'still') {
-      ring(e.x, e.y, 58, '#7fd8ff'); for (var w8 = 0; w8 < 8; w8++) pfx('x_wave', e.x + Math.cos(w8 * 0.785) * 40, e.y + Math.sin(w8 * 0.785) * 24);
-      foes().forEach(function (f) { if (dist(e, f) < 58 + f.r) { hurt(f, 16 * pw, e, { push: 26, px: e.x, py: e.y }); f.slow = 3; } });
-    } else if (sk.id === 'lunge') {
-      t = t || nearest(e, foes()); if (!t || dist(e, t) > 130) return false;
-      var ln = norm(t.x - e.x, t.y - e.y), x0 = e.x, y0 = e.y, far = Math.min(140, dist(e, t) + 34); e.face = ln.x >= 0 ? 1 : -1; e.inv = far / 300 + 0.1;
-      e.dash = { vx: ln.x * 300, vy: ln.y * 300, t: far / 300, then: function () {
-        foes().forEach(function (f) { if (inShape({ type: 'line', x: x0, y: y0, x2: e.x, y2: e.y, w: 22 }, f)) { hurt(f, 26 * pw, e); pfx('x_crit', f.x, f.y - 12); } }); S.shake = 0.1; } };
-    } else if (sk.id === 'sweep') {
-      ring(e.x, e.y, 46, '#ffd54a'); ring(e.x, e.y, 32, '#ffffff');
-      foes().forEach(function (f) { if (dist(e, f) < 46 + f.r) { hurt(f, 20 * pw, e, { push: 18, px: e.x, py: e.y }); f.slow = 2.5; } });
-    } else if (sk.id === 'javelin') {
-      t = t || nearest(e, foes()); if (!t) return false; e.face = t.x >= e.x ? 1 : -1; shoot(e, t.x, t.y - 6, 'arrow', 24 * pw, { through: [], big: true, r: 6, life: 1.6 });
-    } else if (sk.id === 'skyfall') {
-      t = t || nearest(e, foes()); if (!t || dist(e, t) > 170) return false;
-      var up = 0.75, sx = t.x - e.x, sy = t.y + 4 - e.y; e.face = sx >= 0 ? 1 : -1; e.inv = up + 0.1; e.hop = { t: 0, len: up };
-      e.dash = { vx: sx / up, vy: sy / up, t: up, then: function () {
-        e.hop = null; ring(e.x, e.y, 40, '#ffd54a'); burst(e.x, e.y, 14, '#ffe9a8'); S.shake = 0.2;
-        foes().forEach(function (f) { if (dist(e, f) < 40 + f.r) { hurt(f, 36 * pw, e, { push: 6, px: e.x, py: e.y }); if (f.r < 14) f.stun = 1.4; else if (f.wind) { f.wind = null; num(f.x, f.y - 50, 'Stopped!', '#ffd54a'); } } }); } };
-    } else if (sk.id === 'brace') {
-      e.dr = 5; e.brace = { t: 5, pw: pw }; ring(e.x, e.y, 26, '#ffd54a'); num(e.x, e.y - 36, 'Brace!', '#ffd54a');
-    } else if (sk.id === 'hundred') {
-      t = t || nearest(e, foes()); if (!t || dist(e, t) > 48 + t.r) return false; e.flurry = { n: 8, t: 0, pw: pw };
-    } else return false;
-    e.mp -= sk.mp; e.cd[key] = sk.cd; e.anim = 0.3; setAct(e, sk.id === 'bash' || (sk.lv && sk.id !== 'brace' && sk.id !== 'sweep') ? 'thrust' : sk.id === 'sweep' ? 'slash' : sk.id === 'volley' ? 'shoot' : 'cast', 1.3);
-    if (e === lead()) toast(sk.tip.split(':')[0] + '!');
-    return true;
+    var C = CLASSES[e.cls], sk = C.skills[i], key = 's' + i, mine = e === lead(); if (!sk) return false;
+    if (!canAct(e) || e.cd[key] > 0 || e.mp < costOf(e, sk)) return false;
+    var no = wrongGear(C, sk, e.m && e.m.cls === 'hero'); if (no) { if (mine) toast(sk.name + ' ' + no + '.'); return false; }
+    if (ACT[sk.act](e, sk, pow(e) * statPow(e, sk.id), t || nearest(e, foes())) === false) return false;
+    e.mp -= costOf(e, sk); e.cd[key] = coolOf(e, sk); e.anim = 0.3; setAct(e, sk.act === 'shot' && C.weapon !== 'bow' ? (sk.big ? 'thrust' : 'cast') : POSE[sk.act] || 'cast', 1.3);
+    if (e.hidden > 0 && sk.m && sk.act !== 'zone') later(0.5, function () { e.hidden = 0; });
+    if (mine) toast(sk.name + '!'); return true;
   }
   function dodge(e, dx, dy) {
     var D = CLASSES[e.cls].dodge;
     if (e.down || e.stun > 0 || e.cd.dodge > 0 || e.dash) return false;
-    e.cd.dodge = D.cd;
+    e.cd.dodge = D.cd; if (passOf(e, 'mk_quick')) e.quick = 3;
     if (D.id === 'guard') { e.guard = 0.7; return true; }
     var f = nearest(e, foes()), n = (dx || dy) ? norm(dx, dy) : f ? norm(e.x - f.x, e.y - f.y) : { x: -e.face, y: 0 };
     if (D.id === 'roll') { e.dash = { vx: n.x * 190, vy: n.y * 190, t: 0.24 }; e.inv = 0.32; setAct(e, 'roll', 1.1); }
@@ -4039,12 +4278,16 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   function bagInBattle() {
     var me = lead(); if (!me || me.down || B.over) return;
     if (me.cd.item > 0) return toast('Ready for another item in ' + Math.ceil(me.cd.item) + 's.');
-    var list = owned('use'); if (!list.length) return toast('Nothing left in your bag. Shops and chests have more.');
+    var list = owned('use'), arms = heroHas('gn_swap') && me.m.cls === 'hero' ? owned('weapon').filter(function (id) { return id !== S.worn.weapon && !lacks(IT[id]).length; }) : [], many = allyList().length > 1; if (!list.length && !many && !arms.length) return toast('Nothing left in your bag. Shops and chests have more.');
     var who = allyList().indexOf(me); B.hold = true;
-    function shut() { if (B) B.hold = false; overlay(''); IN.atk = false; }
+    function shut() { if (B) { B.hold = false; if (heroHas('gn_calm') && !(B.calm > B.t)) { B.calm = B.t + 12; foes().forEach(function (f) { f.slow = Math.max(f.slow, 2.5); f.cd.atk += 1; }); } } overlay(''); IN.atk = false; }
     (function render() {
       overlay('<h1>🎒 Bag</h1><p>The fight waits while you look.</p><div class="sheet">' + (allyList().length > 1 ? '<div class="chips">' + allyList().map(function (e, i) { return '<button class="chip' + (i === who ? ' on' : '') + '" data-who="' + i + '"' + (e.down ? ' disabled' : '') + '>' + esc(e.name) + '<small>HP ' + Math.ceil(e.hp) + '/' + e.max + ' · MP ' + Math.floor(e.mp) + '/' + e.mpMax + '</small></button>'; }).join('') + '</div>' : '') +
-        list.map(function (id) { return itemRow(id, gearLine(IT[id]) + ' · ' + has(id) + ' left', '<button class="mini" data-use="' + id + '">Use</button>'); }).join('') + '<button class="go alt" id="ovGo">Back to the fight</button></div>');
+        list.map(function (id) { return itemRow(id, gearLine(IT[id]) + ' · ' + has(id) + ' left', '<button class="mini" data-use="' + id + '">Use</button>'); }).join('') + (list.length ? '' : '<p class="mini-note">Nothing left to use.</p>') +
+        (arms.length ? '<div class="sec"><b>🔄 Change weapon</b></div>' + arms.map(function (id) { return itemRow(id, gearLine(IT[id]), '<button class="mini" data-arm="' + id + '">Switch</button>'); }).join('') : '') +
+        (many ? '<div class="sec"><b>How your party fights</b></div><div class="chips">' + tacticChips() + '</div>' : '') + '<button class="go alt" id="ovGo">Back to the fight</button></div>');
+      $$('[data-tac]').forEach(function (b) { b.onclick = function () { S.tactic = b.dataset.tac; render(); }; });
+      $$('[data-arm]').forEach(function (b) { b.onclick = function () { me.m.hp = Math.ceil(me.hp); me.m.mp = me.mp; wear('weapon', b.dataset.arm); me.G = gearOf(me.m); me.cd.item = ITEMCD; me.max = me.m.max; me.mpMax = me.m.mpMax; me.hp = Math.min(me.hp, me.max); me.mp = Math.min(me.mp, me.mpMax); shut(); controls(); hud(); toast('🔄 ' + IT[b.dataset.arm].name + ' in hand.'); }; });
       $$('[data-who]').forEach(function (b) { b.onclick = function () { who = +b.dataset.who; render(); }; });
       $$('[data-use]').forEach(function (b) { b.onclick = function () { shut(); useItem(b.dataset.use, allyList()[who], me); }; });
       $('#ovGo').onclick = shut;
@@ -4057,6 +4300,31 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     foes().forEach(function (f) { if (f.wind && inShape(f.wind.shape, e)) hit = f.wind.shape; });
     return hit;
   }
+  // How companions fight, picked in ✨ Skills or 🎒 Bag
+  var TACTICS = { balanced: ['Balanced', 'Everyone does what they do best'], protect: ['Protect me', 'They go after whatever is near you'], focus: ['Same target', 'They hit what you\'re hitting'], save: ['Save MP', 'Mostly basic attacks, skills when it counts'], heal: ['Heal first', 'Healers heal sooner and keep MP for it'] };
+  /** A companion picks a skill: healing and getting people up first, then stopping big attacks, then the rest. */
+  function useSkills(e, C, fs, ai) {
+    var tac = S.tactic || 'balanced', as = allies(), low = mostHurt(as), lowAt = low.hp / low.max, need = tac === 'heal' ? 0.75 : 0.55, near = nearest(e, fs), nd = dist(e, near) - near.r;
+    var big = fs.some(function (f) { return f.r >= 14; }), healMp = Math.max.apply(null, [0].concat(C.skills.map(function (s) { return s.ai === 'heal' || s.ai === 'all' ? costOf(e, s) : 0; })));
+    function ok(s) { if (/^(heal|all|down)$/.test(s.ai)) return true; if (tac === 'save' && !big && e.mp < e.mpMax * 0.7) return false; return !(tac === 'heal' && healMp && e.mp - costOf(e, s) < healMp); }
+    var pri = { down: 0, all: 1, heal: 1, ward: 2, guard: 3, taunt: 4, buff: 5, hit: 6 }, order = C.skills.map(function (s, i) { return [s, i]; }).sort(function (a, b) { return pri[a[0].ai] - pri[b[0].ai]; });
+    for (var q = 0; q < order.length; q++) {
+      var s = order[q][0], i = order[q][1], go = false, t = near; if (e.cd['s' + i] > 0 || e.mp < costOf(e, s) || !ok(s)) continue;
+      if (s.ai === 'down') go = allyList().some(function (a) { return a.down; });
+      else if (s.ai === 'heal') go = lowAt < need + 0.1; else if (s.ai === 'all') go = lowAt < need || as.filter(function (a) { return a.hp / a.max < need + 0.2; }).length > 1;
+      else if (s.ai === 'ward') go = lowAt < 0.7 && !(low.shield && low.shield.t > 0) && (s.act !== 'protect' || as.length > 1 && low !== e);
+      else if (s.ai === 'guard') go = !!near.wind && nd < 60 || e.hp < e.max * 0.4 && nd < 60;
+      else if (s.ai === 'taunt') go = fs.filter(function (f) { return as.some(function (a) { return a !== e && dist(a, f) < 40; }); }).length >= Math.min(2, fs.length) && as.length > 1;
+      else if (s.ai === 'buff') go = ai.t <= 0;
+      else {
+        if (s.stop) { var w = fs.filter(function (f) { return f.wind && dist(e, f) < s.at; })[0]; if (w) t = w; }
+        if (s.stunned) { var h = fs.filter(function (f) { return f.stun > 0 || f.root > 0; })[0]; if (h && dist(e, h) < s.at) t = h; }
+        go = dist(e, t) < s.at + t.r && ai.t <= 0 && !(s.act === 'mark' && t.mark) && !(s.style === 'snare' && fs.filter(function (f) { return dist(e, f) < 70; }).length < 2);
+      }
+      if (go && !wrongGear(C, s, e.m && e.m.cls === 'hero') && skill(e, i, t)) { ai.t = 0.6; return true; }
+    }
+    return false;
+  }
   function allyAI(e, dt) {
     var fs = foes(); if (!fs.length) return;
     var C = CLASSES[e.cls], me = e, ai = e.ai;
@@ -4068,17 +4336,16 @@ if (typeof module !== 'undefined') module.exports = TQSave;
       else if (C.dodge.id === 'guard' && e.cd.dodge <= 0) dodge(e);
       move(e, e.x - cx, e.y - cy, dt); return;
     }
-    var hurtMost = allies().filter(function (a) { return a.hp / a.max < 0.55; }).length;
-    var sid = C.skills.map(function (s) { return s.id; }), has = function (id) { return sid.indexOf(id); };
-    if (has('soothe') >= 0 && hurtMost && skill(e, has('soothe'))) return;
-    if (has('bash') >= 0) { var winding = fs.filter(function (f) { return f.wind && dist(e, f) < 60; })[0]; if (winding && skill(e, has('bash'), winding)) return; }
-    if (has('rally') >= 0) { var onFriends = fs.filter(function (f) { return allies().some(function (a) { return a !== e && dist(a, f) < 40; }); }).length; if (onFriends >= 2 && skill(e, has('rally'))) return; }
-    if (has('snare') >= 0) { var close = fs.filter(function (f) { return dist(e, f) < 70; }); if (close.length >= 2 && skill(e, has('snare'), close[0])) return; }
-    if (has('volley') >= 0 && ai.t <= 0 && skill(e, has('volley'))) { ai.t = 1; return; }
-    if (has('still') >= 0) { var near = fs.filter(function (f) { return dist(e, f) < 50; }); if (near.length && skill(e, has('still'))) return; }
-    for (var si = 0; si < C.skills.length; si++) { var sq = C.skills[si], near1 = nearest(e, fs); if (sq.lv && (sq.id === 'brace' ? near1.wind && dist(e, near1) < 60 : dist(e, near1) < sq.ai) && skill(e, si, near1)) return; }
-    var tank = C.atk.kind === 'melee' && has('rally') >= 0;
+    if (useSkills(e, C, fs, ai)) return;
+    var tank = C.atk.kind === 'melee' && C.skills.some(function (s) { return s.ai === 'taunt'; }), tac = S.tactic || 'balanced', L = lead();
+    if (e !== L && L && !L.down) {
+      var after = tac === 'protect' ? nearest(L, fs) : tac === 'focus' ? (B.target && !B.target.down ? B.target : nearest(L, fs)) : null;
+      if (after) return fight(e, C, after, fs, dt);
+    }
     var t = tank ? (fs.filter(function (f) { return f.taunt && f.taunt.by === e; })[0] || nearest(lead() && !lead().down && lead() !== e ? lead() : e, fs)) : (B.target && !B.target.down ? B.target : nearest(e, fs));
+    fight(e, C, t, fs, dt);
+  }
+  function fight(e, C, t, fs, dt) {
     var A = C.atk, d = dist(e, t);
     if (A.kind === 'melee') { if (d > A.range + t.r - 2) move(e, t.x - e.x, t.y - e.y, dt); else attack(e, t); return; }
     // keep a distance: back off if something is close, step in if out of range
@@ -4090,7 +4357,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   function move(e, dx, dy, dt, sp) {
     if (!canAct(e) && !(e.anim > 0.05 && !e.dash && e.stun <= 0)) return;
     var n = norm(dx, dy); if (n.d < 0.5) return;
-    var s = (sp || e.spd) * (e.slow > 0 ? 0.5 : 1) * (e.guard > 0 ? 0.35 : 1) * (e.anim > 0.05 ? 0.4 : 1);
+    var s = (sp || e.spd) * (1 + bf(e, 'spd')) * (e.slow > 0 ? 0.5 : 1) * (e.guard > 0 ? 0.35 : 1) * (e.anim > 0.05 ? 0.4 : 1);
     e.x += n.x * s * dt; e.y += n.y * s * dt; keepIn(e); e.moving = true;
     if (Math.abs(n.x) > 0.2) e.face = n.x > 0 ? 1 : -1;
   }
@@ -4105,6 +4372,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     var as = allies(); if (!as.length) return;
     var F = f.F;
     if (f.stun > 0) { f.stun -= dt; f.wind = null; return; }
+    var seen = as.filter(function (a) { return !(a.hidden > 0); }); if (!seen.length && !f.wind) return; if (seen.length) as = seen;
     if (f.taunt) { f.taunt.t -= dt; if (f.taunt.t <= 0 || f.taunt.by.down) f.taunt = null; }
     if (f.wind) {
       f.wind.t += dt;
@@ -4115,11 +4383,11 @@ if (typeof module !== 'undefined') module.exports = TQSave;
       f.summoned = true; toast(f.kind === 'knot' ? 'The Stone Golem shakes wisps loose from the cave walls!' : 'The Slime King splits off more slimes!');
       for (var i = 0; i < 2; i++) { B.ents.push(makeFoe(f.kind === 'knot' ? 'wisp' : 'slime', f.x + rnd(-20, 20), clamp(f.y + (i ? 30 : -30), ARENA.y0, ARENA.y1), f.lv || 1)); burst(f.x, f.y, 8, f.kind === 'knot' ? '#bfe6ff' : '#a08bc0'); }
     }
-    var t = f.taunt ? f.taunt.by : f.ai.target && !f.ai.target.down && Math.random() > dt * 0.3 ? f.ai.target : as[Math.floor(Math.random() * as.length)];
+    var t = f.taunt ? f.taunt.by : f.ai.target && !f.ai.target.down && as.indexOf(f.ai.target) >= 0 && Math.random() > dt * 0.3 ? f.ai.target : as[Math.floor(Math.random() * as.length)];
     f.ai.target = t;
     var d = dist(f, t), reach = F.reach;
     f.cd.atk -= dt;
-    if (d > reach * (f.kind === 'wisp' ? 0.9 : 0.85) + t.r) { var n = norm(t.x - f.x, t.y - f.y); f.x += n.x * f.spd * (f.slow > 0 ? 0.45 : 1) * dt; f.y += n.y * f.spd * (f.slow > 0 ? 0.45 : 1) * dt; keepIn(f); f.moving = true; f.face = n.x >= 0 ? 1 : -1; return; }
+    if (d > reach * (f.kind === 'wisp' ? 0.9 : 0.85) + t.r) { if (f.root > 0) return; var n = norm(t.x - f.x, t.y - f.y); f.x += n.x * f.spd * (f.slow > 0 ? 0.45 : 1) * dt; f.y += n.y * f.spd * (f.slow > 0 ? 0.45 : 1) * dt; keepIn(f); f.moving = true; f.face = n.x >= 0 ? 1 : -1; return; }
     f.ai.jab = (f.ai.jab || 0) - dt;
     if (f.ai.jab <= 0 && d < f.r + t.r + 6) { f.ai.jab = rnd(1.2, 2); hurt(t, F.dmg * 0.35 * (f.dmgMul || 1), f); f.anim = 0.15; }
     if (f.cd.atk > 0) { // circle about a little while waiting
@@ -4160,12 +4428,23 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     var me = lead();
     B.ents.forEach(function (e) {
       e.t += dt; e.moving = false;
-      ['atk', 's0', 's1', 'dodge', 'item'].forEach(function (k) { if (e.cd[k] > 0) e.cd[k] = Math.max(0, e.cd[k] - dt); });
+      ['atk', 's0', 's1', 'dodge', 'item'].forEach(function (k) { if (e.cd[k] > 0) e.cd[k] = Math.max(0, e.cd[k] - dt * (k === 'atk' ? 1 + bf(e, 'spd') : 1)); });
       e.anim = Math.max(0, e.anim - dt); e.post = Math.max(0, (e.post || 0) - dt); e.flash = Math.max(0, e.flash - dt); e.inv = Math.max(0, e.inv - dt);
       e.guard = Math.max(0, (e.guard || 0) - dt); e.dr = Math.max(0, (e.dr || 0) - dt); e.slow = Math.max(0, e.slow - dt);
       if (e.brace) e.brace.t -= dt; if (e.hop) e.hop.t += dt;
-      if (e.flurry && !e.down) { e.flurry.t -= dt; e.anim = Math.max(e.anim, 0.1); if (e.flurry.t <= 0) { var ft = foes().filter(function (f) { return dist(e, f) < 52 + f.r; }).sort(function (a, b) { return dist(e, a) - dist(e, b); })[0]; if (ft) { e.face = ft.x >= e.x ? 1 : -1; hurt(ft, 9 * e.flurry.pw, e); setAct(e, 'thrust', 3); } e.flurry.t = 0.13; if (--e.flurry.n <= 0) e.flurry = null; } }
-      if (e.team === 'ally' && !e.down) { e.mp = Math.min(e.mpMax, e.mp + dt * (1.2 + (e.G ? e.G.regen : 0))); if (e.stun > 0) e.stun -= dt; }
+      if (e.flurry && !e.down) {
+        var fl = e.flurry, fk = fl.sk; fl.t -= dt; e.anim = Math.max(e.anim, 0.1);
+        if (fl.t <= 0) {
+          var near = within(e.x, e.y, fk.r); if (fk.all) { ring(e.x, e.y, fk.r, '#ffffff'); e.face = -e.face; } else near = near.sort(function (a, b) { return dist(e, a) - dist(e, b); }).slice(0, 1);
+          near.forEach(function (f) { if (!fk.all) swing(e, f); hurt(f, fk.m * fl.pw, e); }); setAct(e, fk.all ? 'slash' : 'thrust', 3); fl.t = fk.all ? 0.17 : 0.13; if (--fl.n <= 0) e.flurry = null;
+        }
+      }
+      ['soft', 'mark', 'weak', 'ward', 'shield', 'edge'].forEach(function (k) { if (e[k] && (e[k].t -= dt) <= 0) e[k] = null; });
+      if (e.bf) Object.keys(e.bf).forEach(function (k) { if (e.bf[k].t > 0) e.bf[k].t -= dt; });
+      if (e.root > 0) e.root -= dt; if (e.hidden > 0) e.hidden -= dt; if (e.quick > 0) e.quick -= dt;
+      if (e.regen && !e.down) { e.regen.t -= dt; e.regen.tick -= dt; if (e.regen.tick <= 0) { e.regen.tick = 1; heal(e, e.regen.n); } if (e.regen.t <= 0) e.regen = null; }
+      if (e.burn && !e.down) { e.burn.t -= dt; e.burn.tick -= dt; if (e.burn.tick <= 0) { e.burn.tick = 0.5; hurt(e, e.burn.n, e.burn.by, { noCrit: true, quiet: true }); burst(e.x, e.y - 8, 3, '#ffb35c'); } if (e.burn && e.burn.t <= 0) e.burn = null; }
+      if (e.team === 'ally' && !e.down) { e.mp = Math.min(e.mpMax, e.mp + dt * (1.2 + (e.G ? e.G.regen : 0) + (passOf(e, 'mn_deep') ? 0.8 : 0) + (passOf(e, 'gn_wind') && e.hp < e.max * 0.35 ? 2.5 : 0))); if (e.stun > 0) e.stun -= dt; }
       if (e.dash) { e.x += e.dash.vx * dt; e.y += e.dash.vy * dt; keepIn(e); e.dash.t -= dt; e.moving = true; if (e.dash.t <= 0) { var th = e.dash.then; e.dash = null; if (th) th(); } }
     });
     if (B.intro <= 0 && !B.over) {
@@ -4190,22 +4469,29 @@ if (typeof module !== 'undefined') module.exports = TQSave;
         if (d < want) { var push = (want - d) / 2, nx = dx / d, ny = dy / d; a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push; keepIn(a); keepIn(b); }
       }
     }
+    B.later = B.later.filter(function (l) { l.t -= dt; if (l.t > 0) return true; l.fn(); return false; });
     // shots
     B.shots = B.shots.filter(function (s) {
       s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
       if (s.x < 0 || s.x > ARENA.w || s.y < 20 || s.y > 185 || s.life <= 0) return false;
       var targets = s.team === 'ally' ? foes() : allies();
-      for (var k = 0; k < targets.length; k++) { var o = targets[k]; if (Math.hypot(o.x - s.x, o.y - 8 - s.y) < o.r + s.r + (o.kind === 'knot' ? 8 : 2)) { if (s.through) { if (s.through.indexOf(o) >= 0) continue; s.through.push(o); hurt(o, s.dmg, s.from); continue; } hurt(o, s.dmg, s.from, { quiet: s.kind === 'bolt' }); if (s.kind === 'bolt') pfx('x_bolthit', s.x, s.y - 3); return false; } }
+      for (var k = 0; k < targets.length; k++) { var o = targets[k]; if (Math.hypot(o.x - s.x, o.y - 8 - s.y) < o.r + s.r + (o.kind === 'knot' ? 8 : 2)) {
+        if (s.through) { if (s.through.indexOf(o) >= 0) continue; s.through.push(o); land(s.from, o, s.sk, s.pw); continue; }
+        if (s.sk && s.sk.splash) { ring(o.x, o.y, s.sk.splash, '#ff9a3c'); burst(o.x, o.y - 6, 12, '#ffb35c'); within(o.x, o.y, s.sk.splash).forEach(function (f) { hurt(f, s.dmg * (f === o ? 1 : 0.6), s.from); }); return false; }
+        if (s.sk) { land(s.from, o, s.sk, s.pw); return false; }
+        hurt(o, s.dmg, s.from, { quiet: s.kind === 'bolt' }); if (s.burn && !o.down) o.burn = { n: s.burn, t: 3, tick: 0.5, by: s.from }; if (s.kind === 'bolt') pfx('x_bolthit', s.x, s.y - 3); return false; } }
       return true;
     });
-    // zones (the Ranger's snare)
+    // zones: things on the ground
     B.zones = B.zones.filter(function (z) {
-      z.t -= dt; z.tick -= dt;
-      foes().forEach(function (f) { if (Math.hypot(f.x - z.x, f.y - z.y) < z.r) { f.slow = Math.max(f.slow, 0.3); if (z.tick <= 0) hurt(f, 4, z.from, { noCrit: true }); } });
-      if (z.tick <= 0) z.tick = 0.6;
+      z.t -= dt; z.tick -= dt; var on = z.tick <= 0;
+      if (z.kind === 'trap') { var c = within(z.x, z.y, z.r - 8)[0]; if (c) { land(z.from, c, z.sk, z.pw); pfx('x_snare', c.x, c.y); return false; } return z.t > 0; }
+      if (z.kind === 'sanct') { allies().forEach(function (a) { if (Math.hypot(a.x - z.x, a.y - z.y) < z.r) { setBf(a, 'def', z.sk.def, 0.3); if (on) heal(a, z.sk.regen * z.pw); } }); }
+      else foes().forEach(function (f) { if (Math.hypot(f.x - z.x, f.y - z.y) < z.r + (z.kind === 'snare' ? 0 : f.r * 0.5)) { if (z.sk.slow) f.slow = Math.max(f.slow, z.sk.slow); if (on) hurt(f, z.dmg, z.from, { noCrit: z.kind === 'snare', quiet: z.kind !== 'snare' }); } });
+      if (on) z.tick = z.every;
       return z.t > 0;
     });
-    B.fx = B.fx.filter(function (p) { p.t += dt; if (!p.ring && !p.s) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; } return p.t < p.life; });
+    B.fx = B.fx.filter(function (p) { p.t += dt; if (!p.ring && !p.s && !p.zap && !p.fall && !p.slash) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; } return p.t < p.life; });
     B.nums = B.nums.filter(function (n) { n.t += dt; n.y -= dt * 22; return n.t < 0.9; });
     // the party's numbers back to the cards
     allyList().forEach(function (e) { e.m.hp = Math.ceil(e.hp); e.m.mp = e.mp; });
@@ -4220,7 +4506,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     var got = {};      // what they leave behind; experience shrinks when they're well below you
     B.ents.forEach(function (e) {
       if (e.team !== 'foe') return; xp += Math.round(e.xp * clamp(1 - 0.25 * Math.max(0, S.lvl - e.lv - 1), 0.1, 1)); gold += e.gold;
-      (TQItems.DROPS[e.kind] || []).concat((TQItems.SURE[e.kind] || []).map(function (q) { return [q[0], 1, q[1]]; })).forEach(function (q) { if (Math.random() < q[1]) got[q[0]] = (got[q[0]] || 0) + (q[2] || 1); });
+      (TQItems.DROPS[e.kind] || []).concat((TQItems.SURE[e.kind] || []).map(function (q) { return [q[0], 1, q[1]]; })).forEach(function (q) { if (Math.random() < q[1] * (heroHas('sc_master') ? 1.4 : 1)) got[q[0]] = (got[q[0]] || 0) + (q[2] || 1); });
     });
     Object.keys(got).forEach(function (id) { give(id, got[id]); });
     var twice = S.boost && S.boost.until > Date.now(); if (twice) xp *= 2;
@@ -4228,14 +4514,14 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     var lvUp = 0;
     while (S.xp >= S.lvl * 40) { S.xp -= S.lvl * 40; S.lvl++; lvUp++; }
     if (lvUp) { allMembers().forEach(maxes); allies().forEach(function (e) { pfx('x_level', e.x, e.y + 4); }); }
-    S.party.forEach(function (m) { if (m.hp <= 0) m.hp = Math.round(m.max * 0.25); if (m.friend) m.wins = (m.wins || 0) + 1; });
+    S.party.forEach(function (m) { if (m.hp <= 0) m.hp = Math.round(m.max * (B.ents.some(function (e) { return passOf(e, 'mn_lantern'); }) ? 0.5 : 0.25)); if (m.friend) m.wins = (m.wins || 0) + 1; });
     var f = B.foe; S.live = S.live.filter(function (x) { return x !== f; });
     if (f.flag) S.flags[f.flag] = true;
     setTimeout(function () {
       overlay('<h1>Victory!</h1><p>+' + xp + ' experience' + (twice ? ' <b style="color:#ffd54a">(doubled)</b>' : '') + ' · 🪙 +' + gold + ' gold' + (Object.keys(got).length ? '<br>' + Object.keys(got).map(function (id) { return (IT[id].rare ? '<b style="color:#ffd54a">✨ ' : '<span>') + IT[id].ic + ' ' + esc(IT[id].name) + (got[id] > 1 ? ' × ' + got[id] : '') + (IT[id].rare ? '</b>' : '</span>'); }).join(' · ') : '') + (lvUp ? '<br><b style="color:#ffd54a">Level up! Your party is now level ' + S.lvl + '.</b>' : '') + '</p>' +
         (f.flag === 'grudge' ? '<p>The Slime King sinks back into the water, and the well goes quiet.</p>' : f.flag === 'knot' ? '<p>The Stone Golem crumbles. Far off, the sea winds start to blow again.</p>' : '') +
         '<button class="go" id="ovGo">Continue</button>');
-      $('#ovGo').onclick = function () { raiseScreen(lvUp, after); };
+      $('#ovGo').onclick = function () { levelUp(lvUp, after); };
       function after() {
         overlay(''); backToWorld(); save();
         if (f.flag === 'grudge') toast('Climb the ladder back up and tell Elder Maren.');
@@ -4255,7 +4541,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   function run() {
     if (!B || B.over) return;
     if (B.foe.big) return toast('You can\'t run from this one!');
-    if (Math.random() < 0.75 + 0.05 * heroMod('cha')) { toast('You got away.'); B.foe.calm = 4; var n = norm(S.p.x - B.foe.x, S.p.y - B.foe.y); var M = MAPS[S.map]; if (free(M, S.p.x + n.x * 10, S.p.y + n.y * 10, 2)) { S.p.x += n.x * 10; S.p.y += n.y * 10; } backToWorld(); }
+    if (Math.random() < 0.75 + 0.05 * heroMod('cha') + (heroHas('gn_escape') ? 0.3 : 0)) { toast('You got away.'); B.foe.calm = heroHas('gn_escape') ? 12 : 4; var n = norm(S.p.x - B.foe.x, S.p.y - B.foe.y); var M = MAPS[S.map]; if (free(M, S.p.x + n.x * 10, S.p.y + n.y * 10, 2)) { S.p.x += n.x * 10; S.p.y += n.y * 10; } backToWorld(); }
     else toast('Couldn\'t get away!');
   }
   function finish() {
@@ -4347,6 +4633,35 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     }
     g.drawImage(c, -20, -62);
   }
+  function blobs(l, z) { l.forEach(function (q) { g.fillStyle = q[0]; g.beginPath(); g.arc(0, 0, q[1] * z, 0, 7); g.fill(); }); }
+  /** What someone has on them: a barrier, a boost, a mark, a slow, fire. */
+  function auras(e) {
+    if (e.down) return; var top = e.y - (e.team === 'foe' ? TALL[e.kind] : 30), pulse = 0.55 + Math.sin(B.t * 6) * 0.2;
+    if (e.shield && e.shield.n > 0 || e.ward) { g.strokeStyle = 'rgba(143,208,255,' + pulse + ')'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(e.x, e.y - 13, 13, 19, 0, 0, 7); g.stroke(); }
+    if (e.dr > 0) { g.strokeStyle = 'rgba(255,213,74,' + pulse + ')'; g.lineWidth = 1; g.beginPath(); g.ellipse(e.x, e.y, 11, 5, 0, 0, 7); g.stroke(); }
+    var up = []; if (bf(e, 'atk')) up.push('#ff9a5c'); if (bf(e, 'def')) up.push('#8fd0ff'); if (bf(e, 'spd')) up.push('#a8ff9a'); if (bf(e, 'crit')) up.push('#ffe27a'); up.forEach(function (c, i) { var y = e.y - 4 - ((B.t * 14 + i * 7) % 24); g.fillStyle = c; g.fillRect(Math.round(e.x - 9 + i * 6), Math.round(y), 2, 3); });
+    if (e.team === 'foe') { if (e.mark) { g.strokeStyle = '#ffd54a'; g.lineWidth = 1.5; g.beginPath(); g.arc(e.x, top - 16, 4, 0, 7); g.moveTo(e.x - 6, top - 16); g.lineTo(e.x + 6, top - 16); g.moveTo(e.x, top - 22); g.lineTo(e.x, top - 10); g.stroke(); } if (e.slow > 0 || e.root > 0) { g.fillStyle = e.root > 0 ? 'rgba(120,200,90,.45)' : 'rgba(127,208,255,.35)'; g.beginPath(); g.ellipse(e.x, e.y + 1, e.r + 3, 4, 0, 0, 7); g.fill(); } if (e.soft) { g.fillStyle = '#ff9a8a'; g.fillRect(e.x + e.r, top, 2, 5); g.fillRect(e.x + e.r - 1, top + 4, 4, 2); } }
+  }
+  function drawZone(z) {
+    var a = Math.min(1, z.t * 2), C = { snare: ['180,230,120', '200,240,140'], trap: ['200,170,90', '240,210,120'], arrows: ['230,220,180', '255,240,200'], fire: ['255,110,40', '255,170,80'], snow: ['170,220,255', '220,245,255'], sanct: ['110,255,170', '180,255,210'] }[z.kind] || ['255,255,255', '255,255,255'];
+    g.globalAlpha = a; g.lineWidth = 1; g.fillStyle = 'rgba(' + C[0] + ',.2)'; g.strokeStyle = 'rgba(' + C[1] + ',.7)'; g.beginPath(); g.ellipse(z.x, z.y, z.r, z.r * 0.55, 0, 0, 7); g.fill(); g.stroke();
+    if (z.kind === 'snare') [[0, 0], [-17, 6], [17, 5], [-3, 13]].forEach(function (q) { spr(g, 'x_snare', z.t > 5.6 ? (6 - z.t) * 12 : z.t < 0.3 ? 8 : 5 + (Math.floor(B.t * 4) % 2), z.x + q[0], z.y + q[1]); });
+    else if (z.kind === 'trap') spr(g, 'x_snare', 5, z.x, z.y + 3);
+    else for (var i = 0, n = Math.round(z.r / 4); i < n; i++) {
+      var h = hs(i * 3.1, z.r), h2 = hs(i, i * 7.7), k = (B.t * (z.kind === 'fire' ? 1.6 : z.kind === 'arrows' ? 2.6 : 0.7) + h) % 1, px = z.x + (h * 2 - 1) * z.r * 0.85, py = z.y + (h2 * 2 - 1) * z.r * 0.45;
+      if (z.kind === 'fire') { g.fillStyle = k < 0.4 ? '#fff0b0' : k < 0.7 ? '#ffb35c' : '#ff6a2c'; g.fillRect(Math.round(px), Math.round(py - k * 14), 3, 4 - Math.floor(k * 3)); }
+      else if (z.kind === 'snow') { g.fillStyle = '#eefaff'; g.fillRect(Math.round(px + Math.sin(B.t * 2 + i) * 4), Math.round(py - 40 + k * 40), 2, 2); }
+      else if (z.kind === 'arrows') { g.fillStyle = '#e8dcc0'; g.fillRect(Math.round(px), Math.round(py - 50 + k * 50), 1, 8); g.fillStyle = '#fff'; g.fillRect(Math.round(px), Math.round(py - 43 + k * 50), 1, 2); }
+      else if (z.kind === 'sanct') { g.fillStyle = '#c8ffdc'; g.fillRect(Math.round(px), Math.round(py - k * 18), 1, 3); }
+    }
+    g.globalAlpha = 1;
+  }
+  function drawZap(p, k) { var q = p.zap; [['#7fb8ff', 3], ['#ffffff', 1]].forEach(function (c) { g.strokeStyle = c[0]; g.lineWidth = c[1]; g.globalAlpha = 1 - k; g.beginPath(); g.moveTo(q[0], q[1]); for (var i = 1; i < 6; i++) g.lineTo(q[0] + (q[2] - q[0]) * i / 6 + rnd(-5, 5), q[1] + (q[3] - q[1]) * i / 6 + rnd(-5, 5)); g.lineTo(q[2], q[3]); g.stroke(); }); g.globalAlpha = 1; }
+  function drawFall(p) {
+    var k = Math.min(1, p.t / p.wait); g.fillStyle = 'rgba(255,190,90,.25)'; g.beginPath(); g.ellipse(p.x, p.y, p.r * (0.4 + k * 0.6), p.r * 0.55 * (0.4 + k * 0.6), 0, 0, 7); g.fill();
+    if (p.fall === 'meteor') { g.save(); g.translate(p.x - (1 - k) * 70, p.y - (1 - k) * 150 - 6); blobs([['#ff6a2c', 13], ['#8a5a44', 9], ['#b98a6a', 5]], 1); g.restore(); B.fx.push({ x: p.x - (1 - k) * 70, y: p.y - (1 - k) * 150 - 8, vx: rnd(-20, 10), vy: rnd(-40, -10), t: 0, life: 0.4, col: '#ffb35c' }); }
+    else if (p.t > p.wait) { var up = Math.min(1, (p.t - p.wait) / 0.1); [[-7, 14], [0, 24], [7, 16]].forEach(function (q) { var h = q[1] * up; g.fillStyle = '#8c7a62'; g.beginPath(); g.moveTo(p.x + q[0] - 5, p.y + 3); g.lineTo(p.x + q[0], p.y + 3 - h); g.lineTo(p.x + q[0] + 5, p.y + 3); g.fill(); g.fillStyle = '#c9b48a'; g.beginPath(); g.moveTo(p.x + q[0] - 3, p.y + 3); g.lineTo(p.x + q[0], p.y + 3 - h); g.lineTo(p.x + q[0], p.y + 3); g.fill(); }); }
+  }
   function draw() {
     var sx = 0, sy = 0;
     if (S.shake > 0) { sx = rnd(-2, 2); sy = rnd(-2, 2); }
@@ -4358,25 +4673,26 @@ if (typeof module !== 'undefined') module.exports = TQSave;
       var oy = VH > 180 ? (VH - 180) / 2 : 0;
       g.save(); g.translate(Math.round(-B.camX + sx), Math.round(oy + sy));
       arenaBg(B.theme);
-      B.zones.forEach(function (z) { g.lineWidth = 1; g.fillStyle = 'rgba(180,230,120,.22)'; g.strokeStyle = 'rgba(200,240,140,.7)'; g.beginPath(); g.ellipse(z.x, z.y, z.r, z.r * 0.55, 0, 0, 7); g.fill(); g.stroke(); [[0, 0], [-17, 6], [17, 5], [-3, 13]].forEach(function (q) { spr(g, 'x_snare', z.t > 5.6 ? (6 - z.t) * 12 : z.t < 0.3 ? 8 : 5 + (Math.floor(B.t * 4) % 2), z.x + q[0], z.y + q[1]); }); });
+      B.zones.forEach(drawZone);
       B.ents.forEach(function (e) { if (e.wind) drawShape(e.wind.shape, e.wind.t / e.wind.total); });
       if (B.target && !B.target.down) { var tt = B.target; g.strokeStyle = '#ffd54a'; g.lineWidth = 1; g.beginPath(); g.ellipse(tt.x, tt.y, tt.r + 4, (tt.r + 4) * 0.4, 0, 0, 7); g.stroke(); }
       if (me && !me.down) { g.fillStyle = '#ffd54a'; g.beginPath(); g.moveTo(me.x - 4, me.y - 41); g.lineTo(me.x + 4, me.y - 41); g.lineTo(me.x, me.y - 36); g.fill(); }
       B.ents.slice().sort(function (a, b) { return a.y - b.y; }).forEach(function (e) {
-        if (e.team === 'ally') hero(e.x, e.y, e.cls, e.face, e.t, e.moving, e);
+        if (e.team === 'ally') { if (e.hidden > 0) g.globalAlpha = 0.4; hero(e.x, e.y, e.cls, e.face, e.t, e.moving, e); g.globalAlpha = 1; auras(e); }
         else {
           foeSprite(e, e.x, e.y); if (e.down) return;
           var hw = e.r >= 14 ? 34 : 16, hy = e.y - (TALL[e.kind] + 7);
           g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(e.x - hw / 2, hy, hw, 3); g.fillStyle = '#ff5f57'; g.fillRect(e.x - hw / 2, hy, hw * e.hp / e.max, 3);
-          label((e.r >= 14 ? e.name + ' ' : '') + 'Lv ' + e.lv, e.x, hy - 2, threat(e.lv), 10);
+          label((e.r >= 14 ? e.name + ' ' : '') + 'Lv ' + e.lv + (heroHas('gn_lore') ? ' · ' + Math.ceil(e.hp) : ''), e.x, hy - 2, threat(e.lv), 10); auras(e);
         }
       });
       B.shots.forEach(function (s) {
-        var n = { arrow: 'x_arrow', bolt: 'x_bolt' }[s.kind] || 'x_shard'; g.save(); g.translate(s.x, s.y); g.rotate(Math.atan2(s.vy, s.vx)); if (s.big) { g.fillStyle = '#5b3f24'; g.fillRect(-15, -1, 22, 2); g.fillStyle = '#e8eef6'; g.fillRect(6, -2, 5, 4); g.fillRect(11, -1, 3, 2); } else spr(g, n, loopF(n, B.t), 0, 0); g.restore();
+        var n = { arrow: 'x_arrow', bolt: 'x_bolt' }[s.kind] || 'x_shard'; g.save(); g.translate(s.x, s.y); g.rotate(Math.atan2(s.vy, s.vx)); if (s.big) { g.fillStyle = '#5b3f24'; g.fillRect(-15, -1, 22, 2); g.fillStyle = '#e8eef6'; g.fillRect(6, -2, 5, 4); g.fillRect(11, -1, 3, 2); } else if (s.look === 'fire' || s.burn) { blobs([['#ff7a2c', 5], ['#ffb35c', 3.5], ['#fff0b0', 1.8]], s.burn && !s.look ? 0.6 : 1); if (Math.random() < 0.5) B.fx.push({ x: s.x, y: s.y, vx: rnd(-12, 12), vy: rnd(-20, 0), t: 0, life: 0.3, col: '#ff9a3c' }); } else if (s.look === 'ice') { g.fillStyle = '#7fd0ff'; g.fillRect(-7, -2, 12, 4); g.fillStyle = '#e8f8ff'; g.fillRect(-4, -1, 12, 2); } else spr(g, n, loopF(n, B.t), 0, 0); g.restore();
       });
       B.fx.forEach(function (p) {
         var k = p.t / p.life;
-        if (p.ring) { g.strokeStyle = p.col; g.globalAlpha = 1 - k; g.lineWidth = 2; g.beginPath(); g.ellipse(p.x, p.y, p.r * (0.4 + k * 0.6), p.r * 0.55 * (0.4 + k * 0.6), 0, 0, 7); g.stroke(); g.globalAlpha = 1; }
+        if (p.zap) drawZap(p, k); else if (p.fall) drawFall(p); else if (p.slash) { g.globalAlpha = 1 - k; g.strokeStyle = '#fff6d8'; g.lineWidth = 3; g.beginPath(); var a0 = p.face > 0 ? -1.2 : Math.PI - 1.2; g.ellipse(p.x, p.y, p.r * 0.85, p.r * 0.5, 0, a0, a0 + 2.4 * Math.min(1, k * 2)); g.stroke(); g.globalAlpha = 1; }
+        else if (p.ring) { g.strokeStyle = p.col; g.globalAlpha = 1 - k; g.lineWidth = 2; g.beginPath(); g.ellipse(p.x, p.y, p.r * (0.4 + k * 0.6), p.r * 0.55 * (0.4 + k * 0.6), 0, 0, 7); g.stroke(); g.globalAlpha = 1; }
         else if (p.s) spr(g, p.s, k * AT[p.s][4], p.x, p.y);
         else { g.fillStyle = p.col; g.globalAlpha = 1 - k; g.fillRect(p.x, p.y, 2, 2); g.globalAlpha = 1; }
       });
@@ -4404,17 +4720,17 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     var battle = S.mode === 'battle', me = battle ? lead() : null, C = me ? CLASSES[me.cls] : null;
     $('#ctl').classList.toggle('hide', S.mode === 'select' || S.mode === 'title' || S.mode === 'done');
     $$('#btns .b[data-a]').forEach(function (b) { b.classList.toggle('hide', !battle); });
-    $('#menuB').classList.toggle('hide', S.mode !== 'world'); $('#menuB').classList.toggle('dot', !!(PARTY.inbox && PARTY.inbox.asks && PARTY.inbox.asks.length && S.flags && S.flags.summon));
+    $('#menuB').classList.toggle('hide', S.mode !== 'world'); $('#menuB').classList.toggle('dot', !!(PARTY.inbox && PARTY.inbox.asks && PARTY.inbox.asks.length && S.flags && S.flags.summon) || S.mode === 'world' && toSpend());
     actButton();
     $('#hint').textContent = battle ? 'Tap an enemy to target it. Tap a card at the top to switch who you control.' : S.mode === 'world' ? 'Move with the stick (or WASD). 💬 (or E) by people, doors and signs. ☰ Menu (or M) to save anywhere.' : '';
     if (!C) return;
-    [0, 1].forEach(function (i) { var b = $('[data-a="s' + i + '"]'), sk = C.skills[i]; $('.ic', b).textContent = sk.ic; $('.t', b).textContent = sk.name; b.title = sk.tip + ' (' + sk.mp + ' MP)'; });
+    [0, 1].forEach(function (i) { var b = $('[data-a="s' + i + '"]'), sk = C.skills[i]; b.classList.toggle('hide', !sk); if (!sk) return; $('.ic', b).textContent = sk.ic; $('.t', b).textContent = sk.name; b.title = sk.name + ': ' + sk.tip + ' (' + sk.mp + ' MP)'; });
     var d = $('[data-a="dodge"]'); $('.ic', d).textContent = C.dodge.ic; $('.t', d).textContent = C.dodge.name;
   }
   function cdButtons() {
     if (!B) return; var me = lead(); if (!me) return; var C = CLASSES[me.cls];
-    [['s0', C.skills[0].cd, C.skills[0].mp], ['s1', C.skills[1].cd, C.skills[1].mp], ['dodge', C.dodge.cd, 0], ['atk', C.atk.cd, 0]].forEach(function (x) {
-      var b = $('[data-a="' + x[0] + '"]'); b.querySelector('.cd').style.setProperty('--p', (me.cd[x[0]] / x[1] * 100).toFixed(0)); b.classList.toggle('no', me.mp < x[2]);
+    C.skills.map(function (q, i) { return ['s' + i, coolOf(me, q), costOf(me, q), wrongGear(C, q, me.m.cls === 'hero')]; }).concat([['dodge', C.dodge.cd, 0], ['atk', C.atk.cd, 0]]).forEach(function (x) {
+      var b = $('[data-a="' + x[0] + '"]'); b.querySelector('.cd').style.setProperty('--p', (me.cd[x[0]] / x[1] * 100).toFixed(0)); b.classList.toggle('no', me.mp < x[2] || !!x[3]);
     });
     $('[data-a="atk"]').classList.toggle('on', IN.atk); $('[data-a="item"]').classList.toggle('no', !supplies()); $('[data-a="item"] .cd').style.setProperty('--p', ((me.cd.item || 0) / ITEMCD * 100).toFixed(0)); $('[data-a="run"]').classList.toggle('no', !!B.foe.big);
   }
@@ -4422,7 +4738,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     if (S.mode === 'world') { if (a === 'act' || a === 'atk' || a === 'dodge') act(); return; }
     if (S.mode !== 'battle' || !B || B.over || B.hold || B.intro > 0) return;
     var me = lead(); if (!me || me.down) return;
-    if (a === 's0' || a === 's1') { if (!skill(me, +a.charAt(1), B.target && !B.target.down ? B.target : null)) { var sk = CLASSES[me.cls].skills[+a.charAt(1)]; if (me.mp < sk.mp) toast('Not enough MP.'); else if (me.cd[a] <= 0 && (sk.id === 'bash' || sk.lv)) toast('Get closer to use ' + sk.name + '.'); } }
+    if (a === 's0' || a === 's1') { if (!skill(me, +a.charAt(1), B.target && !B.target.down ? B.target : null)) { var C = CLASSES[me.cls], sk = C.skills[+a.charAt(1)]; if (!sk) return; if (me.mp < costOf(me, sk)) toast('Not enough MP.'); else if (me.cd[a] <= 0 && canAct(me) && sk.at && !wrongGear(C, sk, me.m.cls === 'hero')) toast('Get closer to use ' + sk.name + '.'); } }
     if (a === 'dodge') dodge(me, IN.x, IN.y);
     if (a === 'item') bagInBattle();
     if (a === 'run') run();
@@ -4468,7 +4784,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     if (S.mode !== 'battle' || !B) return;
     var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * VW + B.camX, y = (e.clientY - r.top) / r.height * VH - (VH > 180 ? (VH - 180) / 2 : 0);
     var best = null, bd = 30; foes().forEach(function (f) { var d = Math.hypot(f.x - x, f.y - 10 - y); if (d < bd) { bd = d; best = f; } });
-    if (best) { B.target = best; toast('Target: ' + best.name + ', level ' + best.lv); }
+    if (best) { B.target = best; toast('Target: ' + best.name + ', level ' + best.lv + (heroHas('gn_lore') ? '. May leave: ' + (TQItems.DROPS[best.kind] || []).map(function (q) { return IT[q[0]].name; }).join(', ') : '')); }
   });
 
   function toast(m) {
@@ -4551,70 +4867,60 @@ if (typeof module !== 'undefined') module.exports = TQSave;
 
   // ── Making your character: six abilities (point buy, or roll 4d6 and drop the lowest), a weapon, two skills,
   //    a move for when danger comes, and a look. Abilities shape everything you do. ──
-  var ABIL = [['str', 'STR', 'Strength', 'Sword hits, Bash, Rally'], ['dex', 'DEX', 'Dexterity', 'Bow hits, Volley, Snare, speed, quicker dodges'],
-    ['con', 'CON', 'Constitution', 'Health'], ['int', 'INT', 'Intelligence', 'Staff hits, Tide, MP'], ['wis', 'WIS', 'Wisdom', 'Heal, Herb Tea, MP'], ['cha', 'CHA', 'Charisma', 'Better shop prices, getting away']];
-  var COST = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 }, BUDGET = 27;
+  var ABIL = [['str', 'STR', 'Strength', 'Sword hits, Blade skills'], ['dex', 'DEX', 'Dexterity', 'Bow hits, Marksman and Scout skills, speed, quicker dodges'],
+    ['con', 'VIT', 'Vitality', 'Health, Warden skills'], ['int', 'INT', 'Intelligence', 'Staff hits, Elementalist skills, MP'], ['wis', 'WIS', 'Wisdom', 'Mender skills, healing items, MP'], ['cha', 'CHA', 'Charisma', 'Commander skills, better prices, getting away']];
   var TITLES = { str: 'Brawler', dex: 'Scout', con: 'Bulwark', int: 'Scholar', wis: 'Sage', cha: 'Heart' };
   var WEAPONS = {
     sword: { name: 'Sword & shield', icon: '🗡️', about: 'Up close. Uses STR.', atk: { kind: 'melee', range: 20, dmg: 14, cd: 0.55 }, stat: 'str', hp: 15, mp: 0 },
-    bow: { name: 'Bow', icon: '🏹', about: 'From far away. Uses DEX.', atk: { kind: 'arrow', range: 150, dmg: 10, cd: 0.6 }, stat: 'dex', hp: 0, mp: 0 },
-    staff: { name: 'Staff', icon: '🪄', about: 'Magic bolts. Uses INT.', atk: { kind: 'bolt', range: 120, dmg: 9, cd: 0.7 }, stat: 'int', hp: -5, mp: 10 },
+    bow: { name: 'Bow', icon: '🏹', about: 'From far away. Uses DEX.', atk: { kind: 'arrow', range: 150, dmg: 10, cd: 0.6 }, stat: 'dex', hp: 6, mp: 0 },
+    staff: { name: 'Staff', icon: '🪄', about: 'Magic bolts. Uses INT.', atk: { kind: 'bolt', range: 120, dmg: 9, cd: 0.7 }, stat: 'int', hp: 6, mp: 10 },
     spear: { name: 'Spear', icon: '🔱', about: 'A long reach. Uses STR.', atk: { kind: 'melee', act: 'thrust', range: 34, dmg: 14, cd: 0.6 }, stat: 'str', hp: 8, mp: 5, guide: true }
   };
-  var SKILLSTAT = { bash: 'str', rally: 'str', volley: 'dex', snare: 'dex', soothe: 'wis', still: 'int' };
-  SPEAR.forEach(function (s) { SKILLSTAT[s.id] = 'str'; });
-  function abMod(v) { return Math.floor((v - 10) / 2); }
-  function sgn(n) { return (n >= 0 ? '+' : '−') + Math.abs(n); }
-  function allSkills() { var o = {}; ['guardian', 'ranger', 'mender'].forEach(function (k) { CLASSES[k].skills.forEach(function (s) { o[s.id] = s; }); }); SPEAR.forEach(function (s) { o[s.id] = s; }); return o; }
+  function abMod(v) { return TQSkills.mod(v); }
   function allMoves() { var o = {}; ['guardian', 'ranger', 'mender'].forEach(function (k) { o[CLASSES[k].dodge.id] = CLASSES[k].dodge; }); return o; }
   function heroKit(b) {
-    var s = b === ((S.story || S.party)[0] || {}).build ? withGear(b.st) : b.st, m = function (k) { return abMod(s[k]); }, W = WEAPONS[b.weapon], SK = allSkills(), MV = allMoves(), mv = MV[b.move];
+    if (b.sv !== 2) b = TQSave.build6(b, 1);
+    var s = b === ((S.story || S.party)[0] || {}).build ? withGear(b.st) : b.st, m = function (k) { return abMod(s[k]); }, W = WEAPONS[b.weapon], MV = allMoves(), mv = MV[b.move];
     var top = ABIL.map(function (a) { return a[0]; }).sort(function (x, y) { return s[y] - s[x]; })[0];
-    return { name: TITLES[top], icon: W.icon, hp: Math.max(60, 95 + W.hp + 12 * m('con')), mp: Math.max(20, 40 + W.mp + 6 * (m('int') + m('wis'))), spd: 54 + 4 * m('dex'),
+    return { name: TITLES[top], icon: W.icon, hp: Math.round(Math.max(60, 95 + W.hp + 12 * m('con'))), mp: Math.round(Math.max(20, 40 + W.mp + 6 * (m('int') + m('wis')))), spd: Math.min(84, 54 + 4 * m('dex')),
       body: b.look.body, trim: '#e8dcc0', hair: b.look.hair, skin: b.look.skin, weapon: b.weapon,
-      atk: Object.assign({}, W.atk, { dmg: W.atk.dmg * (1 + 0.1 * m(W.stat)) }), skills: b.skills.map(function (id) { return SK[id]; }),
+      atk: Object.assign({}, W.atk, { dmg: W.atk.dmg * (1 + 0.1 * m(W.stat)) }), skills: b.skills.filter(function (id) { return SKI[id] && SKI[id].act; }).map(function (id) { return SKI[id]; }), pass: (b.pass || []).filter(function (id) { return SKI[id]; }),
       doll: heroDoll(b.look, b.weapon), dodge: Object.assign({}, mv, { cd: Math.max(0.6, mv.cd - 0.08 * m('dex')) }), st: s };
   }
   function withGear(st) { var o = Object.assign({}, st), g2 = gearOf({ cls: 'hero' }).st; Object.keys(g2).forEach(function (k) { o[k] += g2[k]; }); return o; }
   function makeHero(b) { CLASSES.hero = heroKit(b); }
   function kitFor(m) { if (m.build) CLASSES[m.cls] = heroKit(m.build); }
   function heroMod(k) { return CLASSES.hero && S.party[0] && S.party[0].cls === 'hero' ? abMod(CLASSES.hero.st[k]) : 0; }
-  function statPow(e, id) { var st = CLASSES[e.cls].st; return st && SKILLSTAT[id] ? 1 + 0.08 * abMod(st[SKILLSTAT[id]]) : 1; }
+  function statPow(e, id) { var st = CLASSES[e.cls].st, k = SKI[id] && SKI[id].stat; return st && k ? 1 + 0.08 * abMod(st[k]) : 1; }
   function price(it) { return Math.max(1, Math.round(it.price * clamp(1 - 0.06 * heroMod('cha'), 0.7, 1.3))); }
 
   var LOOKOPT = { body: ['#3f6fc4', '#3d8a4f', '#7a4fb0', '#b8453a', '#c9a040', '#4a5a6a'], hair: ['#2b2b38', '#5a3a22', '#c9843a', '#d8d8d8', '#8a2a2a', '#e8c870'], skin: ['#f0c49a', '#e9b98f', '#c98e62', '#a8704a', '#8d5a3b', '#5a3a28'] };
   var PRESETS = {
-    guardian: { st: { str: 15, dex: 10, con: 14, int: 8, wis: 12, cha: 10 }, weapon: 'sword', skills: ['bash', 'rally'], move: 'guard', comp: ['ranger', 'mender'] },
-    ranger: { st: { str: 10, dex: 15, con: 14, int: 8, wis: 12, cha: 10 }, weapon: 'bow', skills: ['volley', 'snare'], move: 'roll', comp: ['guardian', 'mender'] },
-    mender: { st: { str: 8, dex: 10, con: 12, int: 14, wis: 15, cha: 10 }, weapon: 'staff', skills: ['soothe', 'still'], move: 'blink', comp: ['guardian', 'ranger'] }
+    guardian: { st: { str: 10, con: 10 }, weapon: 'sword', skills: ['bash', 'rally'], move: 'guard' },
+    ranger: { st: { dex: 10, con: 9 }, weapon: 'bow', skills: ['volley', 'snare'], move: 'roll' },
+    mender: { st: { int: 9, wis: 10 }, weapon: 'staff', skills: ['soothe', 'still'], move: 'blink' }
   };
-  function preset(k) { var P = PRESETS[k], C = CLASSES[k]; return { name: 'You', st: Object.assign({}, P.st), method: 'buy', weapon: P.weapon, skills: P.skills.slice(), move: P.move, comp: P.comp.slice(), look: { body: C.body, hair: C.hair, skin: C.skin, style: { guardian: 'sidepart', ranger: 'ponytail', mender: 'locs' }[k], outfit: { guardian: 'armor', ranger: 'leather', mender: 'robe' }[k], build: 'neutral' } }; }
-  function spent(st) { return ABIL.reduce(function (n, a) { return n + (COST[st[a[0]]] || 0); }, 0); }
-  function roll4d6() { var r = [0, 0, 0, 0].map(function () { return 1 + Math.floor(Math.random() * 6); }).sort(); return r[1] + r[2] + r[3]; }
+  function preset(k) { var P = PRESETS[k], C = CLASSES[k], st = Object.assign(TQSkills.startSt(P.weapon), P.st); return { name: 'You', sv: 2, st: st, plus: Math.max(0, TQSkills.sum(st) - 39), weapon: P.weapon, skills: P.skills.slice(), free: P.skills.concat(TQSkills.FIRST[P.weapon]), known: [], pass: [], resp: 0, move: P.move, look: { body: C.body, hair: C.hair, skin: C.skin, style: { guardian: 'sidepart', ranger: 'ponytail', mender: 'locs' }[k], outfit: { guardian: 'armor', ranger: 'leather', mender: 'robe' }[k], build: 'neutral' } }; }
 
   var HERO_NAME = '';      // the client's real first name (from the game): not allowed as a character's name
   var NAMES = ['Rowan', 'Wren', 'Ash', 'Briar', 'Linden', 'Sable', 'Corin', 'Fen', 'Marlow', 'Tamsin', 'Ember', 'Juniper', 'Kestrel', 'Rook', 'Sorrel', 'Vale'];
   function realName(n) { return HERO_NAME && String(n || '').trim().toLowerCase() === HERO_NAME.trim().toLowerCase(); }
   function selectScreen() {
     S.mode = 'select'; S.party = []; B = null; controls(); hud();
-    var b = { name: NAMES[Math.floor(Math.random() * NAMES.length)], st: { str: 8, dex: 8, con: 8, int: 8, wis: 8, cha: 8 }, method: 'buy', weapon: S.guide ? 'spear' : 'sword', skills: S.guide ? ['lunge', 'sweep'] : [], move: 'roll', comp: [],
-      look: { body: LOOKOPT.body[0], hair: LOOKOPT.hair[1], skin: LOOKOPT.skin[1], style: 'messy', outfit: 'tunic', build: 'neutral' } }, SK = allSkills(), MV = allMoves();
-    Object.keys(SK).forEach(function (k) { if (SK[k].lv && (!S.guide || SK[k].lv > 1)) delete SK[k]; }); if (S.guide && S.guide.avatar) b.look.avatar = S.guide.avatar;
+    var W0 = S.guide ? 'spear' : 'sword', K0 = TQSkills, b = { name: NAMES[Math.floor(Math.random() * NAMES.length)], sv: 2, st: K0.startSt(W0), weapon: W0, move: 'roll', known: [], pass: [], resp: 0,
+      look: { body: LOOKOPT.body[0], hair: LOOKOPT.hair[1], skin: LOOKOPT.skin[1], style: 'messy', outfit: 'tunic', build: 'neutral' } }, base = K0.startSt(W0);
+    function arm(w) { var was = base; base = K0.startSt(w); K0.AB.forEach(function (k) { b.st[k] += base[k] - was[k]; }); b.weapon = w; b.free = [K0.FIRST[w]]; b.skills = b.free.slice(); }
+    arm(W0); if (S.guide && S.guide.avatar) b.look.avatar = S.guide.avatar;
+    function left0() { return K0.statTotal(b, 1) - K0.sum(b.st); }
     function chip(attr, val, on, label, small) { return '<button class="chip' + (on ? ' on' : '') + '" data-' + attr + '="' + val + '">' + label + (small ? '<small>' + esc(small) + '</small>' : '') + '</button>'; }
     function render() {
-      var o = $('#ovl'), top = o.scrollTop, left = BUDGET - spent(b.st), K = heroKit(b), why = realName(b.name) ? 'Pick a made-up name for your character, not your real name.' : !String(b.name || '').trim() ? 'Give your character a name.' : b.skills.length !== 2 ? 'Pick two skills.' : b.method === 'buy' && left > 0 ? 'You have ' + left + ' points left to spend.' : '';
-      overlay('<h1>Make your character</h1><p>Like a tabletop character sheet: spend ' + BUDGET + ' points on six abilities (8 to 15 each), or roll for them. Each one changes how you fight.</p><div class="sheet">' +
+      var o = $('#ovl'), top = o.scrollTop, left = left0(), K = heroKit(b), q0 = SKI[b.free[0]], why = realName(b.name) ? 'Pick a made-up name for your character, not your real name.' : !String(b.name || '').trim() ? 'Give your character a name.' : left > 0 ? 'You have ' + left + ' stat point' + (left === 1 ? '' : 's') + ' left to spend.' : '';
+      overlay('<h1>Make your character</h1><p>There are no classes. Pick a weapon to start with and put your first points where you like. Every level brings more points, and new skills to learn from any family.</p><div class="sheet">' +
         '<label class="nm">Name <input id="bName" maxlength="14" value="' + esc(b.name) + '"><button class="mini" data-rname="1">🎲</button></label>' +
-        '<div class="sec"><b>Abilities</b><span>' + (b.method === 'buy' ? 'Points left: <b>' + left + '</b>' : '🎲 Rolled') + '</span><button class="mini" data-roll="1">🎲 Roll 4d6</button>' + (b.method === 'roll' || spent(b.st) ? '<button class="mini" data-reset="1">Reset</button>' : '') + '</div>' +
-        ABIL.map(function (a) {
-          var v = b.st[a[0]], md = abMod(v), buy = b.method === 'buy';
-          return '<div class="ab"><span class="an">' + a[1] + '<small>' + a[2] + '</small></span>' + (buy ? '<button data-dn="' + a[0] + '"' + (v <= 8 ? ' disabled' : '') + '>−</button>' : '<span></span>') +
-            '<span class="av">' + v + '</span>' + (buy ? '<button data-up="' + a[0] + '"' + (v >= 15 || COST[v + 1] - COST[v] > left ? ' disabled' : '') + '>+</button>' : '<span></span>') +
-            '<span class="am ' + (md > 0 ? 'pos' : md < 0 ? 'neg' : '') + '">' + sgn(md) + '</span><span class="ad">' + a[3] + '</span></div>';
-        }).join('') +
-        '<div class="sec"><b>Weapon</b></div><div class="chips">' + Object.keys(WEAPONS).filter(function (k) { return S.guide || !WEAPONS[k].guide; }).map(function (k) { var W = WEAPONS[k]; return chip('w', k, b.weapon === k, W.icon + ' ' + W.name, W.about); }).join('') + '</div>' +
-        '<div class="sec"><b>Two skills</b><span>' + b.skills.length + ' of 2</span></div><div class="chips">' + Object.keys(SK).map(function (k) { var s = SK[k]; return chip('sk', k, b.skills.indexOf(k) >= 0, s.ic + ' ' + s.name + ' <i>' + SKILLSTAT[k].toUpperCase() + '</i>', s.tip.split(': ')[1] + ' (' + s.mp + ' MP)'); }).join('') + '</div>' +
-        '<div class="sec"><b>When danger comes</b></div><div class="chips">' + Object.keys(MV).map(function (k) { var m = MV[k]; return chip('mv', k, b.move === k, m.ic + ' ' + m.name, { guard: 'Block most of a hit, standing still', roll: 'Roll out of the way', blink: 'Vanish and reappear nearby' }[k]); }).join('') + '</div>' +
+        '<div class="sec"><b>Starting weapon</b><span>not forever: you can learn any</span></div><div class="chips">' + Object.keys(WEAPONS).filter(function (k) { return S.guide || !WEAPONS[k].guide; }).map(function (k) { var W = WEAPONS[k], up = K0.START[k]; return chip('w', k, b.weapon === k, W.icon + ' ' + W.name, W.about + ' ' + Object.keys(up).map(function (a) { return '+' + up[a] + ' ' + abName(a); }).join(', ')); }).join('') + '</div>' +
+        '<div class="sec"><b>Your first skill</b></div>' + skRow(q0, '') + '<p class="mini-note wrap">You\'ll have room for two. From level 2, learn more with skill points.</p>' +
+        '<div class="sec"><b>Stats</b><span>Points left: <b>' + left + '</b></span></div>' + statRows(b.st, base, left) +
+        '<div class="sec"><b>When danger comes</b></div><div class="chips">' + moveChips(b.move) + '</div>' +
         (b.look.avatar ? '<div class="sec"><b>Look</b></div><div class="looks"><span id="bPt"></span><div class="mini-note wrap">Your character from Community. Change it there and it changes here too.</div></div>' : '<div class="sec"><b>Look</b></div><div class="looks"><span id="bPt"></span><div>' + ['body', 'hair', 'skin'].map(function (part) {
           return '<div class="swr"><small>' + { body: 'Clothes', hair: 'Hair', skin: 'Skin' }[part] + '</small>' + LOOKOPT[part].map(function (c) { return '<button class="sw' + (b.look[part] === c ? ' on' : '') + '" data-lk="' + part + '|' + c + '" style="background:' + c + '" aria-label="' + part + '"></button>'; }).join('') + '</div>';
         }).join('') + '</div></div>' + [['style', 'Hair style', STYLES], ['outfit', 'Outfit', OUTFITS], ['build', 'Build', BUILDS]].map(function (q) {
@@ -4624,29 +4930,32 @@ if (typeof module !== 'undefined') module.exports = TQSave;
         '<button class="go" id="bGo"' + (why ? ' disabled' : '') + '>Begin</button>' + (why ? '<p class="why">' + why + '</p>' : '') + '</div>');
       o.scrollTop = top;
       var c = document.createElement('canvas'); c.width = 70; c.height = 40; var keep = g; g = c.getContext('2d'); hero(17, 38, K, 1, 0, false, null, 'front'); g.drawImage(pic(dollKey(K, true), 'side', 'idle', 0), 29, -7); g = keep; $('#bPt').appendChild(c);
-      $('#bName').oninput = function () { b.name = this.value.replace(/[<>]/g, ''); var sm = $('.sum b'); if (sm) sm.textContent = b.name || 'You'; var ok = !realName(b.name) && b.name.trim() && b.skills.length === 2 && !(b.method === 'buy' && BUDGET - spent(b.st) > 0); $('#bGo').disabled = !ok; var wy = $('.why'); if (ok && wy) wy.textContent = ''; if (realName(b.name)) { if (!wy) { wy = document.createElement('p'); wy.className = 'why'; $('#bGo').after(wy); } wy.textContent = 'Pick a made-up name for your character, not your real name.'; } };
+      $('#bName').oninput = function () { b.name = this.value.replace(/[<>]/g, ''); var sm = $('.sum b'); if (sm) sm.textContent = b.name || 'You'; var ok = !realName(b.name) && b.name.trim() && left0() < 1; $('#bGo').disabled = !ok; var wy = $('.why'); if (ok && wy) wy.textContent = ''; if (realName(b.name)) { if (!wy) { wy = document.createElement('p'); wy.className = 'why'; $('#bGo').after(wy); } wy.textContent = 'Pick a made-up name for your character, not your real name.'; } };
       $$('[data-up]').forEach(function (x) { x.onclick = function () { b.st[x.dataset.up]++; render(); }; });
       $$('[data-dn]').forEach(function (x) { x.onclick = function () { b.st[x.dataset.dn]--; render(); }; });
       $$('[data-rname]').forEach(function (x) { x.onclick = function () { b.name = NAMES[Math.floor(Math.random() * NAMES.length)]; render(); }; });
-      $$('[data-roll]').forEach(function (x) { x.onclick = function () { b.method = 'roll'; ABIL.forEach(function (a) { b.st[a[0]] = roll4d6(); }); render(); }; });
-      $$('[data-reset]').forEach(function (x) { x.onclick = function () { b.method = 'buy'; ABIL.forEach(function (a) { b.st[a[0]] = 8; }); render(); }; });
-      $$('[data-w]').forEach(function (x) { x.onclick = function () { b.weapon = x.dataset.w; render(); }; });
+      $$('[data-w]').forEach(function (x) { x.onclick = function () { arm(x.dataset.w); render(); }; });
       $$('[data-mv]').forEach(function (x) { x.onclick = function () { b.move = x.dataset.mv; render(); }; });
       $$('[data-lk]').forEach(function (x) { x.onclick = function () { var q = x.dataset.lk.split('|'); b.look[q[0]] = q[1]; render(); }; });
-      function toggle(list, k) { var i = list.indexOf(k); if (i >= 0) list.splice(i, 1); else { list.push(k); if (list.length > 2) list.shift(); } render(); }
-      $$('[data-sk]').forEach(function (x) { x.onclick = function () { toggle(b.skills, x.dataset.sk); }; });
-      $('#bGo').onclick = function () { if (!realName(b.name) && String(b.name || '').trim() && b.skills.length === 2 && !(b.method === 'buy' && BUDGET - spent(b.st) > 0)) choose(b); };
+      $('#bGo').onclick = function () { if (!realName(b.name) && String(b.name || '').trim() && left0() < 1) choose(b); };
     }
     render();
   }
 
-  // Level up: raise one ability by 1 (up to 20), like an ability score increase.
-  function raiseScreen(times, done) {
-    var hm = S.party[0]; if (!times || !hm || hm.cls !== 'hero') return done();
-    overlay('<h1>Level up!</h1><p>Raise one ability by 1 (up to 20).</p><div class="sheet">' + ABIL.map(function (a) {
-      var v = hm.build.st[a[0]]; return '<button class="chip" data-raise="' + a[0] + '"' + (v >= 20 ? ' disabled' : '') + '>' + a[1] + ' ' + v + ' → ' + (v + 1) + '<small>' + a[2] + ': ' + a[3] + '</small></button>';
-    }).join('') + '</div>');
-    $$('[data-raise]').forEach(function (x) { x.onclick = function () { hm.build.st[x.dataset.raise]++; makeHero(hm.build); maxes(hm); hud(); raiseScreen(times - 1, done); }; });
+  /** After leveling up: what there is to spend, now or later. */
+  function levelUp(n, done) {
+    var hm = S.party[0]; if (!n || !hm || !hm.build) return done(); var b = hm.build, K = TQSkills;
+    var ap = K.statLeft(b, S.lvl), sp = K.spLeft(b, S.lvl), can = Object.keys(SKI).filter(function (id) { return SKI[id].cost && !K.knows(b, id) && (SKI[id].tree !== 'spear' || S.guide) && !K.lacks(SKI[id], b.st, S.lvl).length && SKI[id].cost <= sp; }).slice(0, 4);
+    overlay('<h1>Level ' + S.lvl + '!</h1><p>📜 <b>' + ap + '</b> stat point' + (ap === 1 ? '' : 's') + ' and ✨ <b>' + sp + '</b> skill point' + (sp === 1 ? '' : 's') + ' to spend.</p>' + (can.length ? '<p>You could learn: ' + can.map(function (id) { return SKI[id].ic + ' ' + esc(SKI[id].name); }).join(' · ') + '</p>' : '') +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="go" id="lvGo">Spend them</button><button class="go alt" id="lvNo">Later</button></div>');
+    $('#lvNo').onclick = done; $('#lvGo').onclick = function () { done(); SKUI.who = 0; MENU.open = true; S.mode = 'sheet'; controls(); if (ap) statScreen(skillsScreen); else skillsScreen(); };
+  }
+  function toSpend() { var b = S.party[0] && S.party[0].build; return !!b && b.sv === 2 && (TQSkills.statLeft(b, S.lvl) > 0 || Object.keys(SKI).some(function (id) { var q = SKI[id]; return q.cost && q.cost <= TQSkills.spLeft(b, S.lvl) && (q.tree !== 'spear' || S.guide) && !TQSkills.knows(b, id) && !TQSkills.lacks(q, b.st, S.lvl).length; })); }
+  /** The first time an older character opens: what changed, and that nothing was lost. */
+  function newsScreen(then) {
+    if (!S.keep || S.keep.news !== 6) return then(); var b = S.party[0].build, ap = TQSkills.statLeft(b, S.lvl), sp = TQSkills.spLeft(b, S.lvl); delete S.keep.news;
+    overlay('<h1>✨ Skills have grown</h1><p>There are now seven skill trees to learn from, and you get points for them every level.</p><p>Everything you had is still yours: your level, gear, and ' + b.free.map(function (id) { return SKI[id] ? SKI[id].ic + ' ' + esc(SKI[id].name) : ''; }).join(', ') + '.</p><p>Your stats use bigger numbers now, and every one is at least as strong as it was.' + (ap || sp ? ' You have ' + [ap ? '<b>' + ap + '</b> stat points' : '', sp ? '<b>' + sp + '</b> skill points' : ''].filter(Boolean).join(' and ') + ' waiting from the levels you already have.' : '') + '</p><p>Open ☰ Menu → ✨ Skills to look around.</p><button class="go" id="ovGo">Continue</button>');
+    $('#ovGo').onclick = function () { overlay(''); then(); };
   }
 
   // ── The menu: framed windows like a console RPG. Commands on the right, the party on the left, and gold, time
@@ -4669,7 +4978,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
         var C = CLASSES[m.cls]; return '<div class="mrow" data-i="' + i + '"><span class="mface"></span><div class="minfo"><div class="mname">' + esc(m.name) + (m.friend ? ' <small>called</small>' : '') + '</div><div class="mcls">' + esc(C.name) + '</div></div>' +
           '<div class="mlv">Lv <b>' + lvOf(m) + '</b></div><div class="mstat"><span>HP</span><b>' + Math.round(m.hp) + '<small>/' + m.max + '</small></b>' + bar(m.hp, m.max, 'hp') + '<span>MP</span><b>' + Math.round(m.mp) + '<small>/' + m.mpMax + '</small></b>' + bar(m.mp, m.mpMax, 'mp') + '</div></div>';
       }).join('') + '</div>' +
-      '<div class="win mcmd">' + cmds.map(function (c, i) { return '<button class="mcmdb" data-cmd="' + c[0] + '">' + c[1] + ' ' + c[2] + (c[0] === 'party' && asks ? ' <i class="mdot"></i>' : '') + '</button>'; }).join('') + '</div>' +
+      '<div class="win mcmd">' + cmds.map(function (c, i) { return '<button class="mcmdb" data-cmd="' + c[0] + '">' + c[1] + ' ' + c[2] + (c[0] === 'party' && asks || c[0] === 'skills' && toSpend() ? ' <i class="mdot"></i>' : '') + '</button>'; }).join('') + '</div>' +
       '<div class="win minfo2"><div><small>Gold</small><b>' + S.gold + '</b></div><div><small>Time</small><b>' + hms(S.time) + '</b></div><div><small>Day</small><b>' + day() + '</b></div><div class="mwhere"><small>Location</small><b>' + esc(placeName()) + '</b></div></div>' +
       '</div>');
     $$('.mrow').forEach(function (r) { r.querySelector('.mface').appendChild(face(members[+r.dataset.i])); });
@@ -4708,13 +5017,6 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     });
     $('#ovGo').onclick = function () { equipScreen(); };
   }
-  /** A guide's own skills: any two of the ones open at their level, changed here and never in a battle. */
-  function myLine() {
-    var b = S.party[0].build, SK = allSkills(); if (!S.guide || !b) return '';
-    return '<div class="sec"><b>🔱 The spear line</b><span>Two at a time, changed here</span></div><div class="chips">' + Object.keys(SK).sort(function (x, y) { return (SK[y].lv ? 1 : 0) - (SK[x].lv ? 1 : 0); }).map(function (k) {
-      var q = SK[k], shut = (q.lv || 1) > S.lvl; return '<button class="chip' + (b.skills.indexOf(k) >= 0 ? ' on' : '') + '" data-mine="' + k + '"' + (shut ? ' disabled' : '') + '>' + q.ic + ' ' + q.name + (shut ? ' <i>Level ' + q.lv + '</i>' : '') + '<small>' + esc(q.tip.split(': ')[1]) + ' (' + q.mp + ' MP)</small></button>'; }).join('') + '</div>';
-  }
-  function wireLine() { $$('[data-mine]').forEach(function (x) { x.onclick = function () { var b = S.party[0].build, k = x.dataset.mine; if (b.skills.indexOf(k) >= 0) return; b.skills = [b.skills[1], k]; makeHero(b); maxes(S.party[0]); skillsScreen(); }; }); }
   function agoText(n) { return n === null ? 'hasn\'t played since the update' : n < 4 ? '🟢 playing now' : n < 60 ? n + ' min ago' : n < 1440 ? Math.round(n / 60) + ' h ago' : Math.round(n / 1440) + (n < 2160 ? ' day ago' : ' days ago'); }
   function guideScreen() {
     var mins = 60, list = null, msg = '';
@@ -4729,11 +5031,79 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     }
     save(); ask({ op: 'guide-list' });
   }
+  // ── ✨ Skills: points, trees, what's equipped. Outside battle only. ──
+  var SKUI = { who: 0, tree: '' };
+  function needText(l) { return l.map(function (q) { return q[0] === 'level' ? 'level ' + q[1] : abName(q[0]) + ' ' + q[1]; }).join(' and '); }
+  function skTag(q) { return q.pass ? 'Passive' : q.field ? 'Outside battle' : q.mp + ' MP · ' + q.cd + 's'; }
+  function skRow(q, right, extra, cls) { return '<div class="ab ro irow skr' + (cls ? ' ' + cls : '') + '"><span class="an">' + q.ic + ' ' + esc(q.name) + ' <i>' + skTag(q) + '</i><small>' + esc(q.tip) + '</small>' + (extra || '') + '</span>' + right + '</div>'; }
+  function dressing() { var m = S.party[0], K = TQSkills; return !!m.build && K.knows(m.build, 'gn_field') && !K.lacks(SKI.gn_field, m.build.st, S.lvl).length; }
   function skillsScreen() {
-    var members = S.party.concat(S.friends || []);
-    win1('✨ Skills', '<div class="sheet">' + myLine() + members.map(function (m) { var C = CLASSES[m.cls];
-      return '<div class="sec"><b>' + C.icon + ' ' + esc(m.name) + '</b><span>MP ' + Math.round(m.mp) + '/' + m.mpMax + '</span></div>' + C.skills.concat([C.dodge]).map(function (k) { return '<div class="ab ro" style="grid-template-columns:minmax(0,1fr) auto"><span class="an">' + k.ic + ' ' + k.name + '<small>' + esc(String(k.tip || '').split(': ').slice(1).join(': ') || { guard: 'Block most of a hit, standing still', roll: 'Roll out of the way', blink: 'Vanish and reappear nearby' }[k.id] || '') + '</small></span><span class="mini-note">' + (k.mp ? k.mp + ' MP' : '') + '</span></div>'; }).join('');
-    }).join('') + '</div>', wireLine);
+    var mem = S.party.concat(S.friends || []), i = mem[SKUI.who] ? SKUI.who : 0, m = mem[i], C = CLASSES[m.cls], me = m.cls === 'hero', b = me ? m.build : null, K = TQSkills;
+    var tabs = mem.length > 1 ? '<div class="tabs">' + mem.map(function (x, n) { return '<button class="mini' + (n === i ? ' on' : '') + '" data-who="' + n + '">' + esc(x.name) + '</button>'; }).join('') + '</div>' : '';
+    var held = '<div class="sec"><b>Battle skills</b><span>two at a time</span></div><div class="chips">' + [0, 1].map(function (n) { var q = C.skills[n], no = q && wrongGear(C, q, me); return q ? '<div class="chip on">' + q.ic + ' ' + esc(q.name) + '<small>' + (no ? '⚠️ ' + no : skTag(q)) + '</small></div>' : '<div class="chip"><span class="dim">Empty</span><small>Pick one below</small></div>'; }).join('') + '</div>' +
+      '<div class="sec"><b>Passives</b><span>' + (C.pass || []).length + ' of ' + (me ? K.slots(S.lvl) : 2) + (me && S.lvl < 15 ? ' · a third at level 15' : '') + '</span></div>' + ((C.pass || []).length ? '<div class="chips">' + C.pass.map(function (id) { return '<div class="chip on">' + SKI[id].ic + ' ' + esc(SKI[id].name) + '</div>'; }).join('') + '</div>' : '<p class="mini-note">None yet.</p>');
+    var body = '';
+    if (me) {
+      var sp = K.spLeft(b, S.lvl), ap = K.statLeft(b, S.lvl), trees = Object.keys(K.T).filter(function (t) { return t === 'spear' ? !!S.guide : t === 'first' ? Object.keys(SKI).some(function (id) { return SKI[id].tree === 'first' && K.knows(b, id); }) : true; });
+      if (trees.indexOf(SKUI.tree) < 0) SKUI.tree = SKI[b.skills[0]] ? SKI[b.skills[0]].tree : trees[0]; var T = K.T[SKUI.tree];
+      body = '<div class="pts"><span>✨ <b>' + sp + '</b> skill point' + (sp === 1 ? '' : 's') + '</span><button class="mini' + (ap ? ' on' : '') + '" data-stats="1">📜 ' + (ap ? ap + ' stat point' + (ap === 1 ? '' : 's') + ' to spend' : 'Stats') + '</button></div>' + held +
+        (dressing() ? '<button class="chip" data-dress="1"' + (m.mp < 20 ? ' disabled' : '') + '>🩹 Use Field Dressing<small>Heals everyone for 20 MP (you have ' + Math.floor(m.mp) + ')</small></button>' : '') +
+        '<div class="sec"><b>Learn and equip</b></div><div class="tabs trees">' + trees.map(function (t) { return '<button class="mini' + (t === SKUI.tree ? ' on' : '') + '" data-tree="' + t + '">' + K.T[t].ic + ' ' + K.T[t].name + '</button>'; }).join('') + '</div><p class="mini-note wrap">' + T.about + '</p>' +
+        Object.keys(SKI).filter(function (id) { return SKI[id].tree === SKUI.tree && (SKUI.tree !== 'first' || K.knows(b, id)); }).map(function (id) {
+          var q = SKI[id], kn = K.knows(b, id), l = K.free(b, id) ? [] : K.lacks(q, b.st, S.lvl), on = b.skills.indexOf(id) >= 0 || b.pass.indexOf(id) >= 0;
+          var all = q.or ? 'level ' + q.lv + ', and ' + Object.keys(q.need).concat(Object.keys(q.or)).map(function (k) { return abName(k) + ' ' + (q.need[k] || q.or[k]); }).join(' or ') : needText([['level', q.lv]].concat(Object.keys(q.need).map(function (k) { return [k, q.need[k]]; })));
+          if (kn && !l.length) return skRow(q, q.field ? '<span class="okc">Known</span>' : on ? '<button class="mini on" data-off="' + id + '"' + (q.act && b.skills.length < 2 ? ' disabled' : '') + '>On</button>' : '<button class="mini" data-on="' + id + '">Equip</button>', '', 'known');
+          if (l.length) return skRow(q, '<span class="noc">🔒</span>', '<em>Takes ' + all + '. You\'re level ' + S.lvl + Object.keys(q.need).concat(Object.keys(q.or || {})).map(function (k) { return ', ' + abName(k) + ' ' + b.st[k]; }).join('') + '.</em>', 'shut');
+          return skRow(q, '<button class="mini" data-learn="' + id + '"' + (sp < q.cost ? ' disabled' : '') + '>Learn · ' + q.cost + '✨</button>', sp < q.cost ? '<em>Costs ' + q.cost + ' skill point' + (q.cost === 1 ? '' : 's') + '. You get 2 each level.</em>' : '');
+        }).join('') +
+        '<div class="sec"><b>When danger comes</b></div><div class="chips">' + moveChips(b.move) + '</div>';
+    } else if (m.friend) body = held + '<p class="mini-note wrap">' + esc(m.name) + '\'s own build, chosen by the keeper who made them.</p>';
+    else {
+      var kn2 = compKnown(m.cls); body = held + '<div class="sec"><b>What ' + esc(m.name) + ' has learned</b><span>pick two</span></div>' + kn2.filter(function (id) { return SKI[id].act; }).map(function (id) { var on = C.skills.indexOf(SKI[id]) >= 0; return skRow(SKI[id], on ? '<span class="okc">On</span>' : '<button class="mini" data-comp="' + id + '">Equip</button>'); }).join('') +
+        '<p class="mini-note wrap">' + esc(m.name) + ' learns more by leveling up with you: ' + COMP[m.cls].trees.map(function (t) { return K.T[t].name; }).join(' and ') + ' skills.</p>';
+    }
+    if (mem.length > 1) body += '<div class="sec"><b>How your party fights</b></div><div class="chips">' + tacticChips() + '</div>';
+    if (me) body += '<div class="sec"><b>Start over</b></div><div class="chips">' + ['skills', 'stats'].map(function (w) { var c = respecCost(b); return '<button class="chip" data-resp="' + w + '"' + (c > S.gold || c && !inTown() ? ' disabled' : '') + '>↺ Take back ' + (w === 'skills' ? 'skill' : 'stat') + ' points<small>' + (c ? '🪙 ' + c + (inTown() ? '' : ', in a town') : 'The first time is free') + '</small></button>'; }).join('') + '</div>';
+    var o = $('#ovl'), top = $('[data-sk0]', o) ? o.scrollTop : 0;
+    win1('✨ Skills', '<div class="sheet" data-sk0="1">' + tabs + body + '</div>', function () {
+      function redo() { TQSkills.fit(b, S.lvl); makeHero(b); allMembers().forEach(maxes); hud(); skillsScreen(); }
+      $$('[data-who]').forEach(function (x) { x.onclick = function () { SKUI.who = +x.dataset.who; skillsScreen(); }; });
+      $$('[data-tree]').forEach(function (x) { x.onclick = function () { SKUI.tree = x.dataset.tree; skillsScreen(); }; });
+      $$('[data-learn]').forEach(function (x) { x.onclick = function () { var id = x.dataset.learn, q = SKI[id]; if (K.spLeft(b, S.lvl) < q.cost || K.lacks(q, b.st, S.lvl).length || K.knows(b, id)) return; b.known.push(id); if (q.act && b.skills.length < 2) b.skills.push(id); if (q.pass && b.pass.length < K.slots(S.lvl)) b.pass.push(id); toast('Learned ' + q.name + '!'); redo(); }; });
+      $$('[data-on]').forEach(function (x) { x.onclick = function () { var id = x.dataset.on, q = SKI[id], l = q.pass ? b.pass : b.skills, n = q.pass ? K.slots(S.lvl) : 2; if (l.length >= n) l.shift(); l.push(id); redo(); }; });
+      $$('[data-off]').forEach(function (x) { x.onclick = function () { ['skills', 'pass'].forEach(function (k) { b[k] = b[k].filter(function (id) { return id !== x.dataset.off; }); }); redo(); }; });
+      $$('[data-comp]').forEach(function (x) { x.onclick = function () { S.comp[m.cls] = [C.skills[1].id, x.dataset.comp]; tuneComp(m.cls); skillsScreen(); }; });
+      $$('[data-mv]').forEach(function (x) { x.onclick = function () { b.move = x.dataset.mv; redo(); }; });
+      $$('[data-tac]').forEach(function (x) { x.onclick = function () { S.tactic = x.dataset.tac; skillsScreen(); }; });
+      $$('[data-stats]').forEach(function (x) { x.onclick = function () { statScreen(skillsScreen); }; });
+      $$('[data-dress]').forEach(function (x) { x.onclick = function () { if (m.mp < 20) return; m.mp -= 20; allMembers().forEach(function (q) { q.hp = Math.min(q.max, Math.round(q.hp + q.max * 0.35)); }); toast('🩹 Everyone feels better.'); hud(); skillsScreen(); }; });
+      $$('[data-resp]').forEach(function (x) { x.onclick = function () { var w = x.dataset.resp, c = respecCost(b); win1('↺ Start over?', '<p>You\'ll get every ' + (w === 'skills' ? 'skill' : 'stat') + ' point back to spend again' + (c ? ' for 🪙 ' + c : ', free this time') + '. ' + (w === 'skills' ? 'The skills you started with stay.' : 'Skills you know but can\'t reach yet will wait for you.') + '</p><button class="go alt" id="rGo">Yes, start over</button>', function () {
+        $('#rGo').onclick = function () { S.gold -= c; b.resp = (b.resp || 0) + 1; if (w === 'skills') { b.known = []; } else b.st = TQSkills.startSt(startW(b)); redo(); if (w === 'stats') statScreen(skillsScreen); }; }); $('#ovGo').onclick = skillsScreen; }; });
+    });
+    o.scrollTop = top;
+  }
+  /** The weapon a build's starting stats came from (its free first skill says which). */
+  function startW(b) { return Object.keys(TQSkills.FIRST).filter(function (w) { return (b.free || []).indexOf(TQSkills.FIRST[w]) >= 0; })[0] || 'sword'; }
+  function inTown() { return S.map && !MAPS[S.map].world && S.map !== 'cave'; }
+  function respecCost(b) { return b.resp ? 40 + 20 * S.lvl : 0; }
+  function tacticChips() { return Object.keys(TACTICS).map(function (k) { return '<button class="chip' + ((S.tactic || 'balanced') === k ? ' on' : '') + '" data-tac="' + k + '">' + TACTICS[k][0] + '<small>' + TACTICS[k][1] + '</small></button>'; }).join(''); }
+  function moveChips(on) { var MV = allMoves(); return Object.keys(MV).map(function (k) { return '<button class="chip' + (on === k ? ' on' : '') + '" data-mv="' + k + '">' + MV[k].ic + ' ' + MV[k].name + '<small>' + { guard: 'Block most of a hit, standing still', roll: 'Roll out of the way', blink: 'Vanish and reappear nearby' }[k] + '</small></button>'; }).join(''); }
+  function statRows(st, base, left) {
+    return ABIL.map(function (a) { var k = a[0], v = st[k]; return '<div class="ab st"><span class="an">' + a[1] + '<small>' + a[2] + '</small></span><button data-dn="' + k + '"' + (v <= base[k] ? ' disabled' : '') + ' aria-label="Less ' + a[2] + '">−</button><span class="av">' + v + '</span><button data-up="' + k + '"' + (left < 1 ? ' disabled' : '') + ' aria-label="More ' + a[2] + '">+</button><span class="ad">' + a[3] + '</span></div>'; }).join('');
+  }
+  /** Spending stat points: nothing is final until Done. */
+  function statScreen(back) {
+    var m = S.party[0], b = m.build, base = Object.assign({}, b.st), st = Object.assign({}, b.st);
+    (function render() {
+      var left = TQSkills.statTotal(b, S.lvl) - TQSkills.sum(st), K = heroKit(Object.assign({}, b, { st: st })), was = heroKit(Object.assign({}, b, { st: base }));
+      function d(a, c) { return a + (a !== c ? ' <b class="okc">(+' + (a - c) + ')</b>' : ''); }
+      win1('📜 Stats', '<div class="sheet"><div class="pts"><span><b>' + left + '</b> point' + (left === 1 ? '' : 's') + ' to spend</span><span class="mini-note">3 more each level</span></div>' + statRows(st, base, left) +
+        '<div class="sum">❤️ ' + d(K.hp, was.hp) + ' · 💧 ' + d(K.mp, was.mp) + ' · 👟 ' + d(Math.round(K.spd), Math.round(was.spd)) + ' <small>before levels and gear</small></div></div>', function () {
+        $$('[data-up]').forEach(function (x) { x.onclick = function () { st[x.dataset.up]++; render(); }; }); $$('[data-dn]').forEach(function (x) { x.onclick = function () { st[x.dataset.dn]--; render(); }; });
+      });
+      var g2 = $('#ovGo'); g2.textContent = TQSkills.sum(st) > TQSkills.sum(base) ? 'Done' : '◀ Back';
+      g2.onclick = function () { b.st = st; TQSkills.fit(b, S.lvl); makeHero(b); allMembers().forEach(maxes); hud(); back(); };
+    })();
   }
 
   // The character sheet, from the menu's Status.
@@ -4741,11 +5111,11 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     var hm = S.party[0]; if (!hm || S.talk) return; $('#ovl').onclick = null;
     var C = CLASSES[hm.cls], st = C.st || null, wasMode = S.mode; S.mode = 'sheet'; controls();
     overlay('<h1>' + C.icon + ' ' + esc(hm.name) + '</h1><p>' + C.name + ', level ' + S.lvl + ' · ❤️ ' + Math.round(hm.hp) + '/' + hm.max + ' · 💧 ' + Math.round(hm.mp) + '/' + hm.mpMax + ' · day ' + day() + '</p><div class="sheet">' +
-      (st ? ABIL.map(function (a) { var v = st[a[0]], md = abMod(v); return '<div class="ab ro"><span class="an">' + a[1] + '<small>' + a[2] + '</small></span><span class="av">' + v + '</span><span class="am ' + (md > 0 ? 'pos' : md < 0 ? 'neg' : '') + '">' + sgn(md) + '</span><span class="ad">' + a[3] + '</span></div>'; }).join('') : '') +
+      (st ? ABIL.map(function (a) { var v = st[a[0]]; return '<div class="ab ro rd"><span class="an">' + a[1] + '<small>' + a[2] + '</small></span><span class="av">' + v + '</span><span class="ad">' + a[3] + '</span></div>'; }).join('') : '') + (hm.build && TQSkills.statLeft(hm.build, S.lvl) ? '<button class="chip on" id="shPts">📜 ' + TQSkills.statLeft(hm.build, S.lvl) + ' stat points to spend</button>' : '') +
       '<div class="sum">' + (WEAPONS[C.weapon] ? WEAPONS[C.weapon].icon + ' ' + WEAPONS[C.weapon].name + ' · ' : '') + C.skills.map(function (s) { return s.ic + ' ' + s.name; }).join(' · ') + ' · ' + C.dodge.ic + ' ' + C.dodge.name + '</div>' +
       '<div class="sum">' + (S.party.length > 1 ? 'With you: ' + S.party.slice(1).map(function (m) { return CLASSES[m.cls].icon + ' ' + esc(m.name); }).join(', ') : 'Traveling alone, for now. 👥 Party to bring someone along.') + '</div>' +
       '<button class="go" id="ovGo">' + (MENU.open ? '◀ Back' : 'Close') + '</button></div>');
-    $('#ovGo').onclick = function () { subDone(wasMode); };
+    $('#ovGo').onclick = function () { subDone(wasMode); }; if ($('#shPts')) $('#shPts').onclick = function () { MENU.open = true; statScreen(sheetScreen); };
   }
 
   // Every picture pixel is a whole number of screen pixels: closest in battle and indoors, further out in towns, furthest on the world.
@@ -4776,7 +5146,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     hudT -= dt; if (hudT <= 0 && S.mode === 'battle') { hudT = 0.12; hud(); cdButtons(); }
     requestAnimationFrame(frame);
   }
-  window.ADV = { guide: guideScreen, cleanHero: cleanHero, takeGift: takeGift, SPEAR: SPEAR, gearOf: gearOf, readiness: readiness, wear: wear, give: give, shop: shopScreen, S: S, B: function () { return B; }, start: startBattle, choose: choose, enter: enter, saveHere: saveHere, menu: menuScreen, party: partyScreen, PARTY: PARTY, roster: roster, inbox: inbox, sheet: sheetScreen, loadSave: loadSave, save: save, snapshot: snapshot, resume: resume, CLOUD: CLOUD, MAPS: MAPS, act: act, free: free, solid: solidCh, CV: CV, N: N, pick: pick, rest: rest, talkTo: talkTo, litCount: litCount, knock: knock, lamp: lampV };
+  window.ADV = { guide: guideScreen, cleanHero: cleanHero, takeGift: takeGift, skills: skillsScreen, stats: statScreen, tuneComp: tuneComp, makeHero: function (b) { makeHero(b); }, SKUI: SKUI, levelUp: levelUp, gearOf: gearOf, readiness: readiness, wear: wear, give: give, shop: shopScreen, S: S, B: function () { return B; }, start: startBattle, choose: choose, enter: enter, saveHere: saveHere, menu: menuScreen, party: partyScreen, PARTY: PARTY, roster: roster, inbox: inbox, sheet: sheetScreen, loadSave: loadSave, save: save, snapshot: snapshot, resume: resume, CLOUD: CLOUD, MAPS: MAPS, act: act, free: free, solid: solidCh, CV: CV, N: N, pick: pick, rest: rest, talkTo: talkTo, litCount: litCount, knock: knock, lamp: lampV };
   window.addEventListener('keydown', function (e) { if (S.talk && S.talk.ask && /^[1-9]$/.test(e.key)) { pick(+e.key - 1); e.preventDefault(); } });   // for testing
   ATL.onload = function () {
     defineMaps();
