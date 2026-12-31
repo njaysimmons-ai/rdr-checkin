@@ -169,7 +169,7 @@ function knownCode() { var m = memGet(); return LINK_CODE || (m ? m.code : ''); 
 function homeStep() {
   var H = St.home, I = St.info, half = I.nowHalf === 'PM' ? 'afternoon (PM)' : 'morning (AM)';
   return (St.msg ? '<div class="ok">' + esc(St.msg) + '</div>' : '') + (I.bw ? '<div class="remind">📋 <b>' + esc(bwText(I.bw)) + '</b><div class="small">Tap “' + esc(screenName()) + '” below when staff say it\'s time.</div></div>' : '') +
-    '<div class="card small" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Hi ' + esc(I.first) + ' 👋' + (memGet() ? ' Your code is remembered on this phone.' : '') + '</span><button class="btn" id="forget" style="width:auto;margin:0">Not you?</button></div>' +
+    '<div class="card small" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Hi ' + esc(I.first) + ' 👋' + (memGet() ? ' Your code is remembered on this phone.' : REMEMBER ? ' This browser isn\'t letting us save your code. Try opening this page in Safari or Chrome, not in a private tab.' : '') + '</span><button class="btn" id="forget" style="width:auto;margin:0">Not you?</button></div>' +
     '<div class="card"><div class="muted small">What do you need?</div>' +
     '<button class="btn game big" id="playGame">🎮 Play<span class="sub">Your character, house, yard and town' + (typeof I.gold === 'number' ? ' · 🪙 ' + I.gold + ' gold' : '') + '</span></button>' +
     '<button class="btn primary big" data-want="in"' + (H.accepting ? '' : ' disabled') + '>✅ Check in<span class="sub">' + half + ' group</span></button>' +
@@ -378,7 +378,7 @@ function wire() {
     code.oninput = function () { var p = code.selectionStart, v = code.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v !== code.value) { code.value = v; try { code.setSelectionRange(p, p); } catch (e) { /* fine */ } } };
     code.onkeydown = function (e) { if (e.key === 'Enter') gob.click(); };
     gob.onclick = function () {
-      var rem = $('#remember') ? $('#remember').checked : REMEMBER, fromMem = St.auto && !LINK_CODE;
+      var rem = $('#remember') ? $('#remember').checked : REMEMBER;
       REMEMBER = rem;
       St.code = code.value.trim(); St.err = ''; St.busy = true; St.auto = false; draw();
       call('ciStart', SITE, St.code).then(function (info) {
@@ -389,7 +389,9 @@ function wire() {
       })
         .catch(function (e) {
           St.busy = false; St.err = e.message;
-          if (/didn't work/.test(e.message)) { if (fromMem) memSet(null); if (St.code.toUpperCase() === LINK_CODE) LINK_CODE = ''; }   // a code turned off or replaced
+          // The remembered code stays: one wrong answer from a busy server must not cost a client their code. It goes only
+          // with "Not you?", an unticked box, or another code that signs in.
+          if (/didn't work/.test(e.message) && St.code.toUpperCase() === LINK_CODE) LINK_CODE = '';
           draw();
         });
     };
