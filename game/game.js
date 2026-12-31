@@ -817,8 +817,9 @@
   function onAdvMsg(e) {
     var fr = $('#gAdvF'); if (!fr || e.source !== fr.contentWindow || !e.data) return;
     var to = function (m) { if (fr.contentWindow) fr.contentWindow.postMessage(m, '*'); };
-    if (e.data.rdAdv === 'ready') to({ rdAdv: 'start', name: S.game.first, code: O.code, inbox: S.game.advInbox || null });   // the code: each client's own save on this phone
-    if (e.data.rdAdv === 'close') go('yard', 'adventure');
+    if (e.data.rdAdv === 'ready') return advLoad(String(e.data.dev || ''), function (cloud) { to({ rdAdv: 'start', name: S.game.guide ? '' : S.game.first, guide: S.game.guide ? { avatar: S.game.avatar || null } : null, code: O.code, inbox: S.game.advInbox || null, cloud: cloud }); });
+    if (e.data.rdAdv === 'save' && typeof e.data.save === 'string') return advKeep(e.data);
+    if (e.data.rdAdv === 'close') { advPush(); go('yard', 'adventure'); }
     // Their character sheet (for friends who have their party code), and a friend's character joining them.
     if (e.data.rdAdv === 'hero' && e.data.hero) O.call('ciGameSave', { site: O.site, code: O.code, hero: e.data.hero }).then(function () { to({ rdAdv: 'heroSaved' }); }, function () { /* next save */ });
     // Calling on other keepers: the adventure asks, the script answers (other characters only, never a code or a name)
@@ -835,11 +836,48 @@
     document.documentElement.classList.add('g-advfs');
     try { var f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) { var r = f.call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(function () { /* covered anyway */ }); } } catch (e) { /* covered anyway */ }
   }
+  // Theraquest's save: each one the adventure makes comes here and goes up to our side, at most every 45 seconds (right
+  // away for 💾 Save, on leaving, and when the phone is put away). Kept here rather than in the adventure's frame, so the
+  // last one still goes up after it closes.
+  var ADV = { rev: 0, code: '', dev: '', next: null, busy: false, at: 0, timer: 0, due: 0, soon: false }, ADV_EVERY = 45000;
+  function advTell(m) { var fr = $('#gAdvF'); if (fr && fr.contentWindow) fr.contentWindow.postMessage(m, '*'); }
+  function advLoad(dev, then) {
+    ADV.dev = dev;
+    if (ADV.busy || ADV.next) { advPush(); return setTimeout(function () { if (!ADV.busy) ADV.next = null; advLoad(dev, then); }, 700); }     // the last one is still going up
+    O.call('ciAdvLoad', { site: O.site, code: O.code, dev: dev }).then(function (r) { ADV.rev = r.rev; ADV.code = O.code; then(r); }, function () { ADV.code = O.code; then(null); });
+  }
+  /** Send in this long, or sooner if a send is already due sooner. */
+  function advIn(ms) {
+    var due = Date.now() + ms; if (ADV.timer && ADV.due <= due) return;
+    clearTimeout(ADV.timer); ADV.due = due; ADV.timer = setTimeout(advPush, ms);
+  }
+  function advKeep(m) {
+    if (m.rev !== undefined) ADV.rev = m.rev;
+    ADV.next = { save: m.save, site: O.site, code: O.code, keep: !!m.keep || !!(ADV.next && ADV.next.keep) };
+    advIn(m.now ? 0 : Math.max(0, ADV.at + ADV_EVERY - Date.now()));
+  }
+  function advPush(bg) {
+    clearTimeout(ADV.timer); ADV.timer = 0; if (ADV.busy) { ADV.soon = !!ADV.next; return; } if (!ADV.next) return;
+    var n = ADV.next; ADV.next = null; ADV.busy = true; ADV.at = Date.now();
+    O.call('ciAdvSave', { site: n.site, code: n.code, dev: ADV.dev, rev: ADV.rev, save: n.save, keep: n.keep }, undefined, bg === true).then(function (r) {
+      ADV.busy = false;
+      if (r.newer) { ADV.next = null; return advTell({ rdAdv: 'newer' }); }
+      if (r.conflict) { ADV.next = null; return advTell({ rdAdv: 'conflict', save: r.save, rev: r.rev }); }
+      ADV.rev = r.rev; if (r.inbox) S.game.advInbox = r.inbox; advTell({ rdAdv: 'synced', save: n.save, rev: r.rev, inbox: r.inbox || null });
+      if (ADV.next) advIn(ADV.soon || !$('#gAdvF') ? 0 : ADV_EVERY); ADV.soon = false;
+    }, function () {
+      ADV.busy = false; if (!ADV.next) ADV.next = n; else ADV.next.keep = ADV.next.keep || n.keep;
+      advTell({ rdAdv: 'offline' }); ADV.soon = false; advIn(ADV_EVERY);
+    });
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) setTimeout(function () { advPush(true); }, 50); });      // (the adventure saves first)
+  window.addEventListener('pagehide', function () { advPush(true); });
+  function leaveAdventure() { advTell({ rdAdv: 'leave' }); setTimeout(function () { advPush(); go('yard', 'adventure'); }, 80); }
   function playAdventure() {
     page('⚔️ Theraquest', '<iframe class="g-story g-adv" id="gAdvF" title="Theraquest" allow="fullscreen" src="' + O.base + 'adventure.html"></iframe>', '<button class="g-b" id="gHome" aria-label="Back to my yard">⬅ Yard</button>');
     S.screen = 'adventure';
     O.root.className = 'g-wrap story';
-    $('#gHome').onclick = function () { go('yard', 'adventure'); };
+    $('#gHome').onclick = leaveAdventure;
     window.addEventListener('message', onAdvMsg);
     fsOn(O.root);
   }
@@ -1035,7 +1073,7 @@
     if (S.screen === 'create') return false;                       // making a character the first time: back to the hub
     if (S.screen === 'editor') { go(S.back || 'office', 'stay'); return true; }
     if (S.screen === 'story') { story(); return true; }            // the story: back to its intro
-    if (S.screen === 'adventure') { go('yard', 'adventure'); return true; }
+    if (S.screen === 'adventure') { leaveAdventure(); return true; }
     if (S.scene === 'story') { go('yard', 'story'); return true; }
     if (S.mode) { var m = S.mode; S.sel = ''; go(m, 'stay'); return true; }   // decorating: as Cancel
     var p = document.getElementById('gPanel');

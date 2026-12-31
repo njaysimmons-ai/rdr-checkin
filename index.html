@@ -90,7 +90,7 @@ function linky(v) { return esc(v).replace(/(https?:\/\/[^\s<]+[^\s<.,;:)])/g, '<
 // Calls that only read (opening the page, signing in, the game's look-ups) are tried once more, after a short random
 // pause, when Google is busy or the connection drops. Saving (check-ins, screenings, game saves) is never repeated by
 // itself, so nothing can be sent twice; a wrong code is never repeated either.
-var CALL_READS = { ciHome: 1, ciStart: 1, ciGame: 1 };
+var CALL_READS = { ciHome: 1, ciStart: 1, ciGame: 1, ciAdvLoad: 1 };
 var BUSY = /could not reach|too many|simultaneous|service invoked|timed? ?out|try again later|server error|unavailable|busy/i;
 function call(fn, a, b, bg) {
   if (!CALL_READS[fn]) return call1(fn, a, b, bg);
@@ -525,7 +525,7 @@ function openGame() {
   $('#gStop').onclick = closeGame;
   loadGame(function (p) { var b = $('#gPct'), t = $('#gPctT'); if (b) b.style.width = Math.min(100, p) + '%'; if (t) t.textContent = Math.min(100, p) + '%'; }).then(function () {
     if (!GAME.open) return;
-    window.RDGame.start({ root: root, site: SITE, code: St.code, base: gameBase(), call: function (fn, a, b) { return call(fn, a, b); }, toast: function (m) { toast(m); },
+    window.RDGame.start({ root: root, site: SITE, code: St.code, base: gameBase(), call: function (fn, a, b, bg) { return call(fn, a, b, bg); }, toast: function (m) { toast(m); },
       onGold: function (n) { if (St.info) St.info.gold = n; }, onClose: closeGame });
   }).catch(function (e) {
     if (!GAME.open) return;
