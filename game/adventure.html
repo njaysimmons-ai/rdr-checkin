@@ -148,7 +148,6 @@
   .tt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: -14vh !important; }
   .tt h1 { font: 900 clamp(46px, 13vw, 92px)/1 "Trebuchet MS", system-ui, sans-serif; letter-spacing: 1px; color: #fff6d8;
     -webkit-text-stroke: 3px #3b2a5c; paint-order: stroke fill; text-shadow: 0 5px 0 #3b2a5c, 0 9px 18px rgba(30,20,60,.45); animation: tbob 3s ease-in-out infinite; }
-  .tt .sub { font: 700 clamp(14px, 3.8vw, 20px)/1.2 system-ui, sans-serif; color: #fff; text-shadow: 0 2px 0 #3b2a5c, 0 0 8px rgba(30,20,60,.5); }
   @keyframes tbob { 50% { transform: translateY(-5px); } }
   .tstart { position: relative; margin-top: 6vh !important; display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: 0; cursor: pointer; color: #fff; font: 800 18px system-ui, sans-serif; text-shadow: 0 2px 0 #3b2a5c; }
   .tstart i { width: 84px; height: 84px; border-radius: 50%; background: #ffd54a; border: 4px solid #3b2a5c; box-shadow: 0 6px 0 #3b2a5c, 0 0 0 8px rgba(255,213,74,.35); display: flex; align-items: center; justify-content: center; animation: tpulse 1.6s ease-in-out infinite; }
@@ -2613,7 +2612,7 @@ var TQSkills = (function () {
   add('spear', 'brace', 'Spear Brace', '🧱', 7, { str: 16 }, 2, { on: P, mp: 12, cd: 13, act: 'brace', t: 5, back: 13, ai: 'guard', tip: 'For 5 seconds you take half damage, and whatever hits you up close gets hit back.' });
   add('spear', 'hundred', 'Hundred Thrusts', '✴️', 10, { str: 20 }, 3, { on: P, mp: 21, cd: 15, act: 'flurry', n: 8, m: 9, r: 52, at: 44, ai: 'hit', tip: 'A storm of eight quick thrusts at whatever is in reach.' });
 
-  // From before there were trees: kept by everyone who had them, and Garrick, Tansy and Sol still start with these.
+  // From before there were trees: kept by everyone who had them.
   add('first', 'bash', 'Bash', '💥', 1, {}, 0, { mp: 8, cd: 5, act: 'strike', m: 24, at: 40, stun: 1.3, stop: true, push: 10, stat: 'str', ai: 'hit', tip: 'Hits hard, stuns, and stops a big attack.' });
   add('first', 'rally', 'Rally', '📣', 1, {}, 0, { mp: 14, cd: 12, act: 'taunt', t: 5, dr: 5, stat: 'str', ai: 'taunt', tip: 'Enemies come after you, and you take half damage.' });
   add('first', 'volley', 'Volley', '🎯', 1, {}, 0, { mp: 10, cd: 4, act: 'shot', k: 'arrow', m: 9, n: 5, fan: 0.17, at: 170, stat: 'dex', ai: 'hit', tip: 'Five arrows in a fan.' });
@@ -2867,7 +2866,7 @@ var TQSound = (function () {
       ['road', 'Keep to the road. You can rest at the campfire first if you like.', ''],
       ['mack', 'The whole town is dark except one window. Go say hello.', '📍 Down the stairs by the river, green roof'],
       ['meet', 'Say hello to everyone on the street. Once is enough for now.', '📍 June: middle street. Theo and Ruth: up the stairs. Sam: by the river'],
-      lit + waiting >= 3 ? ['rest', 'You\'ve done what you can for today. Rest until morning and see who\'s lit.', REST] : ['help', 'Nobody opens up on the first visit. Go back and see each neighbor again. Their pages are below.', ''],
+      lit + waiting >= 3 ? ['rest', 'You\'ve done what you can for today. Rest until morning and see who\'s lit.', REST] : ['help', 'Nobody opens up on the first visit. Go back, talk it through and help with what they need, then rest at the inn. Their window is lit by morning. Each neighbor has a page below.', ''],
       ['mack2', 'The street is waking up. Mack will want to talk. If he has something else on his mind first, talk to him again.', '📍 Down the stairs by the river, green roof'], ['done', 'The lanterns along the road east are lit.', '']][at];
     out.push({ id: 'town', name: 'A town gone dark', done: !!F.road, stage: T1[0], now: T1[1], where: T1[2], steps: S1 });
     // the errand east: Mack, Brightwater's bridge, Longview
@@ -2882,7 +2881,7 @@ var TQSound = (function () {
     // the coast: for keepers who had been over the river before the festival shut its bridges
     if (F.east || F.ines || F.knot) {
       var S2 = [[!!F.ines, 'Take the road east to Saltmere and ask about the ships'], [!!F.knot, 'Beat the stone golem in Hollow Cave'], [!!F.sailed, 'Tell Captain Ines the wind is back']], T2 = F.sailed ? ['done', 'The ships can sail. To be continued.', ''] : !F.ines && !F.knot ? ['coast', 'Leave town by the right end of the middle street and follow the road to the sea. There are enemies out there now, so save often.', '📍 Captain Ines, on the long pier'] :
-        !F.knot ? ['cave', 'It hits hard. Aim for level 5, better gear from the shops and 3 healing items, and bring someone with you.', '📍 North of the road, past the waterfall'] : ['tell', 'The wind is moving again. Someone will want to hear it.', '📍 Captain Ines, on the long pier in Saltmere'];
+        !F.knot ? ['cave', 'It hits hard. Aim for level 5, better gear from the shops and 3 healing items.', '📍 North of the road, past the waterfall'] : ['tell', 'The wind is moving again. Someone will want to hear it.', '📍 Captain Ines, on the long pier in Saltmere'];
       out.push({ id: 'coast', name: 'The still winds', done: !!F.sailed, stage: T2[0], now: T2[1], where: T2[2], steps: S2 });
     }
     // each neighbor
@@ -2898,13 +2897,13 @@ var TQSound = (function () {
       out.push({ id: id, name: P.name, side: true, done: !!q.lit, stage: t[0], now: t[1], where: t[2], steps: [] });
     });
     // for whoever wants them
-    if (mack.met) { var co = !!F.company || party > 1; out.push({ id: 'company', name: 'Company for the road', side: true, done: co, stage: co ? 'done' : 'ask', now: co ? 'You\'re not walking alone.' : 'A few travelers are stuck at the inn. Ask the innkeeper about them. Two can come along.', where: co ? '' : '📍 The inn, on the middle street', steps: [] }); }
     var h = N('quiet'); if (h.knocks) out.push({ id: 'quiet', name: 'The quiet house', side: true, done: !!h.open, stage: h.open ? 'done' : h.lantern ? 'lantern' : 'knock', now: h.open ? 'The door\'s open. The kettle\'s on.' : h.lantern ? 'You left a lantern on the step. You can stop by once a day.' : 'Nobody\'s come to the door. This one isn\'t yours to fix. You can stop by once a day.', where: h.open ? '' : '📍 The far end of the middle street', steps: [] });
     return out;
   }
   /** What's new since the journal last looked: marks it in F.jr ({ id: [stage, read] }) and says so, most important first. */
   function news(F, party) {
     var was = F.jr, jr = F.jr = was || {}, out = [];
+    delete jr.company;      // a page from when travelers could be hired at the inn
     quests(F, party).forEach(function (q) { var o = jr[q.id]; if (o && o[0] === q.stage) return; jr[q.id] = [q.stage, 0]; out.push({ id: q.id, name: q.name, kind: q.done ? 'done' : o ? 'moved' : 'new', side: !!q.side }); });
     return out.sort(function (a, b) { var r = { 'new': 0, done: 1, moved: 2 }; return r[a.kind] - r[b.kind] || a.side - b.side; });
   }
@@ -3078,21 +3077,17 @@ var TQSound = (function () {
     function kitAsks() {
       return ['Young man: Hey. Keeper. Keep walking. Look like you\'re walking.', 'Kit: I\'m Kit. Linden. That\'s my father they\'ve got.', 'Kit: I run messages for this whole village. I know every path to those trees, and nobody asked me. My mother looked right at me and asked the room.',
         'Kit: I\'m coming with you. She doesn\'t know. I\'d like her to not know until we\'re past the first bend.', { ask: [
-          { t: '"Can you fight?"', go: ['Kit: I\'ve been swinging this at a fence post for six years. (beat) The post is in bad shape.'] },
+          { t: '"Can you fight?"', go: ['Kit: I\'ve been swinging this at a fence post for six years. The post is in bad shape.'] },
           { t: '"Your mother will be furious."', go: ['Kit: She will. And then she\'ll have both of us home to be furious at. That\'s the plan. That\'s the whole plan.'] },
           { t: '"Glad to have you."', go: ['Kit: (stops) Really? (starts walking again, faster) Right. Good. I had a whole speech. I\'ll save it.'] }] }, function () { return joinKit(1); }];
     }
-    function joinKit(v) {      // the party holds three: with a full one, someone else can step back, or Kit walks behind
-      F().kit = v; if (G.hasKit()) return []; if (S.party.length < 3) { G.addKit(); return ['(Kit joins your party.)']; }
-      return ['(Three can fight at a time. Who\'s it going to be?)', { ask: S.party.slice(1).map(function (m) { return { t: '(Ask ' + m.name + ' to head back to the inn in Emberfall.)', go: function () { S.party.splice(S.party.indexOf(m), 1); G.addKit(); return ['(' + m.name + ' heads back to Emberfall. Kit joins your party.)']; } }; })
-        .concat([{ t: '(Kit walks with you, but stays out of the fights.)', go: ['(Kit falls in behind. You can change your mind any time in 👥 Party.)'] }]) }];
-    }
+    function joinKit(v) { F().kit = v; if (G.hasKit()) return []; G.addKit(); return ['(Kit joins your party.)']; }
     // ── The two at the edge of the woods ──
     function gate() {
       return ['(Two people step out of the trees. One has an axe. The other already has an arrow on the string.)', 'Rusk: Evening. That\'s close enough.', 'Lottie: That\'s the runner. Linden. Rusk, that\'s the mayor\'s son.', 'Rusk: Is he carrying anything? No? Then his mother hasn\'t decided yet. Go home, both of you, and help her decide.',
         G.menu(function (q) { return [
           { t: '"We just want to talk to whoever\'s in charge."', go: ['Rusk: So did the mayor. He\'s been talking for three days and he hasn\'t said a thing.'] },
-          { t: '"Is he all right?"', go: function () { return ['Lottie: He\'s eating what we\'re eating. (beat) So he\'s been better.', q]; } },
+          { t: '"Is he all right?"', go: function () { return ['Lottie: He\'s eating what we\'re eating. So he\'s been better.', q]; } },
           { t: '"What do you want a lantern for?"', go: function () { return ['Lottie: (quickly) What does anybody want one for?', 'Rusk: Lottie.', '(She looks back over her shoulder, into the dark, and doesn\'t say anything else.)', q]; } }]; }),
         'Kit: Let us past. Please. I\'m not going back without him.', 'Rusk: Listen to that. "Please." (he sighs, and lifts the axe) I was hoping you\'d be worse at this. Lottie.',
         '(You could step back to the road now, or stand your ground. Once it starts, there\'s no running.)', { ask: [{ t: '(Stand your ground.)', go: function () { G.fight({ g: 'gate', lv: 2, flag: 'gate', big: true, home: [56.5, 14.5] }, function () { say(afterGate(), G.save); }); return []; } }, { t: '(Not yet. Step back.)', go: function () { G.back(55.8, 14.5); return ['Rusk: That\'s the smart one. Go on.']; } }] }];
@@ -3101,7 +3096,7 @@ var TQSound = (function () {
       return [cut('woods', [53.2, 14.6], 'side', [{ look: 'rusk', x: 50.3, y: 13.7, down: 1, face: 1 }, { look: 'lottie', x: 50.9, y: 15.8, down: 1, face: -1 }, { look: 'kit', id: 'kit2', x: 51.9, y: 14.7, dir: 'side', face: -1 }, { thing: 'i_lantern', x: 51.2, y: 14.9 }]),
         '(It\'s quiet. Two people are out cold in the leaves, breathing. Kit\'s sword is still up. It\'s shaking.)', 'Kit: Are they... they\'re breathing. Okay. Okay. Good.', '(There\'s a lantern lying in the dirt, where Lottie dropped it. The flame is the size of a fingernail.)',
         'Kit: (picks it up, and turns it over) It\'s full. There\'s plenty of oil. Why\'s it burning like that?', { ask: [
-          { t: '"You did well."', go: ['Kit: I thought I\'d feel different. (beat) I feel like I need to sit down.', 'Kit: ...Not here, though.'] },
+          { t: '"You did well."', go: ['Kit: I thought I\'d feel different. I feel like I need to sit down.', 'Kit: ...Not here, though.'] },
           { t: '"We can still turn back."', go: ['Kit: No. I\'ve been turning back at that last house my whole life. I\'m done with that house.'] },
           { t: '(Say nothing. Hold your lantern up for him.)', go: ['(He looks at the two of them a while longer, in your light.)', 'Kit: Lottie used to sell us kindling. I didn\'t recognize her. She recognized me.'] }] },
         '(Kit props the lantern up between them, so they won\'t wake up in the dark. Then he nods at the path.)', function () { S.cast = []; }];
@@ -3128,7 +3123,7 @@ var TQSound = (function () {
         'Captain Bren: What did you do to it?', 'Mayor Linden: (he\'s wiping his fingers on his coat, and there\'s something fine as fog on them) I tended it. It won\'t last. A few weeks.', 'Mayor Linden: Bren, I didn\'t know it was like this out here. You never said. You just sent the bill.', 'Captain Bren: ...No. We didn\'t say.',
         'Mayor Linden: (to you) You\'ve stood on both sides of this tonight. I\'d like to hear what you think.', { ask: [
           { t: '"There\'s a way to share it. Work something out."', go: function () { F().deal = 'share'; return ['Mayor Linden: It can\'t be all they want. If I give too much, there\'s none for anybody. But a small measure, on a set day...', 'Mayor Linden: Some of our lamps will burn lower. People will notice. I\'ll have to look them in the eye and say why.', 'Captain Bren: And we keep the west road clear. Take a turn at it, every night, names on a list. We know these woods. (he holds out his hand, then looks at it, and wipes it) No more bills.', '(They shake on it. It isn\'t friendly. It\'s a start.)', 'Lottie: Do I get to go back to selling kindling?', 'Mayor Linden: Please. We\'ve been burning the good chairs.']; } },
-          { t: '"I came to take you home. Let\'s go home."', go: function () { F().deal = 'home'; return ['Mayor Linden: (he looks at the camp for a while) ...Yes. All right. Sera will be up.', 'Captain Bren: I said he walks. He walks. (beat) That light he made. How long did he say? A few weeks?', 'Mayor Linden: Less, with this many leaning on it.', 'Captain Bren: Then that\'s what we\'ve got. (he sits down by the post) Mind the roots on the way out. It\'s dark past the pits.', '(Nobody stops you.)']; } }] },
+          { t: '"I came to take you home. Let\'s go home."', go: function () { F().deal = 'home'; return ['Mayor Linden: (he looks at the camp for a while) ...Yes. All right. Sera will be up.', 'Captain Bren: I said he walks. He walks. That light he made. How long did he say? A few weeks?', 'Mayor Linden: Less, with this many leaning on it.', 'Captain Bren: Then that\'s what we\'ve got. (he sits down by the post) Mind the roots on the way out. It\'s dark past the pits.', '(Nobody stops you.)']; } }] },
         'Mayor Linden: Kit. Come here. (he holds on to him for a long time) That was a stupid thing to do. Thank you.', 'Kit: Can we tell Mom the second part first?',
         cut('longview', [16.4, 13.8], 'side', [{ look: 'alden', x: 15, y: 13.9, dir: 'side', face: -1 }, { look: 'bett', x: 13.4, y: 13.4, dir: 'side', face: 1, id: 'bett' }, { look: 'kit', id: 'kit2', x: 17.8, y: 14.2, dir: 'side', face: -1 }]),
         'Bett: Alden Linden. You look terrible. (she\'s crying, and unlocking the inn at the same time) There\'s a bed made up. For the keeper, too. No charge. Don\'t argue.', 'Mayor Linden: Bett, that\'s kind, and no. These two are eating at my table tonight, and sleeping under my roof. I won\'t hear otherwise.', 'Kit: You\'ll hear it from him all the way there, if you try.'].concat(toDinner());
@@ -3143,7 +3138,7 @@ var TQSound = (function () {
         function () { S.panel = 1; G.snd('door'); }, '(Before anything comes out, the fire stands up. The flames climb, bigger and brighter, as if someone had just walked in that they knew.)', '(In the space behind the panel, there\'s a torch. It isn\'t lit. A little mist is coming off the top of it, slow, like breath in the cold.)',
         'Mayor Linden: My family found this a long time ago. From some long-lost city, my grandfather used to say. He didn\'t know which. We\'ve lost the rest of the story.', 'Mayor Linden: That mist settles. You can gather it, a pinch at a time. Touch a pinch to a dying flame, and it stops dying. That\'s Longview\'s good lights. That\'s all it ever was.', { ask: [
           { t: '"Why keep it a secret?"', go: ['Sera Linden: Arithmetic. The more you take from it at once, the less it makes afterward. If everybody knew, everybody would come. And they\'d all be right to.'] },
-          { t: '"Emberfall could use this."', go: ['Mayor Linden: I know. I\'ve been sitting here all through dinner knowing it. (beat) If I gave you enough for a town, there\'d be nothing left in it for the next one. Or for us.', 'Sera Linden: We\'ve seen what happens. Tell them, Alden.'] },
+          { t: '"Emberfall could use this."', go: ['Mayor Linden: I know. I\'ve been sitting here all through dinner knowing it. If I gave you enough for a town, there\'d be nothing left in it for the next one. Or for us.', 'Sera Linden: We\'ve seen what happens. Tell them, Alden.'] },
           { t: '(Watch the mist.)', go: ['(It drifts up, and leans toward your lantern. Your lantern burns a little taller.)'] }] },
         'Mayor Linden: There used to be two. One bad winter we took too much from the other one. Too many lamps, all at once. It got so low that somebody held it up to a fire, to warm it, to coax a bit more out.', 'Sera Linden: The mist caught.', 'Mayor Linden: It blew fire like a forge. A great roaring jet of it. It took the whole house. Everybody got out. And when it was over, it never made another breath of mist.',
         function () { S.panel = 2; }, '(He reaches past the first torch, and takes out a second one. The wood is gray. There\'s no mist.)', 'Mayor Linden: This is it. I\'d like you to have it.', { ask: [
@@ -3156,8 +3151,8 @@ var TQSound = (function () {
       return [function () { S.panel = 0; G.newDay(); G.cut('longview', [32.6, 13.9], 'side', [{ look: 'sera', x: 30, y: 13.1, dir: 'side', face: 1 }, { look: 'alden', x: 28.7, y: 13.3, dir: 'side', face: 1 }, { look: 'kit', x: 34.2, y: 13.9, dir: 'side', face: -1, id: 'kit2' }]); F().bell = 1; S.home = { map: 'longview', at: [12, 13.2] }; },
         '(Morning. Everyone is rested. Kit is standing in the street with a pack on. It\'s a big pack.)', 'Kit: I\'m coming with you.', 'Sera Linden: (to you) He told us at four in the morning. He\'d made toast.', 'Kit: I\'ve run every road in this village. There are two. I want to see where the other ones go. And you need somebody who can run.', { ask: [
           { t: '"I was hoping you\'d say that."', go: function () { F().kitTone = 'glad'; return ['Kit: (grins, and then tries to look like someone who doesn\'t) Good. Great. I packed a pan.']; } },
-          { t: '"Are you sure? It\'s a long way."', go: function () { F().kitTone = 'unsure'; return ['Kit: No. But I was sure about staying, and look how that felt. (beat) I\'ll keep up. You can check.']; } },
-          { t: '"I don\'t appreciate being volunteered for."', go: function () { F().kitTone = 'sharp'; return ['Kit: ...Okay. That\'s fair. I should\'ve asked. (beat) I\'m still coming. But I should\'ve asked.']; } }] },
+          { t: '"Are you sure? It\'s a long way."', go: function () { F().kitTone = 'unsure'; return ['Kit: No. But I was sure about staying, and look how that felt. I\'ll keep up. You can check.']; } },
+          { t: '"I don\'t appreciate being volunteered for."', go: function () { F().kitTone = 'sharp'; return ['Kit: ...Okay. That\'s fair. I should\'ve asked. I\'m still coming. But I should\'ve asked.']; } }] },
         function () { return joinKit(2); }, 'Mayor Linden: Look after each other. That isn\'t advice. It\'s the only part that works.', function () { G.snd('bell'); return ['(And then, from the north, up the river: a bell. Big and slow. It goes on and on.)']; },
         'Kit: That\'s Brightwater. That\'s the festival. They\'re opening the bridge!', function () { G.chapter(); }];
     }
@@ -3355,8 +3350,8 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     wisp: { name: 'Wisp', hp: 460, spd: 66, r: 6, dmg: 12, magic: true, reach: 70, windup: 0.7, cd: 2.4, xp: 8, gold: 6 },
     slime: { name: 'Slime', hp: 800, spd: 30, r: 9, dmg: 20, reach: 26, windup: 0.95, cd: 2.6, xp: 14, gold: 11 },
     shade: { name: 'Shade', hp: 540, spd: 40, r: 6, dmg: 14, magic: true, reach: 95, windup: 0.9, cd: 2.8, xp: 12, gold: 10 },
-    grudge: { name: 'The Slime King', hp: 5000, spd: 26, r: 15, dmg: 24, reach: 40, windup: 1.05, cd: 2, xp: 90, gold: 120 },
-    knot: { name: 'The Stone Golem', hp: 5000, spd: 24, r: 17, dmg: 25, reach: 52, windup: 1.1, cd: 1.8, xp: 110, gold: 150 },
+    grudge: { name: 'The Slime King', hp: 5000, spd: 26, r: 15, dmg: 24, reach: 40, windup: 1.05, cd: 2, xp: 90, gold: 120, few: [[0.25, 0.25], [0.5, 0.36]] },
+    knot: { name: 'The Stone Golem', hp: 5000, spd: 24, r: 17, dmg: 25, reach: 52, windup: 1.1, cd: 1.8, xp: 110, gold: 150, few: [[0.25, 0.25], [0.5, 0.36]] },
     // like: fights the way that one does. look: a person, drawn from LOOKS
     wolf: { name: 'Wolf', like: 'wisp', hp: 500, spd: 70, r: 8, dmg: 13, reach: 74, windup: 0.75, cd: 2.4, xp: 11, gold: 7 },
     bandit: { name: 'Rusk', like: 'slime', look: 'rusk', hp: 1000, spd: 44, r: 7, dmg: 18, reach: 26, windup: 0.95, cd: 2.4, xp: 22, gold: 14 },
@@ -3434,7 +3429,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   function setAct(e, a, rate) { var A = anm(dollKey(CLASSES[e.cls], true), 'side', a); rate = rate || 1.3; e.act = { a: a, at: B.t, rate: rate, len: A.frames.length / A.fps / rate }; }
 
   // ── State ──
-  var S = { comp: {}, tactic: 'balanced', mode: 'select', party: [], lead: 0, gold: 0, bag: {}, worn: {}, lvl: 1, xp: 0, map: '', p: null, trail: [], live: [], flags: {}, opened: {}, home: null,
+  var S = { comp: {}, tactic: 'balanced', mode: 'select', party: [], lead: 0, gold: 0, bag: {}, worn: {}, lvl: 1, xp: 0, map: '', p: null, live: [], flags: {}, opened: {}, home: null,
     shake: 0, wins: 0, cast: [], blk: -9, panel: 0, talk: null, near: null, who: 'demo', postT: {}, cap: null, friends: [], lineup: [], story: null, keep: null, run: '', lost: { party: [], friends: [] } };
   var IN = { x: 0, y: 0, keys: {}, atk: false, joy: null };
 
@@ -3621,7 +3616,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     S.cast = (cast || []).map(function (c) { return Object.assign({ map: MAPS[map], dir: 'front', face: 1 }, c); });
   }
   function sceneOver() { S.cast = S.cast.filter(function (c) { return c.stay; }); }
-  function stepBack(x, y) { var T = MAPS[S.map].T; S.p.x = x * T; S.p.y = y * T; S.trail = []; S.cam = null; S.blk = now; }
+  function stepBack(x, y) { var T = MAPS[S.map].T; S.p.x = x * T; S.p.y = y * T; S.cam = null; S.blk = now; }
   function breath(k) { allMembers().forEach(function (m) { m.hp = Math.max(m.hp, Math.round(m.max * k)); m.mp = Math.max(m.mp, Math.round(m.mpMax * k)); }); hud(); }
   function join(cls) { var m = member(cls, false); maxes(m); m.hp = m.max; m.mp = m.mpMax; S.party.push(m); snd('join'); hud(); save(); return m; }
   /** A fight in the middle of a scene; then() runs once it's won. Lose, and you catch your breath nearby and can try again. */
@@ -3713,7 +3708,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
         tire(); meet('mack');
         return ['Mack: Well. You\'re either lost or you\'re the new keeper. Sit a minute either way. Tea\'s mostly hot.', { ask: [
           { t: '"Why is it dark here?"', go: ['Mack: Been asking myself that. It\'s been coming on slow since I was a boy. A lamp here, a window there. Folks didn\'t notice. You never do, with a thing like that. Then this past year it stopped being slow.', 'Mack: It\'s like a pond going still. One day you look and there\'s no ripple left anywhere.'] },
-          { t: '"Why is your window the only one lit?"', go: ['Mack: Somebody\'s gotta be able to see the road. (beat) That\'s the whole reason. Ain\'t deeper than that. Most keeping ain\'t.'] },
+          { t: '"Why is your window the only one lit?"', go: ['Mack: Somebody\'s gotta be able to see the road. That\'s the whole reason. Ain\'t deeper than that. Most keeping ain\'t.'] },
           { t: '"I\'m just passing through."', go: ['Mack: Mm. Road goes through, sure enough. (he pours tea anyway) Funny thing about this town, though. Folks pass through slower than they plan to.'] }] }, teachJournal];
       }
       if (!n.second && (N('june').met || N('theo').met)) {
@@ -3721,7 +3716,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
         return [N('june').met ? 'Mack: You\'ve been talking to folks. I can tell. June\'s curtains were open this morning. First time since... a while.'
           : 'Mack: You\'ve been talking to folks. I can tell. Theo\'s place went quiet last night. Thinking, I\'d guess. First time since... a while.', { ask: [
           { t: '"I didn\'t do anything."', go: ['Mack: (laughs) No. Course not. You just showed up and listened like it mattered. Nobody does anything, keeper. That\'s the secret. It just adds up.'] },
-          { t: '"How do I fix this town?"', go: ['Mack: You don\'t. (beat, kinder) You tend it. There\'s a difference, and the difference is the whole job.', 'Mack: Fixing\'s one big day. Tending\'s a hundred small ones nobody claps for.'] },
+          { t: '"How do I fix this town?"', go: ['Mack: You don\'t. (kinder) You tend it. There\'s a difference, and the difference is the whole job.', 'Mack: Fixing\'s one big day. Tending\'s a hundred small ones nobody claps for.'] },
           { t: '"What happened to everyone?"', go: ['Mack: Nothing happened. That\'s the part folks can\'t stand. No fire, no flood, no villain to run out of town.',
             'Mack: Just... a lot of small days where getting up felt heavier than the day before. You stack enough of those, a person stops believing the stack ever gets lighter.'] }] }];
       }
@@ -3756,7 +3751,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
       if (ready(n)) {
         tire();
         return ['June: I keep thinking about spring. Which is stupid. It\'s not spring. It won\'t be spring for months, and when it is, I\'ll still be one person with a dead garden.', menu(function (q) { return [
-          { t: '"What would you plant, if it was just for you?"', go: function () { n.ready = true; n.readyDay = day(); return ['June: (long pause) ...Peonies. My grandmother had peonies. They take forever. Years, sometimes, before they bloom properly. You plant them and you just... trust the ground.', 'June: (beat) That\'s a ridiculous thing to plant when you\'re not sure you\'ll still be here. (quieter) Maybe that\'s the point of them.']; } },
+          { t: '"What would you plant, if it was just for you?"', go: function () { n.ready = true; n.readyDay = day(); return ['June: (long pause) ...Peonies. My grandmother had peonies. They take forever. Years, sometimes, before they bloom properly. You plant them and you just... trust the ground.', 'June: That\'s a ridiculous thing to plant when you\'re not sure you\'ll still be here. (quieter) Maybe that\'s the point of them.']; } },
           { t: '"You could plant something fast. Radishes. Three weeks."', go: function () { return ['June: Radishes. (flat) The vegetable of lowered expectations. ...No. If I\'m doing this, I\'m not doing it small and scared. I did small and scared. It got me a commemorative garden.', q]; } },
           { t: '"Maybe sell the house. Start somewhere new."', go: function () { n.tried = day(); return ['June: And take the dark with me in my luggage? No. This is my house. The garden\'s mine too. Even like this. Especially like this, maybe.']; } }]; })];
       }
@@ -3770,22 +3765,22 @@ if (typeof module !== 'undefined') module.exports = TQSave;
         tire(); meet('theo');
         return ['Theo: Oh good, a visitor. Mind the... that\'s a boat. Half a boat. It\'s a concept boat. And that\'s a lute I\'m building, and that\'s... I don\'t remember what that is, but I\'m sure it was going to be great.', { ask: [
           { t: '"You have a lot of projects."', go: ['Theo: Fourteen. I counted once, during a real low point in my personal development. Fourteen beginnings. Zero endings. I\'m consistent, is what I am. A man of pattern.'] },
-          { t: '"Why is it so dark in this town?"', go: ['Theo: Rent\'s cheaper. (beat) Sorry. Force of habit. The dark... I dunno. One day I looked up and nobody\'s windows were lit and I thought, oh good, it\'s not just me.', 'Theo: Then I thought, oh no. It\'s not just me.'] },
+          { t: '"Why is it so dark in this town?"', go: ['Theo: Rent\'s cheaper. Sorry. Force of habit. The dark... I dunno. One day I looked up and nobody\'s windows were lit and I thought, oh good, it\'s not just me.', 'Theo: Then I thought, oh no. It\'s not just me.'] },
           { t: '"Nice boat."', go: ['Theo: (genuinely pleased) Right? She\'d float. Probably. Briefly. Like all my endeavors: briefly, and with great enthusiasm.'] }] }];
       }
       if (n.ready && !n.turned) {
         if (day() <= n.readyDay) return ['Theo: (from inside, hammering) Don\'t look! It\'s not finished! It\'s going to be bad! On purpose!'];
         tire(); n.turned = true; n.pending = true;
         return ['(A birdhouse, finished. Crooked.)', 'Theo: Look at it. LOOK at it. The roof\'s on backwards. The hole\'s too big. A bird could fall out of this birdhouse in four directions.',
-          'Theo: (beat, quieter) I finished it though. Huh. I actually... huh. (hangs it up) There. Let the birds judge me. I\'ve been judged by worse.'];
+          'Theo: (quieter) I finished it though. Huh. I actually... huh. (hangs it up) There. Let the birds judge me. I\'ve been judged by worse.'];
       }
       if (ready(n)) {
         tire();
         return ['Theo: Can I tell you something that\'s not a joke? I hate when I do this. Okay. I did try. Once. The whole thing: getting up, making plans, believing the plans. I did it properly. And it fell apart anyway.',
           'Theo: So now when I start something, there\'s this voice that goes, "cool, wonder how this one ends." And it\'s easier to just... not end it. Can\'t fail a thing you never finish.',
-          'Theo: (beat) That\'s the joke, by the way. I\'m the joke. Anyway! Tea?', menu(function (q) { return [
+          'Theo: That\'s the joke, by the way. I\'m the joke. Anyway! Tea?', menu(function (q) { return [
           { t: '"What if you finished something small? Badly?"', go: function () { n.ready = true; n.readyDay = day(); return ['Theo: Badly? (interested despite himself) Like... on purpose badly? Huh. Nobody\'s ever suggested lowering the bar into the floor before. ...The birdhouse. I could finish the birdhouse.',
-            'Theo: It would be a terrible birdhouse. The birds would unionize. (beat) Okay. Okay, watch me. But if I finish it and feel nothing, I\'m billing you for emotional damages.']; } },
+            'Theo: It would be a terrible birdhouse. The birds would unionize. Okay. Okay, watch me. But if I finish it and feel nothing, I\'m billing you for emotional damages.']; } },
           { t: '"You just need to believe in yourself."', go: function () { return ['Theo: (bright, hollow) Wow. Believe in myself. Incredible. Why did nobody... oh wait, everyone has said that. It\'s on a mug somewhere.', 'Theo: (softer) I know you mean well. It just doesn\'t... reach the part that\'s broken.', q]; } },
           { t: '"Fourteen projects is a lot of talent, though."', go: function () { n.tried = day(); return ['Theo: Talent\'s not the problem. Talent\'s the decoy. Talent lets you start things that look like a life.']; } }]; })];
       }
@@ -3799,24 +3794,24 @@ if (typeof module !== 'undefined') module.exports = TQSave;
         tire(); meet('ruth');
         return ['Ruth: You\'re the keeper. Mack mentioned you. I keep a tidy house and I don\'t require anything, but thank you for checking. That\'s very thorough of you.', { ask: [
           { t: '"Your house is the darkest on the street."', go: ['Ruth: (stiffens) I conserve. There\'s no sense burning oil to light rooms nobody\'s in. I taught thirty years, young person. I know the difference between darkness and discipline.'] },
-          { t: '"Mack worries about you."', go: ['Ruth: Mack worries about everyone. It\'s his hobby. He\'d worry about the moon if it missed a night.', 'Ruth: (beat, despite herself) ...Is he well? He looked tired Tuesday. Not that I watch the street. I notice things. It\'s a professional habit.'] },
-          { t: '"Just saying hello, then."', go: function () { n.invited = true; return ['Ruth: (surprised, almost pleased) ...Hello, then. (beat) You may come in. Briefly. Mind the rug, it\'s older than both of us and better behaved.']; } }] }];
+          { t: '"Mack worries about you."', go: ['Ruth: Mack worries about everyone. It\'s his hobby. He\'d worry about the moon if it missed a night.', 'Ruth: (despite herself) ...Is he well? He looked tired Tuesday. Not that I watch the street. I notice things. It\'s a professional habit.'] },
+          { t: '"Just saying hello, then."', go: function () { n.invited = true; return ['Ruth: (surprised, almost pleased) ...Hello, then. You may come in. Briefly. Mind the rug, it\'s older than both of us and better behaved.']; } }] }];
       }
       if (n.ready && !n.turned) {
         tire();
         return ['Ruth: There. Every day since the dimming. (she hands you the little book) Go on, then. Tell me which entries are wrong.', menu(function (q) { return [
-          { t: '(Read it. Say nothing. Hand it back.)', go: function () { n.turned = true; n.pending = true; return ['Ruth: ...You\'re not going to correct it. (beat) Thirty years, and nobody ever just... read it and handed it back.',
+          { t: '(Read it. Say nothing. Hand it back.)', go: function () { n.turned = true; n.pending = true; return ['Ruth: ...You\'re not going to correct it. Thirty years, and nobody ever just... read it and handed it back.',
             '(She opens to today, and writes, slowly.)', 'Ruth: "A difficult year. She kept going. That counts." (closes the book) There. It\'s in the record now. It has to be true. I don\'t falsify records.']; } },
-          { t: '"This entry isn\'t fair to you."', go: function () { return ['Ruth: (flat) Noted. (beat) You see the trouble with corrections. Every one of them is another mark.', q]; } }]; })];
+          { t: '"This entry isn\'t fair to you."', go: function () { return ['Ruth: (flat) Noted. You see the trouble with corrections. Every one of them is another mark.', q]; } }]; })];
       }
       if (ready(n)) {
         tire(); var pre = [];
-        if (!n.invited) { n.invited = true; pre = ['Ruth: The keeper again. (beat) ...Well. Since you\'re here. You may come in. Briefly.']; }
+        if (!n.invited) { n.invited = true; pre = ['Ruth: The keeper again. ...Well. Since you\'re here. You may come in. Briefly.']; }
         return pre.concat(['(Inside, everything is labeled. A small book sits on the table.)', 'Ruth: I keep records. Every day, I mark how I did. Patience: poor. Usefulness: poor. Cheerfulness... (dry) I don\'t even grade that one anymore, it was skewing the average.',
           'Ruth: Thirty years I told children that effort matters more than outcome. (looks at the book) I appear to have exempted myself from the curriculum.', menu(function (q) { return [
           { t: '"What would you write in a student\'s book, if they had your year?"', go: function () { n.ready = true; n.readyDay = day(); return ['Ruth: (long silence) ...I\'d write: "A difficult year. She kept going. That counts."', 'Ruth: (very quietly) Oh. Oh, that\'s... I would never write that in mine. Why would I never write that in mine?']; } },
-          { t: '"You\'re too hard on yourself."', go: function () { return ['Ruth: Am I. (flat) And if I\'m not hard on myself, who maintains the standard? You? Mack? The birds?', 'Ruth: (beat) ...That came out sharper than I intended. Patience: poor. Again.', q]; } },
-          { t: '"Can I see it?"', go: function () { n.tried = day(); return ['Ruth: (hand flat on the book) No. (beat) ...Not yet. Ask me again sometime. That\'s not a no forever. I\'m learning the difference.']; } }]; })]);
+          { t: '"You\'re too hard on yourself."', go: function () { return ['Ruth: Am I. (flat) And if I\'m not hard on myself, who maintains the standard? You? Mack? The birds?', 'Ruth: ...That came out sharper than I intended. Patience: poor. Again.', q]; } },
+          { t: '"Can I see it?"', go: function () { n.tried = day(); return ['Ruth: (hand flat on the book) No. ...Not yet. Ask me again sometime. That\'s not a no forever. I\'m learning the difference.']; } }]; })]);
       }
       return amb('ruth', n.lit ? ['Ruth: I\'m teaching letters again. One student. She draws suns. We manage.'] : n.ready ? ['Ruth: The child draws suns in the dirt. I corrected her circle. She drew it bigger. I... respect that.']
         : ['Ruth: I swept the step. Standards are standards, dark or no dark.']);
@@ -3827,21 +3822,21 @@ if (typeof module !== 'undefined') module.exports = TQSave;
       if (!n.met) {
         tire(); meet('sam');
         return ['Sam: ...Hey.', { ask: [
-          { t: '"Hey. I\'m the new keeper."', go: ['Sam: Sam. (beat) Moved here in the fall. Timing, huh.'] },
-          { t: '"Nice porch."', go: ['Sam: It\'s alright. Faces the road. I like seeing who comes through. (beat) Nobody comes through. But I like being ready.'] },
+          { t: '"Hey. I\'m the new keeper."', go: ['Sam: Sam. Moved here in the fall. Timing, huh.'] },
+          { t: '"Nice porch."', go: ['Sam: It\'s alright. Faces the road. I like seeing who comes through. Nobody comes through. But I like being ready.'] },
           { t: '(Sit down. Say nothing.)', go: ['(You sit. A while passes.)', 'Sam: ...Thanks. People always want to fill it. The quiet. It\'s not empty, you know. It\'s just quiet.'] }] }];
       }
       if (n.ready && !n.turned) {
-        if (!lit('june') || !N('ruth').turned) return ['Sam: Morning. (beat) Huh. Said that out loud. Been a while.'];
+        if (!lit('june') || !N('ruth').turned) return ['Sam: Morning. Huh. Said that out loud. Been a while.'];
         tire(); n.turned = true; n.pending = true;
         return ['Sam: Started taking my coffee over to Ruth\'s step. She pretends it\'s an imposition. Makes two cups anyway. She was already making two cups, keeper. Every day. For nobody.',
-          'Sam: (beat) June brought tomatoes. I didn\'t even know her name last month. (looks at the street) It\'s not bright. But it\'s not... nothing, anymore. There\'s a difference. I forgot there was a difference.'];
+          'Sam: June brought tomatoes. I didn\'t even know her name last month. (looks at the street) It\'s not bright. But it\'s not... nothing, anymore. There\'s a difference. I forgot there was a difference.'];
       }
       if (ready(n)) {
         tire();
-        return ['Sam: Can I ask you something? You go house to house with that lantern like you believe it\'s coming back. The light. All of it. (beat) How do you know?', menu(function (q) { return [
-          { t: '"I don\'t. I just keep the lantern lit anyway."', go: function () { n.ready = true; n.readyDay = day(); return ['Sam: (long pause) Huh. (small, real smile) That\'s the first honest answer anyone\'s given me since I got here. Everyone else either promises or gives up.', 'Sam: You just... keep the lantern lit. (beat) I could do that. I think I could do that part.']; } },
-          { t: '"It always comes back. You\'ll see."', go: function () { return ['Sam: (gently) You don\'t know that. (beat) It\'s okay. I know why you said it. But I\'d rather hear the true thing.', q]; } },
+        return ['Sam: Can I ask you something? You go house to house with that lantern like you believe it\'s coming back. The light. All of it. How do you know?', menu(function (q) { return [
+          { t: '"I don\'t. I just keep the lantern lit anyway."', go: function () { n.ready = true; n.readyDay = day(); return ['Sam: (long pause) Huh. (small, real smile) That\'s the first honest answer anyone\'s given me since I got here. Everyone else either promises or gives up.', 'Sam: You just... keep the lantern lit. I could do that. I think I could do that part.']; } },
+          { t: '"It always comes back. You\'ll see."', go: function () { return ['Sam: (gently) You don\'t know that. It\'s okay. I know why you said it. But I\'d rather hear the true thing.', q]; } },
           { t: '"Mack believes it. That\'s enough for me."', go: function () { n.tried = day(); return ['Sam: Mack\'s a good man. But I didn\'t ask what Mack believes.']; } }]; })];
       }
       return amb('sam', n.lit ? ['Sam: Kid drew a sun on my step in chalk. Left it. Rain can have it when it earns it.'] : ['Sam: ...']);
@@ -3856,7 +3851,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     inn: function () {
       return [town() === 'lit' ? 'Innkeeper: Had a guest last week. A GUEST. I nearly forgot how the ledger worked. Wrote his name in twice.'
         : 'Innkeeper: Rooms? Sure, I got rooms. Nobody to put in them, but I got rooms. Story of the town, really.',
-        { ask: [{ t: '(Take a room. Rest until morning.)', go: function () { return rest(); } }, { t: '(Ask about travelers.)', go: function () { return travelers(); } }, { t: '(Not now.)', go: [] }] }];
+        { ask: [{ t: '(Take a room. Rest until morning.)', go: function () { return rest(); } }, { t: '(Not now.)', go: [] }] }];
     },
     ines: function () {
       S.flags.ines = true;
@@ -3916,19 +3911,9 @@ if (typeof module !== 'undefined') module.exports = TQSave;
         { t: '"What should I do first?"', go: ['Mack: Meet the neighbors. June\'s on the middle street. Theo and Ruth are up the stairs. Sam\'s right next door to me.', 'Mack: Then go back and see them again. Anybody can say hello once.'] },
         { t: '"Got it."', go: ['Mack: (nods) Good. Write small. It\'s a long road.'] }] }, function () { save(); }];
   }
-  // Garrick, Tansy and Sol are staying at the inn, looking for company on the road.
-  function travelers() {
-    var free = ['guardian', 'ranger', 'mender'].filter(function (k) { return !S.party.some(function (m) { return m.cls === k; }); });
-    if (!free.length) return ['Innkeeper: That\'s everybody I had. You\'ve got the whole guest book walking around with you.'];
-    if (S.party.length >= 3) return ['Innkeeper: You\'ve got a full party already. Three\'s plenty on that road.', '(Part ways with someone from 👥 Party first.)'];
-    return ['Innkeeper: Few travelers stuck here. Nowhere to go with the road dark. They\'d go with you, I bet.',
-      { ask: free.map(function (k) { var C = CLASSES[k]; return { t: C.icon + ' ' + C.ally + ', ' + C.name + ': ' + C.about, go: function () { var m = member(k, false); maxes(m); m.hp = m.max; m.mp = m.mpMax; S.party.push(m); hud(); save(); return [C.ally + ': Finally. I was starting to count ceiling boards.', '(' + C.ally + ' joins your party.)']; } }; })
-        .concat([{ t: '(Not now.)', go: [] }]) }];
-  }
 
   // ── Calling on other keepers (Mack teaches it). Another client's character, with its own look, abilities and level
-  //    (no more than 2 above yours), fights beside you once its owner says yes. Garrick, Tansy and Sol stay your story
-  //    companions; for battles you can swap a called keeper in for any of them. Only fixed emotes travel back. ──
+  //    (no more than 2 above yours), fights beside you once its owner says yes. Only fixed emotes travel back. ──
   var PARTY = { sent: '', wait: {}, n: 0, inbox: null };
   var EMOTES = { wave: '👋', cheer: '🙌', thumbs: '👍', heart: '💛', laugh: '😄', strong: '💪', star: '⭐', clap: '👏' };
   function emoteOf(m) { return m && m.build && EMOTES[m.build.emote] || ''; }
@@ -4020,14 +4005,14 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     function row(m, i, right) { var C = CLASSES[m.cls]; return '<div class="ab ro" style="grid-template-columns:minmax(0,1fr) auto"><span class="an">' + C.icon + ' ' + esc(m.name) + '<small>' + C.name + (i ? '' : ', you') + '</small></span>' + (right || '<span></span>') + '</div>'; }
     function render() {
       var h = '<h1>👥 Party</h1><div class="sheet">';
-      h += '<div class="sec"><b>Traveling with you</b></div>' + S.party.map(function (m, i) { return row(m, i, i ? '<button class="mini" data-part="' + i + '">Part ways</button>' : ''); }).join('') + (S.party.length < 2 ? '<p class="mini-note">Garrick, Tansy and Sol are staying at the inn in Emberfall.</p>' : '') +
-        (F.kit && !S.party.some(function (m) { return m.cls === 'kit'; }) ? '<div class="ab ro irow"><span class="an">👟 Kit<small>Walking with you, staying out of fights</small></span><button class="mini" id="pKit"' + (S.party.length > 2 ? ' disabled' : '') + '>Bring into fights</button></div>' + (S.party.length > 2 ? '<p class="mini-note">Three can fight at a time. Part ways with someone first.</p>' : '') : '');
+      h += '<div class="sec"><b>Traveling with you</b></div>' + S.party.map(function (m, i) { return row(m, i, i ? '<button class="mini" data-part="' + i + '">Sit out fights</button>' : ''); }).join('') + (S.party.length < 2 && !F.kit ? '<p class="mini-note">Just you, for now. Some of the people you meet in the story will come along.</p>' : '') +
+        (F.kit && !S.party.some(function (m) { return m.cls === 'kit'; }) ? '<div class="ab ro irow"><span class="an">👟 Kit<small>Staying out of fights for now</small></span><button class="mini" id="pKit"' + '>Bring into fights</button></div>' : '');
       if (S.guide && S.party[0].build) h += '<div class="sec"><b>Your emote</b><span>Shown over you when you join a fight</span></div><div class="chips">' + Object.keys(EMOTES).map(function (k) { return '<button class="chip emo' + (S.party[0].build.emote === k ? ' on' : '') + '" data-emo="' + k + '" aria-label="' + k + '">' + EMOTES[k] + '</button>'; }).join('') + '</div>';
       if (S.party[0].build && inFrame() && !LIVE.off) h += '<div class="sec"><b>Other keepers</b></div><button class="chip' + (F.unseen ? '' : ' on') + '" id="pSeen">' + (F.unseen ? '🌙 Playing on your own' : '👋 Seen by others') + '<small>' + (F.unseen ? 'Nobody sees you, and you see nobody. Tap to change.' : 'Keepers on the same map see your character, but not your name, and you see theirs. Tap to play on your own.') + '</small></button>';
       h += (msg ? '<p class="why">' + esc(msg) + '</p>' : '') + '<button class="go" id="ovGo">' + (MENU.open ? '◀ Back' : 'Close') + '</button></div>';
       var o = $('#ovl'), top = o.scrollTop; overlay(h); o.scrollTop = top;
       if ($('#pSeen')) $('#pSeen').onclick = function () { F.unseen = F.unseen ? 0 : 1; LIVE.next = 0; save(); render(); };
-      $$('[data-part]').forEach(function (x) { x.onclick = function () { var m = S.party.splice(+x.dataset.part, 1)[0]; hud(); save(); msg = m.cls === 'kit' ? 'Kit falls in behind. You can bring Kit back into fights any time.' : m.name + ' goes back to the inn in Emberfall.'; render(); }; });
+      $$('[data-part]').forEach(function (x) { x.onclick = function () { var m = S.party.splice(+x.dataset.part, 1)[0]; hud(); save(); msg = m.name + ' will sit fights out. You can bring ' + m.name + ' back any time.'; render(); }; });
       if ($('#pKit')) $('#pKit').onclick = function () { join('kit'); msg = 'Kit is ready.'; render(); };
       $$('[data-emo]').forEach(function (x) { x.onclick = function () { S.party[0].build.emote = x.dataset.emo; save(); render(); }; });
       $('#ovGo').onclick = function () { subDone(wasMode); };
@@ -4094,6 +4079,8 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     for (k = 0; k < 6 && !at; k++) for (a = 0; a < (k ? 12 : 1) && !at; a++) { var q = [x.at[0] + Math.cos(a * 0.5236) * k * 0.7, x.at[1] + Math.sin(a * 0.5236) * k * 0.7]; if (free(M, q[0] * M.T, q[1] * M.T, 4)) at = q; }
     return { map: x.map, at: at };
   }
+  // The party is people from the story. Travelers from the inn could be hired once; anyone who still has one sees them off.
+  var HIRED = { guardian: 1, ranger: 1, mender: 1 };
   function resume(d) {
     try {
       S.keep = d; S.run = d.run || TQSave.newRun(); S.lost = { party: [], friends: [] };
@@ -4102,7 +4089,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
       S.bag = d.items; S.story = null; S.lead = 0; S.postT = S.postT || {};
       function ready(m, x) { kitFor(m); m.max = Infinity; m.hp = x.hp >= 0 ? x.hp : 1; maxes(m); m.mp = clamp(+x.mp || 0, 0, m.mpMax); m.hp = Math.max(1, Math.round(m.hp * 100) / 100); return m; }
       if (S.mine) d.hero.build.look.avatar = S.mine; makeHero(d.hero.build); var me = member('hero', true, d.hero.name || d.hero.build.name || 'Keeper'); me.build = d.hero.build; S.party = [me]; ready(me, d.hero);
-      d.party.forEach(function (x) { if (CLASSES[x.id] && x.id !== 'hero' && S.party.length < 3) S.party.push(ready(member(x.id, false), x)); else S.lost.party.push(x); });
+      d.party.filter(function (x) { return !HIRED[x.id]; }).forEach(function (x) { if (CLASSES[x.id] && x.id !== 'hero' && S.party.length < 3) S.party.push(ready(member(x.id, false), x)); else S.lost.party.push(x); });
       S.friends = []; S.lost.friends = d.friends.slice();      // characters borrowed from other keepers, from when that was possible: kept in the save, not used
       // Been over the big river before its bridges were shut for the festival? They stay open to you.
       var F = S.flags, over = function (x) { return x && (x.map === 'salt' || x.map === 'cave' || x.map === 'world' && x.at && x.at[0] > 61); };
@@ -4170,7 +4157,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   var CV = {};
   function enter(id, at, quiet) {
     S.cast = []; var M = MAPS[id], T = M.T, pos = at || M.start; if (S.map && S.map !== id) snd('door');
-    S.map = id; S.p = { x: pos[0] * T, y: pos[1] * T, face: 1, dir: M.interior ? 'back' : at && id !== 'cave' ? 'front' : 'side', moving: false, t: 0 }; S.trail = [];
+    S.map = id; S.p = { x: pos[0] * T, y: pos[1] * T, face: 1, dir: M.interior ? 'back' : at && id !== 'cave' ? 'front' : 'side', moving: false, t: 0 };
     S.live = (M.spawns || []).filter(function (sp) { return !(sp.flag && S.flags[sp.flag]); }).map(function (sp, i) {
       var x = (sp.x + 0.5) * T, y = (sp.y + 0.6) * T;
       return { id: i, g: sp.g, lv: sp.lv, flag: sp.flag, big: !!sp.boss, x: x, y: y, hx: x, hy: y, tx: x, ty: y, wait: rnd(0, 2), calm: 1.2 };
@@ -4298,16 +4285,16 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   function threat(lv) { var d = lv - S.lvl; return d <= -3 ? '#a9b4c0' : d <= 0 ? '#e8f4ff' : d === 1 ? '#ffe27a' : d === 2 ? '#ffab4a' : '#ff6b5e'; }
   /** You next to what a place asks for: [fine?, text] lines. */
   function readiness(rec) {
-    var G = gearOf(S.party[0]), n = Object.keys(S.bag).reduce(function (a, id) { return a + (IT[id] && IT[id].type === 'use' && IT[id].hp ? S.bag[id] : 0); }, 0), who = roster().length;
+    var G = gearOf(S.party[0]), n = Object.keys(S.bag).reduce(function (a, id) { return a + (IT[id] && IT[id].type === 'use' && IT[id].hp ? S.bag[id] : 0); }, 0);
     return [[S.lvl >= rec.lv, 'Level ' + rec.lv, 'you\'re ' + S.lvl], [G.atk >= rec.atk, 'Weapon ATK ' + rec.atk, 'yours is ' + G.atk], [Math.max(G.def, G.mdef) >= rec.def, 'Armor DEF ' + rec.def, 'yours is ' + G.def],
-      [n >= rec.heal, rec.heal + ' healing items', 'you have ' + n], [who > 1, 'Someone beside you', who > 1 ? 'party of ' + who : 'you\'re alone']];
+      [n >= rec.heal, rec.heal + ' healing items', 'you have ' + n]];
   }
   function warnScreen(title, lead1, rec, go, back) {
     var rows = readiness(rec), low = rec.lv - S.lvl, bad = rows.filter(function (r) { return !r[0]; }).length;
     S.mode = 'sheet'; controls();
     overlay('<h1>' + title + '</h1><p>' + lead1 + '</p><div class="sheet"><div class="sec"><b>What it asks for</b></div>' + rows.map(function (r) { return '<div class="ab ro irow"><span class="an">' + (r[0] ? '✅' : '⚠️') + ' ' + r[1] + '</span><span class="' + (r[0] ? 'okc' : 'noc') + '">' + r[2] + '</span></div>'; }).join('') +
       '<div class="sum">' + (low >= 2 || bad >= 3 ? '<b class="noc">You\'re not ready for this.</b> Enemies here will hit you much harder than you hit them.' : bad ? '<b>This will be a hard fight.</b> You could make it, if you\'re careful.' : '<b class="okc">You\'re ready.</b>') +
-      (!rows[4][0] ? ' It\'s made for a group: Garrick, Tansy and Sol are at the inn in Emberfall.' : '') + (low > 0 ? ' Win more battles in the Eastlands to level up.' : '') + (!rows[1][0] || !rows[2][0] ? ' Shops sell better gear, and enemies leave things behind you can sell.' : '') + '</div>' +
+      (low > 0 ? ' Win more battles in the Eastlands to level up.' : '') + (!rows[1][0] || !rows[2][0] ? ' Shops sell better gear, and enemies leave things behind you can sell.' : '') + '</div>' +
       '<button class="go" id="wBack">Not yet</button><button class="go alt" id="wGo">' + (bad ? 'Go in anyway' : 'Go in') + '</button></div>');
     $('#wBack').onclick = function () { overlay(''); S.mode = 'world'; controls(); if (back) back(); };
     $('#wGo').onclick = function () { overlay(''); S.mode = 'world'; controls(); go(); };
@@ -4331,7 +4318,6 @@ if (typeof module !== 'undefined') module.exports = TQSave;
       if (free(M, p.x, ny, rad)) p.y = ny;
       else if (Math.abs(n.y) > 0.5) for (k = 1; k <= 6; k++) { if (free(M, p.x - k, ny, rad)) { p.x -= Math.min(k, 1.5); break; } if (free(M, p.x + k, ny, rad)) { p.x += Math.min(k, 1.5); break; } }
       p.moving = true; p.t += dt; if (Math.abs(n.x) > 0.2) p.face = n.x > 0 ? 1 : -1; p.vx = n.x; p.vy = n.y; p.dir = Math.abs(n.x) >= Math.abs(n.y) * 0.8 ? 'side' : n.y < 0 ? 'back' : 'front';
-      S.trail.push({ x: p.x, y: p.y, face: p.face, dir: p.dir }); if (S.trail.length > 60) S.trail.shift();
       var tx = Math.floor(p.x / T), ty = Math.floor(p.y / T);
       var ex = (M.exits || []).filter(function (e) { return tx >= e.x0 && tx <= e.x1 && ty >= e.y0 && ty <= e.y1; })[0];
       if (ex) {
@@ -4651,11 +4637,6 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     folk(M).forEach(function (n) {
       var x = n.x * T, y = n.y * T, dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy) > 44 ? 'front' : Math.abs(dx) > Math.abs(dy) ? 'side' : dy < 0 ? 'back' : 'front';
       person(x, y, function () { hero(x, y, LOOKS[n.look], dx < 0 ? -1 : 1, now + n.x, false, null, d); });
-    });
-    var tr = S.trail;
-    [2, 1].forEach(function (k) {
-      var q = tr[Math.max(0, tr.length - 1 - k * 15)] || p, m = S.party[k];
-      if (m && !S.cast.some(function (c) { return c.look === m.cls; })) person(q.x, q.y - 0.1 * k, function () { hero(q.x, q.y, m.cls, q.face || p.face, p.t + k, p.moving, null, q.dir || facing(p)); if (S.emote && S.emote.m === m && now < S.emote.until) { g.save(); g.translate(q.x, q.y); bubble(emoteOf(m), U); g.restore(); } });
     });
     var dir = facing(p), lx = p.x + (dir === 'side' ? 9 * p.face : dir === 'back' ? 9 : -9), ly = p.y - 3, dim = darkAt(M, p.x / T) > 0.05;
     person(p.x, p.y, function () {
@@ -5013,7 +4994,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
     }
     if ((f.kind === 'knot' || f.kind === 'grudge') && !f.summoned && f.hp < f.max * 0.5) {
       f.summoned = true; toast(f.kind === 'knot' ? 'The Stone Golem shakes wisps loose from the cave walls!' : 'The Slime King splits off more slimes!');
-      for (var i = 0; i < 2; i++) { B.ents.push(makeFoe(f.kind === 'knot' ? 'wisp' : 'slime', f.x + rnd(-20, 20), clamp(f.y + (i ? 30 : -30), ARENA.y0, ARENA.y1), f.lv || 1)); burst(f.x, f.y, 8, f.kind === 'knot' ? '#bfe6ff' : '#a08bc0'); }
+      for (var i = 0; i < 2; i++) { B.ents.push(fewer(makeFoe(f.kind === 'knot' ? 'wisp' : 'slime', f.x + rnd(-20, 20), clamp(f.y + (i ? 30 : -30), ARENA.y0, ARENA.y1), f.lv || 1))); burst(f.x, f.y, 8, f.kind === 'knot' ? '#bfe6ff' : '#a08bc0'); }
     }
     var t = f.taunt ? f.taunt.by : f.ai.target && !f.ai.target.down && as.indexOf(f.ai.target) >= 0 && Math.random() > dt * 0.3 ? f.ai.target : as[Math.floor(Math.random() * as.length)];
     f.ai.target = t;
@@ -5525,7 +5506,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   }
   function titleScreen() {
     S.mode = 'title'; S.party = []; B = null; controls(); hud();
-    overlay('<canvas id="tcv"></canvas><div class="tt"><h1>Emberfall</h1><div class="sub">A lantern, a road, and whoever comes along.</div></div>' +
+    overlay('<canvas id="tcv"></canvas><div class="tt"><h1>Emberfall</h1></div>' +
       '<button class="tstart" id="tGo" aria-label="Start"><i></i>Start</button><button class="tsnd" id="tSnd"></button>');
     var quiet = function () { return !TQSound.set.m && !TQSound.set.s; }, sb = $('#tSnd'), face0 = function () { sb.textContent = quiet() ? '🔇' : '🔊'; sb.setAttribute('aria-label', quiet() ? 'Sound is off. Turn it on' : 'Sound is on. Turn it off'); }; face0();
     sb.onclick = function () { var n = quiet() ? 2 : 0; TQSound.volume('m', n); TQSound.volume('s', n); face0(); };
@@ -5703,7 +5684,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   function journalIcon() { $('#jrB').classList.toggle('hide', S.mode !== 'world' || !S.flags || !TQJournal.unread(S.flags).length); }
   function journalTick() {      // on the map, a couple of times a second: has anything moved along?
     if (S.talk || S.mode !== 'world' || !S.flags) return; if (JR.big && now > JR.big) { JR.big = 0; $('#jrB').classList.add('small'); }
-    if (now < JR.at) return; JR.at = now + 0.4; if (S.party.length > 1) S.flags.company = true;
+    if (now < JR.at) return; JR.at = now + 0.4;
     var first = !S.flags.jr, l = TQJournal.news(S.flags, S.party.length); if (l.length) {
       var b = $('#jrB'), q = l[0], many = first && l.length > 1; b.classList.add('hide'); void b.offsetWidth;
       $('span', b).innerHTML = '<small>' + (many ? 'Journal' : { 'new': 'New quest', moved: 'Quest updated', done: 'Quest complete' }[q.kind]) + '</small>' + (many ? 'See what to do next' : esc(q.name)); b.classList.remove('small'); JR.big = now + 6; snd('learn', 0.7);
@@ -5757,7 +5738,7 @@ if (typeof module !== 'undefined') module.exports = TQSave;
   function equipScreen(slot) {
     var SL = TQItems.SLOTS.filter(function (s) { return s[0] === slot; })[0], hm = S.party[0];
     if (!SL) return win1('🗡️ Equip', '<div class="sheet"><div class="sum">' + totals() + '<br>❤️ ' + hm.max + ' · 💧 ' + hm.mpMax + '</div>' + TQItems.SLOTS.map(function (s) {
-      var it = IT[S.worn[s[0]]], n = owned(s[2]).length; return '<button class="chip" data-slot="' + s[0] + '">' + (it ? it.ic + ' ' + esc(it.name) : '<span class="dim">Empty</span>') + '<small>' + s[1] + (it ? ' · ' + gearLine(it) : n ? ' · ' + n + ' in your bag' : '') + '</small></button>'; }).join('') + '<p class="mini-note wrap">Companions and called keepers wear what\'s usual for their level.</p></div>',
+      var it = IT[S.worn[s[0]]], n = owned(s[2]).length; return '<button class="chip" data-slot="' + s[0] + '">' + (it ? it.ic + ' ' + esc(it.name) : '<span class="dim">Empty</span>') + '<small>' + s[1] + (it ? ' · ' + gearLine(it) : n ? ' · ' + n + ' in your bag' : '') + '</small></button>'; }).join('') + '<p class="mini-note wrap">Companions wear what\'s usual for their level.</p></div>',
       function () { $$('[data-slot]').forEach(function (x) { x.onclick = function () { equipScreen(x.dataset.slot); }; }); });
     var held = slot === 'shield' && twoHands();
     win1(SL[1], '<div class="sheet"><div class="sum">' + totals() + '</div>' + (held ? '<p class="mini-note wrap">Bows and staves take both hands. Shields go with a sword.</p>' : '') + owned(SL[2]).map(function (id) {

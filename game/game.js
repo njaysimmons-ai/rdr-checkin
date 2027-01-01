@@ -810,7 +810,7 @@
         'Check in from the hub, then come back and head out the right side of your yard. After 3:30 it\'s open to everyone.</div><div class="g-row"><button class="g-b" id="gAdvX">OK</button></div></div>'), $('#gAdvX').onclick = function () { panel(''); };
     }
     panel('<div class="g-card"><b>⚔️ Emberfall</b><div class="g-hint">Make your own character, like a tabletop character sheet, and set out with a lantern. ' +
-      'East of the bridge, a whole town has gone dark. Find companions on the way to fight beside you. Save anywhere with 💾.</div>' +
+      'East of the bridge, a whole town has gone dark. Some of the people you meet will join you. Save anywhere with 💾.</div>' +
       '<div class="g-row"><button class="g-b p" id="gAdv">▶ Play</button></div></div>');
     $('#gAdv').onclick = playAdventure;
   }
