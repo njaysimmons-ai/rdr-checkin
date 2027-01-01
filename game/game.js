@@ -145,7 +145,6 @@
       if (O.direct === 'adventure') return playAdventure();      // staff, straight from their chart
       if (!S.game.avatar) { S.draft = copy(G.defaultAvatar); editor(true); }
       else go('office', 'start');
-      var ib = S.game.advInbox; if (ib && ib.asks && ib.asks.length) setTimeout(function () { toast('⚔️ A keeper asked to call on your Emberfall character. Open Emberfall to answer.'); }, 2500);
     }).catch(function (e) { fail(e.message); });
   }
   function stop() {
@@ -811,7 +810,7 @@
         'Check in from the hub, then come back and head out the right side of your yard. After 3:30 it\'s open to everyone.</div><div class="g-row"><button class="g-b" id="gAdvX">OK</button></div></div>'), $('#gAdvX').onclick = function () { panel(''); };
     }
     panel('<div class="g-card"><b>⚔️ Emberfall</b><div class="g-hint">Make your own character, like a tabletop character sheet, and set out with a lantern. ' +
-      'East of the bridge, a whole town has gone dark. Find companions on the way, and learn to call on other keepers so their characters can fight beside you. Save anywhere with 💾.</div>' +
+      'East of the bridge, a whole town has gone dark. Find companions on the way to fight beside you. Save anywhere with 💾.</div>' +
       '<div class="g-row"><button class="g-b p" id="gAdv">▶ Play</button></div></div>');
     $('#gAdv').onclick = playAdventure;
   }
@@ -821,7 +820,7 @@
     if (e.data.rdAdv === 'ready') return advLoad(String(e.data.dev || ''), function (cloud) { to({ rdAdv: 'start', name: S.game.guide ? '' : S.game.first, guide: S.game.guide ? { avatar: S.game.avatar || null } : null, staff: S.game.staff ? { avatar: S.game.avatar || null } : null, direct: !!O.direct, code: O.code, inbox: S.game.advInbox || null, cloud: cloud }); });
     if (e.data.rdAdv === 'save' && typeof e.data.save === 'string') return advKeep(e.data);
     if (e.data.rdAdv === 'close') { advPush(); outOfAdventure(); }
-    // Their character sheet (for friends who have their party code), and a friend's character joining them.
+    // Their character sheet, for the live server and guides.
     if (e.data.rdAdv === 'hero' && e.data.hero) O.call('ciGameSave', { site: O.site, code: O.code, hero: e.data.hero }).then(function () { to({ rdAdv: 'heroSaved' }); }, function () { /* next save */ });
     // Calling on other keepers: the adventure asks, the script answers (other characters only, never a code or a name)
     if (e.data.rdAdv === 'api' && e.data.adv) O.call('ciGameSave', { site: O.site, code: O.code, adv: e.data.adv })
